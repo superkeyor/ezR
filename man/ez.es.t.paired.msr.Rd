@@ -18,7 +18,7 @@ ez.es.t.paired.msr(m1, s1, m2, s2, r)
 \item{r}{correlation, In case, the correlation is unknown, please fill in 0.}
 }
 \value{
-returns invisible
+invisible
 }
 \description{
 calculate effect size

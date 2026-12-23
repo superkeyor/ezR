@@ -1,2 +1,8 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^tools$
+^publish\.sh$
+^Publish\.app$
+^AGENTS\.md$
+^LICENSE$
+^\.DS_Store$

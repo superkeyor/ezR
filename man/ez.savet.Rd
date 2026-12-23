@@ -23,17 +23,30 @@ ez.writet(
   ...
 )
 }
+\arguments{
+\item{x}{a data frame}
+
+\item{file}{path of the file}
+
+\item{row.names}{save the row names}
+
+\item{col.names}{save the column names}
+
+\item{na}{the text for NA}
+
+\item{...}{passed to \code{\link{write.csv}}}
+}
 \value{
-returns file path
+file path
 }
 \description{
 wrapper of write.csv, but with row.names removed, alias of \code{\link{ez.write}}, wrapper of \code{\link{write.csv}}
 }
 \examples{
-(x, file="RData.csv", row.names=FALSE, col.names=TRUE, append = FALSE, quote = TRUE, sep = ",",
-            na = "NA", dec = ".",
-            col.names = TRUE, qmethod = c("escape", "double"),
-            fileEncoding = "")
-dec: decimal point
-sep: not applicable when file is csv
+# (x, file="RData.csv", row.names=FALSE, col.names=TRUE, append = FALSE, quote = TRUE, sep = ",",
+#             na = "NA", dec = ".",
+#             col.names = TRUE, qmethod = c("escape", "double"),
+#             fileEncoding = "")
+# dec: decimal point
+# sep: not applicable when file is csv
 }

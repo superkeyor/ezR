@@ -21,7 +21,7 @@ ez.countplot(
   zlab = NULL,
   legend.position = "top",
   legend.direction = "horizontal",
-  legend.box = T,
+  legend.box = TRUE,
   legend.size = c(0, 10),
   facet = "cols",
   theme.apa = TRUE
@@ -37,7 +37,11 @@ ez.countplot(
 
 \item{color}{"bw" or "color"  black/white or colorblind-friendly color}
 
+\item{colors}{colors of the groups}
+
 \item{alpha}{bar alpha value}
+
+\item{title.size}{font size of the title}
 
 \item{n.size}{set to 0 to hide count/percentage}
 
@@ -64,6 +68,8 @@ ez.countplot(
 \item{legend.size}{c(0,10) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text}
 
 \item{facet}{one of 'cols', 'rows', 'wrap'}
+
+\item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
 a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none), +theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())

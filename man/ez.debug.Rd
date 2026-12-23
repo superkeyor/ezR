@@ -4,10 +4,13 @@
 \alias{ez.debug}
 \title{debug mode on/off 1/0 T/F. NULL-> getOption('debug')}
 \usage{
-ez.debug(debugMode = NULL)
+ez.debug(mode = NULL)
+}
+\arguments{
+\item{mode}{1/TRUE=on, 0/FALSE=off, NULL=return the current mode}
 }
 \value{
-if debugMode=NULL, returns invisible T/F (unset=T). if debugMode=1/0, returns nothings
+if mode=NULL, returns invisible T/F (unset=T in an interactive session). if mode=1/0, returns nothings
 }
 \description{
 debug mode on/off 1/0 T/F. NULL-> getOption('debug')

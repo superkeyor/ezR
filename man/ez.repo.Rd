@@ -7,10 +7,8 @@
 ez.repo(repo = NULL)
 }
 \arguments{
-\item{repo}{NULL=print out current repo; 'default'='https://cloud.r-project.org' (standard CRAN); 'latest'='https://packagemanager.posit.co/cran/latest'; else like '2016-08-01'='https://packagemanager.posit.co/cran/2016-08-01'}
-}
-\value{
-returns NULL
+\item{repo}{NULL=print out current repo; 'default'='https://cloud.r-project.org' (standard CRAN); 'latest'='https://packagemanager.posit.co/cran/latest'; else like '2016-08-01'='https://packagemanager.posit.co/cran/2016-08-01'
+\cr 'pinned'=the dated snapshot this version of ezR was tested with}
 }
 \description{
 print out or set the repo

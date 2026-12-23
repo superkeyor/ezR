@@ -2,7 +2,7 @@
 % Please edit documentation in R/os.R
 \name{ez.gmail}
 \alias{ez.gmail}
-\title{Send mail with Gmail}
+\title{send mail with Gmail}
 \usage{
 ez.gmail(to, subject, htmlbody, attachment = NULL)
 }
@@ -16,10 +16,10 @@ ez.gmail(to, subject, htmlbody, attachment = NULL)
 \item{attachment}{default NULL, 'BazaarQueriesforURLData.txt'}
 }
 \value{
-returns nothing
+nothing
 }
 \description{
-Send mail with Gmail
+send mail with Gmail
 }
 \note{
 updated gmailr requires rlang >= 0.4.0, which would mess up dplyr
@@ -32,9 +32,9 @@ https://github.com/r-lib/gmailr/issues/143
 
 2) Tell gmailr where the JSON lives
 Call gmailr::gm_auth_configure(path = "path/to/downloaded/json")
-call gmailr::gm_auth() to start the OAuth flow to verify to google 
-that you would like your gmailr project to have access to your email. 
-You will get a scary warning about an untrusted application, 
-this is because the application is the one you just created, 
+call gmailr::gm_auth() to start the OAuth flow to verify to google
+that you would like your gmailr project to have access to your email.
+You will get a scary warning about an untrusted application,
+this is because the application is the one you just created,
 click advanced and Go to gmailr to proceed to do the oauth flow.
 }

@@ -7,6 +7,8 @@
 ez.readt(file, ..., skip.rows = NULL, tolower = FALSE, makenames = TRUE)
 }
 \arguments{
+\item{file}{path of the file}
+
 \item{...}{more useful parameters from \code{\link{read.table}} \code{\link{read.csv}}, eg. strip.white, blank.lines.skip, na.strings, stringsAsFactors}
 
 \item{skip.rows}{rows to skip (1 based) before read in, eg 1:3, if negative,eg, -3:-5, counting from the last line}
@@ -16,7 +18,7 @@ ez.readt(file, ..., skip.rows = NULL, tolower = FALSE, makenames = TRUE)
 \item{makenames}{if F, keep as is. if T, call make.names(unique=TRUE,allow_=TRUE) _ kept, The character "X" is prepended if necessary. All invalid characters are translated to "." .1 .2 etc appended for uniqueness}
 }
 \value{
-returns a data frame
+a data frame
 }
 \description{
 read csv table/text, wrapper of \code{\link{read.csv}}

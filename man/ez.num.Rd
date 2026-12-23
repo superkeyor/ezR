@@ -25,10 +25,14 @@ ez.num(
 \cr If T, convert everything (factor, etc) to character first then to numeric (no warning for NA coerce). Otherwise factor untouched, factor(1:2)->factor(1:2)
 \cr See example for more}
 
+\item{print2scr}{print what is done}
+
 \item{na.strings}{case sensitive strings that will be coverted to NA even if force=F. The function will NOT do a trimws(x,'both') before conversion, supposedly up to this step, spaces have already been trimmed.}
+
+\item{...}{passed to \code{\link[utils]{type.convert}}}
 }
 \value{
-returns a converted vector, data frame
+a converted vector, data frame
 \cr with \code{\link{ez.2value}} if x is a factor with chars, will be converted to 1 2 3 etc, see its example
 \cr \code{\link{ez.num}} keeps the same char as is
 }
@@ -58,6 +62,7 @@ ez.num(factor(c('1','2','3',NA)),force=F)          # -> factor [1,2,3,NA]
 ez.num(factor(c('1','2','3',NA)),force=T)          # -> c(1,2,3,NA)
 ez.num(factor(c('1','','NA',"N/A",NA)),force=F)    # -> factor ['1','','NA',"N/A",NA]
 ez.num(factor(c('1','','NA',"N/A",NA)),force=T)    # -> c(1,NA,NA,NA,NA)
+
 ez.num(factor(c('1','N/A','a',"NA",NA)),force=F)   # -> same factor # more than na.strings
 ez.num(factor(c('1','N/A','a',"NA",NA)),force=T)   # -> c(1,NA,NA,NA,NA)
 
@@ -77,8 +82,8 @@ sapply(d, class)
 #        char   fake_char         fac    char_fac  mixed_char         num
 # "character" "character"    "factor"    "factor" "character"   "integer"
 sapply(ez.num(d), class)
-       char   fake_char         fac    char_fac  mixed_char         num
-"character"   "integer"    "factor"    "factor" "character"   "integer"
+#        char   fake_char         fac    char_fac  mixed_char         num
+# "character"   "integer"    "factor"    "factor" "character"   "integer"
 ez.num(d,col=NULL,force=F)
 ez.num(d,col=NULL,force=T)
 ez.num(d,col=c("char","mixed_char"),force=F)
@@ -87,34 +92,33 @@ ez.num(d,col=c("char","mixed_char"),force=T)
 \seealso{
 \code{\link{ez.2value}}
 
-Other data transformation functions: 
-\code{\link{ez.2char}()},
-\code{\link{ez.2factor}()},
-\code{\link{ez.2label}()},
-\code{\link{ez.2long}()},
-\code{\link{ez.2lower}()},
-\code{\link{ez.2value}()},
-\code{\link{ez.2wide}()},
-\code{\link{ez.compute}()},
-\code{\link{ez.del}()},
-\code{\link{ez.label.get}()},
-\code{\link{ez.label.set}()},
-\code{\link{ez.labels.get}()},
-\code{\link{ez.labels.set}()},
-\code{\link{ez.move}()},
-\code{\link{ez.newcol}()},
-\code{\link{ez.recode}()},
-\code{\link{ez.recols}()},
-\code{\link{ez.recol}()},
-\code{\link{ez.rename}()},
-\code{\link{ez.replace}()},
-\code{\link{ez.rncols}()},
-\code{\link{ez.rncol}()},
-\code{\link{ez.select}()},
-\code{\link{ez.sort}()},
-\code{\link{ez.split}()},
-\code{\link{ez.str}()},
-\code{\link{ez.unique}()},
-\code{\link{left_join}()}
+Other data transformation functions:
+\code{\link[=ez.2char]{ez.2char()}},
+\code{\link[=ez.2factor]{ez.2factor()}},
+\code{\link[=ez.2label]{ez.2label()}},
+\code{\link[=ez.2long]{ez.2long()}},
+\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2value]{ez.2value()}},
+\code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link[=ez.compute]{ez.compute()}},
+\code{\link[=ez.del]{ez.del()}},
+\code{\link[=ez.label.get]{ez.label.get()}},
+\code{\link[=ez.label.set]{ez.label.set()}},
+\code{\link[=ez.labels.get]{ez.labels.get()}},
+\code{\link[=ez.labels.set]{ez.labels.set()}},
+\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.recode]{ez.recode()}},
+\code{\link[=ez.recol]{ez.recol()}},
+\code{\link[=ez.recols]{ez.recols()}},
+\code{\link[=ez.rename]{ez.rename()}},
+\code{\link[=ez.replace]{ez.replace()}},
+\code{\link[=ez.rncol]{ez.rncol()}},
+\code{\link[=ez.rncols]{ez.rncols()}},
+\code{\link[=ez.select]{ez.select()}},
+\code{\link[=ez.sort]{ez.sort()}},
+\code{\link[=ez.split]{ez.split()}},
+\code{\link[=ez.str]{ez.str()}},
+\code{\link[=ez.unique]{ez.unique()}},
+\code{\link[=left_join]{left_join()}}
 }
 \concept{data transformation functions}

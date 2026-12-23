@@ -1,0 +1,82 @@
+test_cases(list(
+    not_in = function() c("a","z") %!in% letters[1:3],
+    make_names = function() ez.make.names(c("a b","1x","ok")),
+    quoted_flipflop = function() list(ez.quoted(c("a","b")), ez.flipflop(c(a="x",b="y"))),
+    is_empty = function() list(ez.is.empty(NULL), ez.is.empty(""), ez.is.empty("  "), unname(ez.is.empty(c("a","",NA))), ez.is.empty(FALSE), ez.is.empty(3)),
+    numeric_like = function() ez.is.numeric.like(c("1","-2.5","1e5","abc","","3L")),
+    num = function() list(ez.num(c("1","2","")), ez.num(c("1","b")), ez.num(c("1","b"), force=TRUE, print2scr=FALSE), ez.num(factor(c("3","7")), force=TRUE), ez.num(data.frame(a=c("1","2"),b=c("x","y")))),
+    dates = function() list(ez.date(c(42000,42001)), ez.date("01/31/2020"), ez.date(13500000000, ori="SPSS"), ez.date(737000, ori="MATLAB"), ez.is.date.like(c("01/31/2020","x"))),
+    times = function() list(ez.time(3600), ez.time("13:30"), ez.time(0.5, ori="Excel"), as.numeric(ez.time(3600, out.type="times"))),
+    strings = function() list(ez.str(1:2), ez.strrev("abc"), ez.strcomp("A b.","ab"), ez.trim("  a   b "), ez.strreplace("a.a",".","-"), ez.regexprep("aBa","b","-"), ez.regexprepi("aBa","b","-"), ez.regexp("a1b22","[0-9]+"), ez.regexp("a1b22","[0-9]+",split=TRUE)),
+    str_df = function() list(ez.str(data.frame(a=1:2,b=c(1.5,NA))), ez.str(data.frame(a=c(1,NA)), NA)),
+    math = function() list(ez.quotient(7,2), ez.remainder(7,2), ez.range(1,5,2), ez.linspace(0,1,3), ez.repmat(1:2,2), ez.reshape(1:6,2,3), ez.arrayfun(function(a,b) a+b, matrix(1:4,2), matrix(1:4,2)), ez.find(c(0,1,2))),
+    age = function() list(ez.age(as.Date(c("1980-02-29",NA,"2000-01-01")), as.Date(rep("2020-06-15",3))), ez.age(as.Date("2000-01-31"), as.Date("2020-06-15"), units="months"), as.numeric(ez.age(as.Date("2000-01-31"), as.Date("2020-06-15"), units="days"))),
+    nan_blank = function() list(ez.nan2na(c(1,NaN,Inf)), ez.blank2na(c("a",""," . ","NA")), ez.blank2na(factor(c("a","","b"))))
+))
+
+test_that("short names of R functions", {
+    expect_equal(not(TRUE), FALSE); expect_equal(and(TRUE,FALSE), FALSE); expect_equal(or(TRUE,FALSE), TRUE)
+    x = c(-1.5, 2.46)
+    expect_equal(ez.ceil(x), c(-1,3)); expect_equal(ez.floor(x), c(-2,2)); expect_equal(ez.fix(x), c(-1,2)); expect_equal(ez.round(x,1), c(-1.5,2.5))
+    expect_equal(ez.typeof(1:2), "integer"); expect_true(ez.is.date(Sys.Date())); expect_false(ez.is.date("2026-01-01"))
+    expect_equal(ez.join("-", "a", 1), "a-1"); expect_gte(system.time(ez.sleep(.1))[["elapsed"]], .09)
+    r = ez.rand(50, 2, 3); expect_length(r, 50); expect_true(all(r >= 2 & r <= 3))
+    expect_equal(ez.moment("%Y"), format(Sys.time(), "%Y")); expect_match(ez.moment(), "^\\d{4}-\\d\\d-\\d\\d_\\d\\d-\\d\\d-\\d\\d$")
+})
+
+test_that("ez.regexpi ignores case, ez.regexp does not", {
+    expect_equal(ez.regexpi("aBcb","b"), list(start=c(2,4), end=c(2,4), match=c("B","b"), split=NULL), ignore_attr=TRUE)
+    expect_equal(ez.regexp("aBcb","b")$match, "b"); expect_equal(ez.regexpi("aBcb","b",split=TRUE)$split, c("a","c"))
+    expect_null(ez.regexpi("abc","x")$match); expect_equal(ez.regexpi("aBcb","b",once=TRUE)$match, "B")
+})
+
+test_that("ez.print writes to the screen and a file", {
+    f = tempfile(); on.exit(unlink(f))
+    expect_equal(printed({ez.print("one", f); ez.print("two", f)}), c("one","two")); expect_equal(trimws(readLines(f)), c("one","two"))
+})
+
+test_that("dates and times from other programs", {
+    day = as.Date("2026-03-05")
+    expect_equal(ez.date(as.numeric(day), ori="R"), day); expect_equal(ez.date(as.numeric(as.POSIXct("2026-03-05 12:00", tz="UTC"))*1000, ori="Javascript"), day)
+    expect_equal(ez.date("2026-03-05", format="%Y-%m-%d"), day)
+    # an SPSS time column (hms, difftime) counts seconds, whatever the unit it is shown in
+    for (x in list(as.difftime(45000, units="secs"), as.difftime(12.5, units="hours"), hms::hms(45000))) {
+        expect_equal(ez.time(x), 12.5/24); expect_equal(as.character(ez.time(x, out.type="times")), "12:30:00")
+    }
+    expect_equal(as.character(ez.time(.5, ori="Excel", out.type="time")), "12:00:00"); expect_equal(as.character(ez.time("5:20 pm", format="%I:%M %p", out.type="time")), "17:20:00")
+})
+
+test_that("ages", {
+    d = as.Date(c("2000-01-01","2000-12-31")); e = as.Date(c("2020-01-01","2020-01-01"))
+    expect_equal(ez.age(d, e, precise=FALSE), c(20,19)); expect_equal(ez.age(d, e, units="months", precise=FALSE), c(240,228))
+    expect_error(ez.age("2000-01-01", e), "Date class"); expect_error(ez.age(d[1], e[1], units="weeks"), "Unrecognized units")
+    out = printed(r <- ez.age(e, d)); expect_true(all(is.na(r))); expect_match(out, "NA generated", all=FALSE)
+})
+
+test_that("numbers, blanks and missing values in data frames and lists", {
+    d = data.frame(a=c("1","x"), b=c("2","3"))
+    expect_equal(ez.num(d, force=TRUE), data.frame(a=c(1,NA), b=c(2,3))); expect_equal(ez.num(d, "b")$b, 2:3); expect_equal(ez.num(list("1","2")), 1:2)
+    expect_identical(ez.num(c("",NA)), c(NA_real_,NA_real_))
+    expect_equal(ez.str(d, "b"), d); expect_equal(ez.str(data.frame(a=1:2,b=3:4), "b"), data.frame(a=1:2,b=c("3","4")))
+    expect_null(ez.nan2na(NULL)); expect_equal(ez.nan2na("a"), "a"); expect_true(ez.is.empty(list()))
+    x = ez.setlabel(ez.setlabels(c("f "," m",""), c(" Female"="f")), " Sex "); y = ez.blank2na(x)
+    expect_equal(as.vector(y), c("f","m",NA)); expect_equal(ez.getlabel(y), "Sex"); expect_equal(attr(y,"labels"), c(Female="f"))
+    # numeric codes stay numbers
+    expect_equal(attr(ez.blank2na(ez.setlabels(factor(c("1","2")), c("no "=1,yes=2))),"labels"), c(no=1,yes=2))
+})
+
+test_that("text functions, all options", {
+    expect_equal(ez.trim(" a b ",1), "a b "); expect_equal(ez.trim(" a b ",2), " a b"); expect_equal(ez.trim(" a b ",3), "a b")
+    expect_equal(ez.trim(data.frame(a=c(" x","y "),b=1:2)), data.frame(a=c("x","y"),b=1:2))
+    expect_equal(ez.strreplace("a.a.a",".","-",once=TRUE), "a-a.a"); expect_equal(ez.regexprep("abab","b","-",once=TRUE), "a-ab")
+    expect_equal(ez.regexp("abc","x",split=TRUE), list(start=NULL,end=NULL,match=NULL,split="abc"))
+    expect_warning(expect_warning(r <- ez.regexp(c("abc","b"), c("b","c")), "'pattern'"), "'x'"); expect_equal(r$match, "b")
+    expect_error(ez.regexp(NA_character_,"a"), "NA"); expect_error(ez.regexprep(1,"a","b"), "character"); expect_error(ez.regexprep("a",1,"b"), "character")
+})
+
+test_that("matrix functions reject wrong sizes", {
+    expect_null(ez.repmat(c(),2)); expect_error(ez.repmat("a",2), "numeric"); expect_error(ez.repmat(1,1:2), "single integers"); expect_equal(dim(ez.repmat(1:2,0)), c(0L,0L))
+    expect_equal(ez.repmat(matrix(1:4,2),1,2), cbind(matrix(1:4,2),matrix(1:4,2)))
+    expect_equal(ez.reshape(1:6,2), matrix(1:6,2)); expect_error(ez.reshape(1:6,4,2), "n\\*m"); expect_error(ez.arrayfun(sum), "Empty list")
+    expect_equal(ez.find(c(TRUE,FALSE,TRUE)), c(1,3)); expect_equal(ez.find(matrix(c(0,1,1,0),2)), cbind(row=c(2,1),col=c(1,2)))
+})

@@ -4,13 +4,15 @@
 \alias{ez.warn}
 \title{get/set warn error mode}
 \usage{
-ez.warn(warnErrorMode = NULL, print2scr = TRUE)
+ez.warn(mode = NULL, print2scr = TRUE)
 }
 \arguments{
-\item{warnErrorMode}{1/0/NULL. if 1/0, set mode; if NULL, get mode, wrapper of getOption('warn')}
+\item{mode}{1/0/NULL. if 1/0, set mode; if NULL, get mode, wrapper of getOption('warn')}
+
+\item{print2scr}{print what is done}
 }
 \value{
-returns invisible 1/0/NULL (corresponding to old--if set, or current--if get, status on/off/Not set)
+invisible 1/0/NULL (corresponding to old--if set, or current--if get, status on/off/Not set)
 }
 \description{
 get/set warn error mode

@@ -1,0 +1,23 @@
+list(list(title = "N = 32", layers = list(structure(list(x = c(1, 
+1, 1), y = c(11, 18, 32), ymin = c(0, 11, 18), ymax = c(11, 18, 
+32), xmin = c(0.65000000000000002, 0.65000000000000002, 0.65000000000000002
+), xmax = c(1.3500000000000001, 1.3500000000000001, 1.3500000000000001
+), fill = c("#B3DE69", "#80B1D3", "#BC80BD"), colour = c(NA_character_, 
+NA_character_, NA_character_), PANEL = c("1", "1", "1")), class = "data.frame", row.names = c(NA, 
+-3L)), structure(list(x = c(1, 1, 1), y = c(5.5, 14.5, 25), fill = c("#B3DE69", 
+"#80B1D3", "#BC80BD"), colour = c("white", "white", "white"), 
+    label = c("11 (34.4%)", "7 (21.9%)", "14 (43.8%)"), PANEL = c("1", 
+    "1", "1")), class = "data.frame", row.names = c(NA, -3L))), 
+    history = TRUE, df = c(32L, 11L)), list(title = "N = 32", 
+    layers = list(structure(list(x = c(1, 1, 1), y = c(0.34375, 
+    0.5625, 1), ymin = c(0, 0.34375, 0.5625), ymax = c(0.34375, 
+    0.5625, 1), xmin = c(0.65000000000000002, 0.65000000000000002, 
+    0.65000000000000002), xmax = c(1.3500000000000001, 1.3500000000000001, 
+    1.3500000000000001), fill = c("#B3DE69", "#80B1D3", "#BC80BD"
+    ), colour = c(NA_character_, NA_character_, NA_character_
+    ), PANEL = c("1", "1", "1")), class = "data.frame", row.names = c(NA, 
+    -3L)), structure(list(x = c(1, 1, 1), y = c(0.17188000000000001, 
+    0.45312000000000002, 0.78125), fill = c("#B3DE69", "#80B1D3", 
+    "#BC80BD"), colour = c("white", "white", "white"), label = c("34.4% (11)", 
+    "21.9% (7)", "43.8% (14)"), PANEL = c("1", "1", "1")), class = "data.frame", row.names = c(NA, 
+    -3L))), history = TRUE, df = c(32L, 11L)))

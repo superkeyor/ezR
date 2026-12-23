@@ -6,6 +6,9 @@
 \usage{
 sedit(file = ez.csf())
 }
+\arguments{
+\item{file}{path of the file, the current script by default}
+}
 \description{
 sedit
 }

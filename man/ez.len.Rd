@@ -6,6 +6,9 @@
 \usage{
 ez.len(x)
 }
+\arguments{
+\item{x}{a vector or a data frame}
+}
 \value{
 if a character vector with only one element, returns the number of characters in that item
 \cr if a character vector with more than one element, returns the number of elements

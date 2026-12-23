@@ -1,0 +1,33 @@
+list(list(id = list("numeric", c("1", "2", "3"), NULL, NULL), 
+    empty = list("numeric", c(NA_character_, NA_character_, NA_character_
+    ), NULL, NULL), when = list("Date", c("2026-01-01", "2026-01-02", 
+    "2026-01-03"), NULL, NULL), sex = list("numeric", c("0", 
+    "1", "1"), c(girl = 0, boy = 1), NULL), rate = list("numeric", 
+        c("1", "5", "9"), c(low = 1, high = 5, refused = 9), 
+        "Rating"), fac = list("numeric", c("0", "2", "2"), c(`0` = 0, 
+    `2` = 2), NULL), grp = list("numeric", c("2", "1", "1"), 
+        c(hi = 1, lo = 2), NULL), txt = list("character", c("f", 
+    "m", "f"), c(Female = "f", Male = "m"), NULL), miss = list(
+        "numeric", c("1", "2", NA), c(yes = 1, no = 2, refused = 9
+        ), NULL)), list(id = list("numeric", c("1", "2", "3"), 
+    NULL, NULL), empty = list("numeric", c(NA_character_, NA_character_, 
+NA_character_), NULL, NULL), when = list("Date", c("2026-01-01", 
+"2026-01-02", "2026-01-03"), NULL, NULL), sex = list("factor", 
+    c("0", "1", "1"), c(girl = 0, boy = 1), NULL), rate = list(
+    "factor", c("1", "5", "9"), c(low = 1, high = 5, refused = 9
+    ), "Rating"), fac = list("factor", c("0", "2", "2"), c(`0` = 0, 
+`2` = 2), NULL), grp = list("factor", c("2", "1", "1"), c(hi = 1, 
+lo = 2), NULL), txt = list("factor", c("f", "m", "f"), c(Female = "f", 
+Male = "m"), NULL), miss = list("factor", c("1", "2", NA), c(yes = 1, 
+no = 2, refused = 9), NULL)), list(id = list("numeric", c("1", 
+"2", "3"), NULL, NULL), empty = list("numeric", c(NA_character_, 
+NA_character_, NA_character_), NULL, NULL), when = list("Date", 
+    c("2026-01-01", "2026-01-02", "2026-01-03"), NULL, NULL), 
+    sex = list("factor", c("girl", "boy", "boy"), NULL, NULL), 
+    rate = list("factor", c("low", "high", "refused"), NULL, 
+        "Rating"), fac = list("factor", c("0", "2", "2"), NULL, 
+        NULL), grp = list("factor", c("lo", "hi", "hi"), NULL, 
+        NULL), txt = list("factor", c("Female", "Male", "Female"
+    ), NULL, NULL), miss = list("factor", c("yes", "no", NA), 
+        NULL, NULL)), list("numeric", c("1", "2", "9"), c(yes = 1, 
+no = 2, refused = 9), NULL))

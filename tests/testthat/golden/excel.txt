@@ -1,0 +1,6 @@
+list(structure(list(a = c(1, 2), b = c("x", NA)), row.names = 1:2, class = "data.frame"), 
+    list(one = structure(list(a = c(1, 2), b = c("x", NA)), row.names = 1:2, class = "data.frame"), 
+        two = structure(list(d = c(1.5, NA), e = structure(c(18262, 
+        18263), class = "Date")), row.names = 1:2, class = "data.frame")), 
+    structure(list(rowname = c(1, 2), q = c(1, 0), r = c(0, 0
+    )), row.names = 1:2, class = "data.frame"))

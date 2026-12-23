@@ -10,7 +10,7 @@ ez.env()
 ez.envr()
 }
 \value{
-returns invisible NULL
+invisible NULL
 }
 \description{
 print env

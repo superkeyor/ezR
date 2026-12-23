@@ -4,21 +4,22 @@
 \alias{ez.citen}
 \title{retrieve article citation numbers from pubmed}
 \usage{
-ez.citen(xmlFile, outFile = NULL, index = NULL)
+ez.citen(file, out.file = NULL, index = NULL)
 }
 \arguments{
-\item{xmlFile}{EndNote library file, contains exported articles with correct titles}
+\item{file}{EndNote library file, contains exported articles with correct titles}
 
-\item{outFile}{an excel file to store the results, if not provided, same base name as xmlFile}
+\item{out.file}{an excel file to store the results, if not provided, same base name as file}
 
-\item{index}{1:10, same syntax titles[index] to choose a subset of titles in xmlFile to process, NULL=all}
+\item{index}{1:10, same syntax titles[index] to choose a subset of titles in file to process, NULL=all}
 }
 \value{
-returns invisible, save an excel file with results
+invisible, save an excel file with results
 }
 \description{
 retrieve article citation numbers from pubmed
 }
 \note{
-get citation numbers cited by available pubmed central papers
+pmcrefcount is the number of articles in pubmed known to cite it (mostly from pubmed central), so it is lower than in Google Scholar
+\cr TitleMatch 0 means that the article is not found. The most similar one is shown to check, without its citations
 }

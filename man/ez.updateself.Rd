@@ -4,7 +4,10 @@
 \alias{ez.updateself}
 \title{update ez package itself}
 \usage{
-ez.updateself(force = F)
+ez.updateself(force = FALSE)
+}
+\arguments{
+\item{force}{install from github even if the local source exists}
 }
 \description{
 update ez package itself

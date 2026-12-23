@@ -4,7 +4,12 @@
 \alias{round2}
 \title{round2 always round half up (R's native round/sprintf may round .055 -> .05); vectorized}
 \usage{
-round2(x, n)
+round2(x, digits)
+}
+\arguments{
+\item{x}{a number or a vector of numbers}
+
+\item{digits}{number of digits}
 }
 \description{
 round2 always round half up (R's native round/sprintf may round .055 -> .05); vectorized

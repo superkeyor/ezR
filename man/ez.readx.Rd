@@ -9,7 +9,7 @@ ez.readx(
   sheet = 1,
   tolower = FALSE,
   stringsAsFactors = FALSE,
-  blanksAsNA = TRUE,
+  blanks.as.na = TRUE,
   na.strings = c("", "."),
   makenames = TRUE,
   detectDates = TRUE,
@@ -17,19 +17,23 @@ ez.readx(
 )
 }
 \arguments{
+\item{file}{path of the file}
+
 \item{sheet}{The name or index of the sheet to read data from.}
 
 \item{tolower}{whether to convert all column names to lower case}
 
 \item{stringsAsFactors}{T/F}
 
-\item{blanksAsNA}{T/F, converts factor or character vector elements to NA if matching na.strings}
+\item{blanks.as.na}{T/F, converts factor or character vector elements to NA if matching na.strings}
 
-\item{na.strings}{only applicable if blanksAsNA=T. e.g., c('','.','NA','na','N/A','n/a','NaN','nan')}
+\item{na.strings}{only applicable if blanks.as.na=TRUE. e.g., c('','.','NA','na','N/A','n/a','NaN','nan')}
 
 \item{makenames}{if F, keep as is. if T, call make.names(unique=TRUE,allow_=TRUE) _ kept, The character "X" is prepended if necessary. All invalid characters are translated to "." .1 .2 etc appended for uniqueness}
 
 \item{detectDates}{If TRUE, attempt to recognise dates and perform conversion.}
+
+\item{...}{passed to \code{\link[openxlsx]{read.xlsx}}}
 }
 \value{
 when stringsAsFactors=T, in the returned data frame, string to factor

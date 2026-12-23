@@ -25,7 +25,7 @@ ez.dropna(x, col = NULL, n = 0, reindex = TRUE, print2scr = TRUE)
 \item{print2scr}{T/F. if T, print out rows containing NAs dropped (In: -> Out: )}
 }
 \value{
-returns a new df with rows that have NA(s) removed, or a new vector/factor without NAs
+a new df with rows that have NA(s) removed, or a new vector/factor without NAs
 }
 \description{
 could also accept a vector/factor as input, if so, then col,n,reindex ignored (factor->char->factor)

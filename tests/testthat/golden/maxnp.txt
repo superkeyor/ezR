@@ -1,0 +1,5 @@
+structure(list(sampleNum = c(153, 153, 153, 153, 146, 111), variableNum = c(1, 
+2, 3, 4, 5, 6), targetMean = c(77.882352941176464, 77.882352941176464, 
+77.882352941176464, 77.882352941176464, 78.11643835616438, 77.792792792792795
+), orderedVar = c("Temp", "Wind", "Month", "Day", "Solar.R", 
+"Ozone")), row.names = c(NA, -6L), class = "data.frame")

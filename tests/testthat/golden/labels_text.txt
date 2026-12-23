@@ -1,0 +1,7 @@
+list(structure(c(1L, 2L, 1L), levels = c("Female", "Male"), class = "factor"), 
+    structure(c(1L, 2L, 1L), levels = c("f", "m"), class = "factor", labels = c(Female = "f", 
+    Male = "m")), structure(c(0, 1, 0), labels = c(Female = 0, 
+    Male = 1)), structure(c(0, 1, 0), labels = c(Female = 0, 
+    Male = 1)), structure(c(2, 4, 6.2999999999999998), labels = c(`2` = 2, 
+    `4` = 4, `6.3` = 6.2999999999999998)), structure(c(0, 2, 
+    1), labels = c(0, `1` = 1, `2` = 2)))

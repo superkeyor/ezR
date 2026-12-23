@@ -20,7 +20,8 @@ then
     echo "Tree is clean, no need to do anything, exiting..."
     exit
 else
-R --vanilla -e "devtools::document(roclets=c('rd', 'collate', 'namespace', 'vignette'))"
+# stop here if the package does not load, before anything is published
+tools/ezr.sh document local || exit 1
 
 # cd ..
 # R --vanilla CMD INSTALL --no-multiarch --with-keep.source $package
@@ -30,8 +31,8 @@ git add -A
 git commit -m 'update' 
 git push origin master 
 
-# for renv, install directly from github
-Rscript -e "remotes::install_github('superkeyor/ezR@master', INSTALL_opts = c('--no-multiarch', '--with-keep.source'), force = TRUE)"
+# for renv, install directly from github (upgrade='never': keep the pinned packages)
+Rscript -e "remotes::install_github('superkeyor/ezR@master', INSTALL_opts = c('--no-multiarch', '--with-keep.source'), force = TRUE, upgrade = 'never')"
 fi
 
 # tips about git push

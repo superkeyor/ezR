@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic.R
 \name{ez.blank2na}
 \alias{ez.blank2na}
-\title{Replaces blank-ish elements of a factor or character vector to NA}
+\title{replaces blank-ish elements of a factor or character vector to NA}
 \usage{
 ez.blank2na(x, na.strings = c("", ".", "NA", "na", "N/A", "n/a", "NaN", "nan"))
 }
@@ -15,7 +15,7 @@ ez.blank2na(x, na.strings = c("", ".", "NA", "na", "N/A", "n/a", "NaN", "nan"))
 Returns a vector trimws (always for factor, character) and NA converted (if matching na.strings). Attributes will also be kept ('label','labels', 'value.labels').
 }
 \description{
-Replaces blank-ish elements of a factor or character vector to NA
+replaces blank-ish elements of a factor or character vector to NA
 }
 \seealso{
 \code{\link{ez.nan2na}}, \code{\link{ez.is.numeric.like}}, \code{\link{ez.num}}

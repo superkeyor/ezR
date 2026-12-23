@@ -1,0 +1,6 @@
+list(structure(list(a = 1:2, b = c(2, 4)), row.names = c(NA, 
+-2L), class = "data.frame"), c(7.7000000000000002, 7.7000000000000002, 
+7.7000000000000002, 7.9000000000000004, 7.7000000000000002), 
+    structure(list(a = c(1, 3)), row.names = c(NA, -2L), class = "data.frame"), 
+    structure(list(a = 1), row.names = c(NA, -1L), class = "data.frame"), 
+    3L)

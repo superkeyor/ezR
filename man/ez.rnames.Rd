@@ -4,7 +4,10 @@
 \alias{ez.rnames}
 \title{all row names, alias of \code{\link{row.names}}, there are also names(), colnames(), rownames(), row.names() but no col.names()}
 \usage{
-ez.rnames(x)
+ez.rnames(df)
+}
+\arguments{
+\item{df}{a data frame}
 }
 \description{
 all row names, alias of \code{\link{row.names}}, there are also names(), colnames(), rownames(), row.names() but no col.names()

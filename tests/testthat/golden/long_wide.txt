@@ -1,0 +1,4 @@
+list(structure(list(id = c(1L, 2L, 1L, 2L), time = c(1L, 1L, 
+2L, 2L), t = c(5, 6, 7, 8)), row.names = c(NA, -4L), class = "data.frame"), 
+    structure(list(id = 1:2, t_1 = c(5, 6), t_2 = c(7, 8)), row.names = c(NA, 
+    -2L), class = "data.frame"))

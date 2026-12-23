@@ -7,10 +7,12 @@
 \usage{
 ez.se(x)
 
-ez.sd(x, na.rm = FALSE)
+ez.sd(...)
 }
 \arguments{
 \item{x}{a vector}
+
+\item{...}{not used}
 }
 \description{
 standard error of mean

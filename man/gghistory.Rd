@@ -6,6 +6,9 @@
 \usage{
 gghistory(pp)
 }
+\arguments{
+\item{pp}{a ggplot object made by ezR}
+}
 \description{
 print out a ggplot object's history, cat(pp$gghistory)
 }

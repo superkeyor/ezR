@@ -2,18 +2,18 @@
 % Please edit documentation in R/basic.R
 \name{ez.is.numeric.like}
 \alias{ez.is.numeric.like}
-\title{Check numeric}
+\title{check numeric}
 \usage{
 ez.is.numeric.like(
   x,
-  naAsTrue = TRUE,
+  na.as.true = TRUE,
   na.strings = c("", ".", "NA", "na", "N/A", "n/a", "NaN", "nan")
 )
 }
 \arguments{
 \item{x}{a str vector, or a factor of str vector, or numeric vector. x will be coerced and trimws.}
 
-\item{naAsTrue}{whether NA (including actual NA and na.strings) will be treated as numeric like}
+\item{na.as.true}{whether NA (including actual NA and na.strings) will be treated as numeric like}
 
 \item{na.strings}{case sensitive strings that will be treated to NA.}
 }

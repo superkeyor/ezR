@@ -1,0 +1,14 @@
+list(c("levels: 4\t6\t8", "aov(mpg~cyl+wt): 23.68 ± 3.46\t19.42 ± 2.56\t17.61 ± 3.38\t.003", 
+"Tukey: (6 - 4) p = .012; (8 - 4) p = .003; (8 - 6) p = .384;", 
+" Data available for 32 participants (4, 11; 6, 7; 8, 14).", 
+"aov(mpg~cyl+wt): F(2, 28) = 7.29, MSE = 6.54, p = .003, partial etasq2 = .34"
+), structure(list(orindex = 1L, y = "mpg", ylbl = "", x = "cyl", 
+    xlbl = "", covar = "wt", p = 0.0028353021597624212, petasq2 = 0.34227733076243849, 
+    F = 7.2855670859405457, dof = "2, 28", MSE = 6.5378088452992023, 
+    lvls = "4\t6\t8", means = "4\t23.68\t6\t19.42\t8\t17.61", 
+    total = 32L, counts = "4, 11; 6, 7; 8, 14", uniques_drop_na.x = 3L, 
+    nlevels.x = 3L, uniques_drop_na.y = 25L, min.y = 10.4, max.y = 33.899999999999999, 
+    mean.y = 20.090624999999999, sd.y = 6.0269480520891046, bonferroni = 0.0028353021597624212, 
+    fdr = 0.0028353021597624212, raw.adj.mean.sd = "23.68 ± 3.46\t19.42 ± 2.56\t17.61 ± 3.38", 
+    posthoc_tukey = "(6 - 4) p = .012; (8 - 4) p = .003; (8 - 6) p = .384; "), row.names = c(NA, 
+-1L), class = "data.frame"))

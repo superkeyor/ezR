@@ -1,0 +1,17 @@
+list(list(title = NULL, layers = list(structure(list(x = c(1, 
+1, 2, 2), y = c(2, 1, 2, 1), ymin = c(1.5, 0.5, 1.5, 0.5), ymax = c(2.5, 
+1.5, 2.5, 1.5), xmin = c(0.5, 0.5, 1.5, 1.5), xmax = c(1.5, 1.5, 
+2.5, 2.5), fill = c("#FFECE5", "#B38BFF", "#FFFFFF", "#FF0000"
+), colour = c(NA_character_, NA_character_, NA_character_, NA_character_
+), PANEL = c("1", "1", "1", "1")), class = "data.frame", row.names = c(NA, 
+-4L))), history = TRUE, df = 2:3), list(title = NULL, layers = list(
+    structure(list(x = c(1, 1, 2, 2), y = c(2, 1, 2, 1), ymin = c(1.5, 
+    0.5, 1.5, 0.5), ymax = c(2.5, 1.5, 2.5, 1.5), xmin = c(0.5, 
+    0.5, 1.5, 1.5), xmax = c(1.5, 1.5, 2.5, 2.5), fill = c("#FFECE5", 
+    "#B38BFF", "#FFFFFF", "#FF0000"), colour = c(NA_character_, 
+    NA_character_, NA_character_, NA_character_), PANEL = c("1", 
+    "1", "1", "1")), class = "data.frame", row.names = c(NA, 
+    -4L)), structure(list(x = c(1, 1, 2, 2), y = c(2, 1, 2, 1
+    ), colour = c("black", "black", "black", "black"), label = c(".1", 
+    "-.5", "<.01", "1"), PANEL = c("1", "1", "1", "1")), class = "data.frame", row.names = c(NA, 
+    -4L))), history = TRUE, df = 2:3))

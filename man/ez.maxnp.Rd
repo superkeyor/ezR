@@ -6,8 +6,8 @@
 \usage{
 ez.maxnp(
   df,
-  targetVar = NULL,
-  fixedVars = NULL,
+  target = NULL,
+  fixed = NULL,
   point.size = 10,
   point.shape = 16,
   lab.size = 18,
@@ -15,12 +15,22 @@ ez.maxnp(
 )
 }
 \arguments{
-\item{targetVar}{a single outcome var, will calculate its mean in each completed subsamples}
+\item{df}{a data frame}
 
-\item{fixedVars}{vars you must have remained. (does not matter if it includes targetVar or not)}
+\item{target}{a single outcome var, will calculate its mean in each completed subsamples}
+
+\item{fixed}{vars you must have remained. (does not matter if it includes target or not)}
+
+\item{point.size}{size of the points}
+
+\item{point.shape}{shape of the points, see \code{\link[graphics]{pch}}}
+
+\item{lab.size}{font size of the axis titles}
+
+\item{text.size}{font size of the axis texts}
 }
 \value{
-returns a new data frame
+a new data frame
 }
 \description{
 maximize np by checking recursively various variable combinations (PCA trick)

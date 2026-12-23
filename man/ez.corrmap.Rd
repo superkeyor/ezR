@@ -8,7 +8,7 @@ ez.corrmap(
   df,
   x = NULL,
   y = NULL,
-  corr.type = "pearson",
+  cor.method = "pearson",
   sig.level = 0.05,
   insig = "blank",
   type = "lower",
@@ -32,7 +32,7 @@ ez.corrmap(
 
 \item{y}{cols in df}
 
-\item{corr.type}{"pearson" or "spearman", pairwise deletion for NA}
+\item{cor.method}{"pearson" or "spearman", pairwise deletion for NA}
 
 \item{sig.level}{sig.level. make it 1 to essentially ignore param insig}
 
@@ -67,7 +67,7 @@ ez.corrmap(
 \item{...}{see \code{\link[corrplot]{corrplot}} for more parameters}
 }
 \value{
-returns a list (r, p) r: a matrix representing the corrmap (p > sig.level, set to NA/blank), p: all raw p values
+a list (r, p) r: a matrix representing the corrmap (p > sig.level, set to NA/blank), p: all raw p values
 }
 \description{
 a wrapper of \code{\link[corrplot]{corrplot}}; the correlation and p values are calculated with \code{\link[Hmisc]{rcorr}}, in which Missing values are deleted in pairs rather than deleting all rows of x having any missing variables

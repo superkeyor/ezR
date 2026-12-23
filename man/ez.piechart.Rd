@@ -20,7 +20,7 @@ ez.piechart(
   zlab = NULL,
   legend.position = "top",
   legend.direction = "horizontal",
-  legend.box = T,
+  legend.box = TRUE,
   legend.size = c(0, 10),
   xangle = 0,
   vjust = NULL,
@@ -39,6 +39,8 @@ ez.piechart(
 \item{direction}{1, clockwise; -1, anticlockwise}
 
 \item{color}{"bw" or "color"  black/white or colorblind-friendly color}
+
+\item{colors}{colors of the groups}
 
 \item{alpha}{pie alpha value}
 
@@ -69,6 +71,8 @@ ez.piechart(
 \item{vjust}{vjust of x text NULL}
 
 \item{hjust}{hjust of x text NULL}
+
+\item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
 a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)

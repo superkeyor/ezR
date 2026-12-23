@@ -27,6 +27,47 @@ ez.table(
   ...
 )
 }
+\arguments{
+\item{df}{a data frame, or a vector (then x is the second vector)}
+
+\item{x}{column name for the rows}
+
+\item{y}{column name for the columns}
+
+\item{prop.r}{show row proportions}
+
+\item{prop.c}{show column proportions}
+
+\item{prop.t}{show proportions of the total}
+
+\item{digits}{number of digits}
+
+\item{max.width}{columns printed side by side for a table with one variable}
+
+\item{expected}{show expected counts}
+
+\item{prop.chisq}{show the contribution of each cell to chi-square}
+
+\item{chisq}{chi-square test}
+
+\item{fisher}{Fisher's exact test}
+
+\item{mcnemar}{McNemar test}
+
+\item{resid}{show Pearson residuals}
+
+\item{sresid}{show standardized residuals}
+
+\item{asresid}{show adjusted standardized residuals}
+
+\item{missing.include}{count NA as a level}
+
+\item{format}{"SPSS" or "SAS"}
+
+\item{dnn}{names of the row and column, c('row','col')}
+
+\item{...}{passed to \code{\link[gmodels]{CrossTable}}}
+}
 \description{
 (df, x, y) or (x, y), \code{\link[gmodels]{CrossTable}},  auto convert/reset factor
 \cr ez.table2 input could be one, two, or more varibles/cols

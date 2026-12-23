@@ -3,12 +3,18 @@
 \name{ez.saves}
 \alias{ez.saves}
 \alias{ez.writes}
-\title{alias of \code{\link{sjmisc_write_spss}}, \code{\link{ez.writes}}}
+\title{write spss, same as \code{\link{ez.writes}}}
 \usage{
-ez.saves(df, path, enc.to.utf8 = FALSE)
+ez.saves(df, file)
 
-ez.writes(df, path, enc.to.utf8 = FALSE)
+ez.writes(df, file)
+}
+\arguments{
+\item{df}{a data frame}
+
+\item{file}{path of the .sav file}
 }
 \description{
-potentially keep variable labels and value labels.
+keeps the values, variable labels and value labels.
+\cr A factor with numbers as levels is saved as these numbers, any other factor as 1, 2, 3 etc with its levels as value labels.
 }

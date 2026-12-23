@@ -1,0 +1,3 @@
+list(c("copy/f.txt", "copy/s2/g.txt", "h.txt", "s1/f.txt", "s1/s2/g.txt"
+), "h.txt", c("copy", "new", "s1"), 5L, c("copy/f.txt", "copy/s2/g.txt", 
+"h.txt"))

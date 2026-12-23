@@ -1,0 +1,7 @@
+list(c("1", "2"), "cba", TRUE, "a b", "a-a", "aBa", "a-a", list(
+    start = structure(c(2L, 4L), index.type = "chars", useBytes = TRUE), 
+    end = structure(c(2, 5), index.type = "chars", useBytes = TRUE), 
+    match = c("1", "22"), split = NULL), list(start = structure(c(2L, 
+4L), index.type = "chars", useBytes = TRUE), end = structure(c(2, 
+5), index.type = "chars", useBytes = TRUE), match = c("1", "22"
+), split = c("a", "b")))

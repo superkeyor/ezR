@@ -18,14 +18,16 @@ ez.selcol(df, col = NULL, ...)
 \cr
 \cr OK usage:
 \cr 'c(sample_num,mother_num)', 'sample_num,mother_num', '1, col3:col5, col7:col8'}
+
+\item{...}{not used}
 }
 \value{
-returns vector of col names (if no col matched, resturn NULL, for easy later use with c(NULL,'a col') -> c('a col'))
+vector of col names (if no col matched, resturn NULL, for easy later use with c(NULL,'a col') -> c('a col'))
 }
 \description{
 select col names in a df, evaluated by sprintf('dplyr::select(df,%s, ...)',toString(col)
 }
 \examples{
-regular expression should use four slashes \\\\
+# regular expression should use four slashes \\\\
 'matches("cci[i]?\\\\\\\\d\\\\\\\\d$")'
 }

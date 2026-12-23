@@ -2,24 +2,26 @@
 % Please edit documentation in R/frame.R
 \name{ez.match}
 \alias{ez.match}
-\title{kinda like filter(), but the order of rows are in the order of vec}
+\title{kinda like filter(), but the order of rows are in the order of values}
 \usage{
-ez.match(df, col, vec, nomatch = 0)
+ez.match(df, col, values, nomatch = 0)
 }
 \arguments{
+\item{df}{a data frame}
+
 \item{col}{a single col name}
 
-\item{vec}{elements; see note}
+\item{values}{elements; see note}
 
 \item{nomatch}{if 0, not return a row for the nomatch; if NA/NULL, return NA.}
 }
 \value{
-returns a new data frame with rows in df[[col]] matching the vec elements. row names are normal (1:nrow)
+a new data frame with rows in df[[col]] matching the elements of values. row names are normal (1:nrow)
 }
 \description{
-kinda like filter(), but the order of rows are in the order of vec
+kinda like filter(), but the order of rows are in the order of values
 }
 \note{
-works best if your vec contains exactly the same elements as df[[col]], and neither contain duplicate values
-\cr Actually, duplicated elements in vec OK, will be mathched multiple times. Duplicates in df[[col]] will be picked using first match. For example, df[[col]] has two rows id1_col2, id1_col1, vec = c(id1,id1), then returns two rows id1_col2, id1_col2.
+works best if values contains exactly the same elements as df[[col]], and neither contain duplicate values
+\cr Actually, duplicated elements in values OK, will be mathched multiple times. Duplicates in df[[col]] will be picked using first match. For example, df[[col]] has two rows id1_col2, id1_col1, values = c(id1,id1), then returns two rows id1_col2, id1_col2.
 }

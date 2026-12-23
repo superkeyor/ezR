@@ -4,7 +4,10 @@
 \alias{ez.sleep}
 \title{alias of \code{\link{Sys.sleep}}, in seconds}
 \usage{
-ez.sleep(time)
+ez.sleep(...)
+}
+\arguments{
+\item{...}{passed to \code{\link{Sys.sleep}}}
 }
 \description{
 alias of \code{\link{Sys.sleep}}, in seconds

@@ -2,11 +2,13 @@
 % Please edit documentation in R/io.R
 \name{ez.log}
 \alias{ez.log}
-\title{Prints/Directs output to both terminal and a file (log.txt) globally, wrapper of \code{\link{sink}}}
+\title{prints/Directs output to both terminal and a file (log.txt) globally, wrapper of \code{\link{sink}}}
 \usage{
 ez.log(file = "log.txt", mode = "a", status = TRUE, timestamp = TRUE)
 }
 \arguments{
+\item{file}{name of the log file}
+
 \item{mode}{a=append; w=overwrite}
 
 \item{status}{T=open the redirection/file, F=close the redirection}

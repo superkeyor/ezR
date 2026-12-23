@@ -4,7 +4,10 @@
 \alias{ez.remove}
 \title{alias of \code{\link{remove.packages}}}
 \usage{
-ez.remove(pkgs, lib)
+ez.remove(...)
+}
+\arguments{
+\item{...}{passed to \code{\link{remove.packages}}}
 }
 \description{
 alias of \code{\link{remove.packages}}

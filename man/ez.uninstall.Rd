@@ -4,7 +4,10 @@
 \alias{ez.uninstall}
 \title{alias of \code{\link{remove.packages}}}
 \usage{
-ez.uninstall(pkgs, lib)
+ez.uninstall(...)
+}
+\arguments{
+\item{...}{passed to \code{\link{remove.packages}}}
 }
 \description{
 alias of \code{\link{remove.packages}}

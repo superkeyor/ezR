@@ -5,19 +5,19 @@
 \alias{ez.evaluate}
 \title{wrapper of \code{\link{eval}}}
 \usage{
-ez.eval(cmd, env = parent.frame())
+ez.eval(code, env = parent.frame())
 
-ez.evaluate(cmd, env = parent.frame())
+ez.evaluate(code, env = parent.frame())
 }
 \arguments{
-\item{cmd}{an R cmd in text, e.g., constructed with sprintf()}
+\item{code}{R code in text, e.g., constructed with sprintf()}
 
 \item{env}{caller's envir, could be environment(), .GlobalEnv (same as globalenv()), default is parent.frame()
 if default parent.frame() does not work properly, try passing environment()
 tricky/hard to hard-code/default it in this wrapper function, R does not support call stack well.}
 }
 \value{
-this function evaluates the cmd in the caller's envir, so the actual return depends on the caller/cmd
+this function evaluates the code in the caller's envir, so the actual return depends on the caller/code
 }
 \description{
 wrapper of \code{\link{eval}}

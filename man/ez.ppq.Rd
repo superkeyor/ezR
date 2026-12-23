@@ -10,7 +10,7 @@ ez.ppq(...)
 \item{...}{internal for list(...), see example}
 }
 \value{
-returns a data frame
+a data frame
 }
 \description{
 Pin Pin Qi, input (named) vectors of different length and output a data frame with NA appended to the same length

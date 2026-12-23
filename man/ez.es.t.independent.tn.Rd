@@ -8,9 +8,13 @@ ez.es.t.independent.tn(t, n1, n2)
 }
 \arguments{
 \item{t}{t (equal variances assumed in SPSS), numbers/subjects/samples group 1 and 2}
+
+\item{n1}{number of subjects in group 1}
+
+\item{n2}{number of subjects in group 2}
 }
 \value{
-returns invisible
+invisible
 }
 \description{
 calculate effect size

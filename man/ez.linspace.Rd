@@ -7,6 +7,10 @@
 ez.linspace(start, stop, n)
 }
 \arguments{
+\item{start}{the first number}
+
+\item{stop}{the last number}
+
 \item{n}{number of points}
 }
 \description{

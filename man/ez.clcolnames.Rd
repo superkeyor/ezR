@@ -36,13 +36,13 @@ ignored when fixed=TRUE}
 \cr '-(ABCB1_c1236t:pgp_rs2032582)', '-c(neonate_admit_NICU,BDNF)' (quoted)}
 }
 \value{
-returns a new df with column names cleaned, old df does not change
+a new df with column names cleaned, old df does not change
 }
 \description{
 replace certain characters (all occurrence) in all column names, using regular expression and gsub(). see also \code{\link{ez.clcoldata}}
 }
 \examples{
-all upper to lower using regex (ignore.case=FALSE or TRUE does not matter)
+# all upper to lower using regex (ignore.case=FALSE or TRUE does not matter)
 ez.clcolnames(iris,pattern='([[:upper:]])', replacement = '\\\\L\\\\1', perl = TRUE, ignore.case=FALSE)
 }
 \seealso{

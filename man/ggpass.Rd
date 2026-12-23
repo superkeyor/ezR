@@ -6,6 +6,9 @@
 \usage{
 ggpass(pp)
 }
+\arguments{
+\item{pp}{a ggplot object}
+}
 \description{
 pass through a ggplot object, see examples
 }

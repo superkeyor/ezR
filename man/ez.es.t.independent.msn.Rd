@@ -20,7 +20,7 @@ ez.es.t.independent.msn(m1, s1, n1, m2, s2, n2)
 \item{n2}{numbers/subjects/samples group 2}
 }
 \value{
-returns invisible
+invisible
 }
 \description{
 calculate effect size

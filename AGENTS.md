@@ -1,0 +1,45 @@
+# ezR
+R package: convenience functions to read, recode, test and plot data.
+
+| You want to | Read |
+|---|---|
+| analyze data with ezR | `inst/guide.md`, or in R `ez.guide()`; `ez.guide("word")` searches all functions |
+| change ezR | this file |
+| install, upgrade R or packages, publish | `README.md` |
+
+## Map
+- `R/`: the first line of each file says what it is for (`head -qn1 R/*.R`). The name starts with its area: basic, frame, io, label, os, plot, stats. `helpers.R` has what all areas share, `imports.R` the imports.
+- `tests/testthat/test-<area>.R`: cases of each area, accepted results in `golden/`. The other test files: see README.md.
+- `inst/guide.md`: how to use ezR. Its code runs as a test.
+- Generated, never edit: `man/`, `NAMESPACE`. `tools/results/` is the output of the last test (not in git).
+
+## Work loop
+1. Find the function: `grep -n "^ez.name = " R/*.R`. Its help is above it.
+2. Change it, and add a case to `tests/testthat/test-<area>.R`.
+3. `tools/ezr.sh test -f <area>`: one area on one machine.
+4. After changing `#'` comments or exports: `tools/ezr.sh document`.
+5. At the end `tools/ezr.sh test`: everything on macOS, Windows and Linux, about 4 minutes (a reset machine first needs `tools/ezr.sh setup`). The last lines list the failed cases, the details are in `tools/results/MACHINE.log`.
+6. Review every difference before `tools/ezr.sh baseline NAME...`; accept only what is intended.
+
+The R of this computer may be older than the pinned one: run ezR on the test machines, not here.
+
+## Rules
+Style (enforced by `test-package.R`):
+- `=` to assign, `TRUE`/`FALSE`, 4 spaces, `fun = function(...)`.
+- Help: title in lower case without a period, `@description` only if it says more than the title, every argument with `@param`. Order: title, description, details, param, inheritParams, return, note, examples, seealso, family, rdname, export. Arguments with the same meaning as in another function: `@inheritParams`. Second names of a function: `@rdname`. Examples are R code, everything else in them is a comment.
+- Argument names, the same everywhere: `df` data frame, `x` vector (or either), `col` columns of the data, `cols` number of plot columns, `file` one file, `path` file or folder, `pattern`/`replacement`/`ignore.case`, `fun`, `code`, `cor.method`, `digits`, `xangle`, `text.size`, `line.width`, `print2scr`. New names: lower case with dots.
+
+Packages:
+- Call other packages as `pkg::fun()`. Names used without `pkg::` are imported in `R/imports.R` only.
+- Never alias a function of another package (`f = pkg::g`), which freezes its code when ezR is installed. Write `f = function(...) pkg::g(...)`.
+- Every package a function needs goes to Imports, so that all functions run after a plain install. Suggests is for the tests and documentation only.
+- The versions are pinned in DESCRIPTION only. Do not add code for older versions.
+
+Code:
+- Shared helpers, use them instead of repeating code: `.each.col` (a function on a vector or on columns), `.args`/`.again` (call the function itself again with some arguments changed), `.fit.lm`, `.keep.seed` (never `set.seed` in the user's session), `.residual.p` (p values of residualized models).
+- Plot functions are written as normal code in `.plot(name, df, {...})`, which runs it and returns it as text in `pp$gghistory`. `!!value` inserts a value, and what is NULL is left out. The recorded code sees only `df` and ezR: that is a feature, keep it runnable by the user. Add an example of a new plot to `R/plot-gallery.R`.
+- Statistics: check a new or changed result in `tests/testthat/test-verify.R` against base R or a published formula, not against ezR's own earlier output.
+- Labels (`R/label.R`) use sjlabelled, SPSS files (`R/io.R`) use haven directly: `sjlabelled::write_spss` drops empty columns and labels of text values.
+
+Publishing:
+- `publish.sh` and `Publish.app/Contents/Resources/script` are copies of each other. publish.sh commits and pushes: do not run it unasked.

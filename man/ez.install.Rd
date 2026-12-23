@@ -2,12 +2,12 @@
 % Please edit documentation in R/os.R
 \name{ez.install}
 \alias{ez.install}
-\title{Install packages, optionally from a specific repository}
+\title{install packages, optionally from a specific repository}
 \usage{
-ez.install(pkgs, ..., dependencies = TRUE, repo = NULL)
+ez.install(pkg, ..., dependencies = TRUE, repo = NULL)
 }
 \arguments{
-\item{pkgs}{character vector of one or more package names, e.g. \code{'dplyr'} or
+\item{pkg}{character vector of one or more package names, e.g. \code{'dplyr'} or
 \code{c('dplyr', 'ggplot2')}}
 
 \item{...}{other arguments passed to \code{\link{install.packages}} (lib, type, ...).

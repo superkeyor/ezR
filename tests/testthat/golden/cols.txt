@@ -1,0 +1,4 @@
+list(c("a", "b", "c"), c("c", "b", "a"), c("c", "a", "b"), c("a", 
+"b", "c"), c("x", "y", "z"), c("b", "A", "c"), c("b", "A", "c"
+), "ab", structure(list(b = 1, a = 2, c = 3, n = 5), row.names = c(NA, 
+-1L), class = "data.frame"))

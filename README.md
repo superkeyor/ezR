@@ -1,2 +1,67 @@
 # ezR
 ez Zhu's miscellaneous R functions
+
+## Install
+ezR is developed and tested with one R version and one dated CRAN snapshot, both named in [DESCRIPTION](DESCRIPTION) (`Config/ezR/r-version`, `Config/ezR/cran-snapshot`). Use the same ones to get the tested behaviour:
+
+```r
+options(repos = c(CRAN = "https://packagemanager.posit.co/cran/YYYY-MM-DD"))   # the date in DESCRIPTION
+install.packages("remotes")
+remotes::install_github("superkeyor/ezR")
+```
+
+This installs every package that any ezR function needs. In R, `ez.repo("pinned")` sets the same snapshot.
+
+On Windows on ARM, set the environment variable `CLI_NO_THREAD=true` first. Without it, cli 3.6.6 crashes R at exit, and packages fail to install with "lazy loading failed".
+
+## Use
+The [guide](inst/guide.md) shows a typical analysis, how the functions work and their limits. In R:
+
+```r
+ez.guide()              # the guide
+ez.guide('outlier')     # all functions about a topic
+ez.guide('ez.lms')      # the full help of a function
+```
+
+To change the package, by hand or with an AI agent, see [AGENTS.md](AGENTS.md).
+
+## See all plots
+```r
+ez.gallery()                              # every kind of plot in one image, each with its code
+ez.gallery('scatter.png', 'scatter')      # only some of them
+```
+
+## Test
+`tools/ezr.sh` does everything below; `tools/ezr.sh -h` lists its commands. It runs on the macOS, Windows and Linux test machines of `testkit`, or on this computer with `test local`.
+
+```bash
+tools/ezr.sh setup                # a new or reset machine: install the pinned R where it is missing
+tools/ezr.sh test                 # install the pinned packages and ezR on all machines, run all tests
+tools/ezr.sh test -f stats        # only the test files with this in their name, on one machine
+tools/ezr.sh baseline scatter     # accept the new result of the case "scatter"
+```
+
+There are four kinds of tests in `tests/testthat`:
+- **Behaviour**: `test-<area>.R` has cases for the functions in `R/<area>*.R`. Their accepted results are in `golden/`. `test-calls.R` does the same for many ordinary calls, one line each.
+- **Analyses** (`test-analysis.R`): the statistics must equal those of direct calls to R's own functions.
+- **Verification** (`test-verify.R`): the statistics on random data with missing values and unequal groups must equal independent calculations (base R or the published formula). There is also a test for each bug that was found.
+- **Code** (`test-package.R`): every call into another package must exist there and accept the arguments given, every function and argument must have help, and all files must have the same style. `test-guide.R` runs the code of the guide.
+
+## Upgrade the packages
+```bash
+tools/ezr.sh migrate              # pin yesterday's snapshot (or give a date) and test with it
+```
+
+1. The output lists the packages that changed (`old -> new`), then the failing tests. A deprecated function counts as a failure, so it shows up before it is removed.
+2. Fix the code and run `tools/ezr.sh test` until only intended differences are left, then accept those with `baseline`. Compare `tools/results/MACHINE/gallery.png`, an image of all plots, by eye with that of the last version. `git diff tests` shows what was accepted.
+3. To give up, go back with `tools/ezr.sh migrate OLD_DATE`.
+
+A package that left CRAN stops the migration with `NOT IN SNAPSHOT`: replace it in the code, or stay on the old date.
+
+## Upgrade R
+1. Change `Config/ezR/r-version` in DESCRIPTION.
+2. Run `tools/ezr.sh setup`, which installs it on the test machines. If the macOS installer is not found, look up its folder on <https://cran.r-project.org/bin/macosx/> and change it in `setup_on`.
+3. Run `tools/ezr.sh migrate`. A new R minor version (4.6 to 4.7) starts with an empty library, so all packages are installed.
+
+## Publish
+`publish.sh` (or `Publish.app`) regenerates the documentation, commits and pushes everything, and installs ezR from GitHub. It needs the pinned R and packages on this computer: `Rscript tools/deps.R`.

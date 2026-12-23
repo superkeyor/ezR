@@ -1,0 +1,14 @@
+list(c("b, c", "", "2 cols removed that contain all empty or NAs"
+), structure(list(a = 1:3, d = c(1, NA, 3)), row.names = c(NA, 
+-3L), class = "data.frame"), structure(list(a = 1:3, c = c("", 
+"", "")), row.names = c(NA, -3L), class = "data.frame"), structure(list(
+    b = c(NA, NA, NA), c = c("", "", ""), d = c(1, NA, 3)), row.names = c(NA, 
+-3L), class = "data.frame"), structure(list(b = c(NA, NA, NA), 
+    c = c("", "", ""), d = c(1, NA, 3)), row.names = c(NA, -3L
+), class = "data.frame"), structure(list(a = c(1L, 3L), b = c(NA, 
+NA), c = c("", ""), d = c(1, 3)), row.names = c(NA, -2L), class = "data.frame"), 
+    structure(list(a = c(1L, 3L), b = c(NA, NA), c = c("", ""
+    ), d = c(1, 3)), row.names = c(NA, -2L), class = "data.frame"), 
+    structure(list(a = 1:3, b = c(NA, NA, NA), c = c("", "", 
+    ""), d = c(1, NA, 3)), row.names = c(NA, -3L), class = "data.frame"), 
+    c(1, 2), structure(1L, levels = "a", class = "factor"))

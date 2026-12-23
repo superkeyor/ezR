@@ -4,10 +4,13 @@
 \alias{ez.flipflop}
 \title{switch the names and values of a named vector, so that names->values, values->names}
 \usage{
-ez.flipflop(v)
+ez.flipflop(x)
+}
+\arguments{
+\item{x}{a named vector}
 }
 \value{
-returns a new named vector, if input is NULL or not named vector, return the inital input vector direclty.
+a new named vector, if input is NULL or not named vector, return the inital input vector direclty.
 }
 \description{
 switch the names and values of a named vector, so that names->values, values->names

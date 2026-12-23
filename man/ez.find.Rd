@@ -4,13 +4,13 @@
 \alias{ez.find}
 \title{similar to matlab find, find non-zero in a vector}
 \usage{
-ez.find(v)
+ez.find(x)
 }
 \arguments{
-\item{v}{logical input}
+\item{x}{logical input}
 }
 \value{
-returns index vector
+index vector
 }
 \description{
 similar to matlab find, find non-zero in a vector

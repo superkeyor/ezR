@@ -1,0 +1,15 @@
+list(title = NULL, layers = list(structure(list(x = c(1, 2, 3
+), y = c(26.664000000000001, 19.742999999999999, 15.1), fill = c(NA_character_, 
+NA_character_, NA_character_), colour = c("black", "black", "black"
+), shape = c(19, 19, 19), PANEL = c("1", "1", "1")), class = "data.frame", row.names = c(NA, 
+-3L)), structure(list(x = c(1, 2, 3), y = c(26.664000000000001, 
+19.742999999999999, 15.1), colour = c("black", "black", "black"
+), PANEL = c("1", "1", "1")), class = "data.frame", row.names = c(NA, 
+-3L)), structure(list(x = c(1, 2, 3), y = c(26.664000000000001, 
+19.742999999999999, 15.1), ymin = c(25.303999999999998, 19.193000000000001, 
+14.416), ymax = c(28.023, 20.292000000000002, 15.784000000000001
+), xmin = c(0.84999999999999998, 1.8500000000000001, 2.8500000000000001
+), xmax = c(1.1499999999999999, 2.1499999999999999, 3.1499999999999999
+), colour = c("black", "black", "black"), PANEL = c("1", "1", 
+"1")), class = "data.frame", row.names = c(NA, -3L))), history = TRUE, 
+    df = c(32L, 11L))

@@ -4,7 +4,10 @@
 \alias{ez.readr}
 \title{read a rds file which contains only one obj}
 \usage{
-ez.readr(file, refhook = NULL)
+ez.readr(...)
+}
+\arguments{
+\item{...}{passed to \code{\link{readRDS}}}
 }
 \description{
 read a rds file which contains only one obj

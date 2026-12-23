@@ -4,7 +4,12 @@
 \alias{ez.arrayfun}
 \title{apply array function, wrapper of mapply}
 \usage{
-ez.arrayfun(func, ...)
+ez.arrayfun(fun, ...)
+}
+\arguments{
+\item{fun}{a function}
+
+\item{...}{one or more arrays of the same size, whose elements are the arguments of fun}
 }
 \description{
 apply array function, wrapper of mapply

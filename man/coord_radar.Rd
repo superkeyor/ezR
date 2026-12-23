@@ -6,6 +6,13 @@
 \usage{
 coord_radar(theta = "x", start = 0, direction = 1)
 }
+\arguments{
+\item{theta}{variable mapped to the angle, "x" or "y"}
+
+\item{start}{offset of the starting point from 12 o'clock in radians}
+
+\item{direction}{1, clockwise; -1, anticlockwise}
+}
 \description{
 define a new coordinate system
 }

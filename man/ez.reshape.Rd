@@ -4,11 +4,18 @@
 \alias{ez.reshape}
 \title{reshape matrix}
 \usage{
-ez.reshape(a, n, m)
+ez.reshape(x, n, m)
+}
+\arguments{
+\item{x}{a matrix or a vector}
+
+\item{n}{number of rows}
+
+\item{m}{number of columns}
 }
 \value{
-reshape(a, n, m) returns the n-by-m matrix whose elements are taken column-wise from a.
-\cr An error results if a does not have n*m elements. If m is missing, it will be calculated from n and the size of a.
+ez.reshape(x, n, m) returns the n-by-m matrix whose elements are taken column-wise from x.
+\cr An error results if x does not have n*m elements. If m is missing, it will be calculated from n and the size of x.
 }
 \description{
 reshape matrix

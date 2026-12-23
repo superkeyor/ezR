@@ -2,7 +2,7 @@
 % Please edit documentation in R/frame.R
 \name{ez.play}
 \alias{ez.play}
-\title{Generate a predefine data frame for testing, debugging, playing and etc}
+\title{generate a predefine data frame for testing, debugging, playing and etc}
 \usage{
 ez.play()
 }

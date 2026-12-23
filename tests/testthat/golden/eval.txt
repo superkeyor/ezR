@@ -1,0 +1,2 @@
+list(5, 8, structure("v=4", class = c("glue", "character")), 
+    "hey")

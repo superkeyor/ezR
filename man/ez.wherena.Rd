@@ -8,7 +8,7 @@ ez.wherena(
   df,
   id = NULL,
   color = "red",
-  angle = 270,
+  xangle = 270,
   basesize = 9,
   xsize = 1,
   ysize = 1
@@ -21,7 +21,7 @@ ez.wherena(
 
 \item{color}{color of missing values, eg, "red"}
 
-\item{angle}{the x axis label angle, default=270 (vertical), suggests 330 if label is not too long}
+\item{xangle}{the x axis label angle, default=270 (vertical), suggests 330 if label is not too long}
 
 \item{basesize}{base font size}
 

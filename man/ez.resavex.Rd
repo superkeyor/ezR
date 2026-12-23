@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.resavex}
 \alias{ez.resavex}
-\title{Open xls file in App and resave}
+\title{open xls file in App and resave}
 \usage{
 ez.resavex(file)
 }
@@ -10,5 +10,5 @@ ez.resavex(file)
 \item{file}{file path to xls file}
 }
 \description{
-Open xls file in App and resave
+open xls file in App and resave
 }

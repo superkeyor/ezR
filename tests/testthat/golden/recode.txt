@@ -1,0 +1,7 @@
+list(structure(list(a = c(0, 1, 1, NA), b = c("x", "y", "x", 
+"z")), row.names = c(NA, -4L), class = "data.frame"), structure(list(
+    a = c(1, 5, 9, NA), b = c("1", "2", "1", "2")), row.names = c(NA, 
+-4L), class = "data.frame"), structure(list(a = c(1, 50, 9, NA
+), a_ori = c(1, 5, 9, NA), b = c("x", "y", "x", "z")), row.names = c(NA, 
+-4L), class = "data.frame"), structure(list(f = structure(2:1, levels = c("q", 
+"r"), class = "factor")), row.names = c(NA, -2L), class = "data.frame"))

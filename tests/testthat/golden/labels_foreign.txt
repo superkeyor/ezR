@@ -1,0 +1,5 @@
+list(c(`0` = "girl", `1` = "boy"), structure(c(1L, 2L, 2L), levels = c("girl", 
+"boy"), class = "factor"), structure(c(1L, 2L, 2L), levels = c("0", 
+"1"), class = "factor", labels = c(girl = 0, boy = 1)), structure(c(0, 
+1, 1), labels = c(boy = 1, girl = 0)), c(0, 1, 1), c(a = "A label", 
+b = ""), list(a = list(label = "A label"), b = NULL))

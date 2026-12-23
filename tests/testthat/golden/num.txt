@@ -1,0 +1,2 @@
+list(c(1L, 2L, NA), c("1", "b"), c(1, NA), c(3, 7), structure(list(
+    a = 1:2, b = c("x", "y")), row.names = c(NA, -2L), class = "data.frame"))

@@ -1,0 +1,5 @@
+list(c("Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width", 
+"Species"), "Species", c("Sepal.Length", "Sepal.Width"), c("Sepal.Length", 
+"Sepal.Width"), c("Sepal.Width", "Petal.Length", "Petal.Width"
+), c("Sepal.Length", "Sepal.Width", "Petal.Length", "Petal.Width"
+), c("Species", "Sepal.Length", "Petal.Length"))

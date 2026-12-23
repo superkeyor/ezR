@@ -4,14 +4,10 @@
 \alias{ez.readp}
 \title{read a parquet (a columnar storage file format) file}
 \usage{
-ez.readp(
-  file,
-  col_select = NULL,
-  as_data_frame = TRUE,
-  props = ParquetArrowReaderProperties$create(),
-  mmap = TRUE,
-  ...
-)
+ez.readp(...)
+}
+\arguments{
+\item{...}{passed to \code{\link[arrow]{read_parquet}}}
 }
 \description{
 read a parquet (a columnar storage file format) file

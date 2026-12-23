@@ -7,9 +7,9 @@
 ez.heatmap(
   df,
   id,
-  show.values = F,
-  remove.zero = T,
-  angle = 270,
+  show.values = FALSE,
+  remove.zero = TRUE,
+  xangle = 270,
   colors = c("blue", "white", "red"),
   basesize = 9,
   xsize = 1,
@@ -28,7 +28,7 @@ ez.heatmap(
 \item{remove.zero}{remove the leading 0 as in correlation, 0.02->.02 (0.00 becomes "<.01")
 \cr only works when show.value=T}
 
-\item{angle}{the x axis label angle, default=270 (vertical), suggests 330 if label is not too long}
+\item{xangle}{the x axis label angle, default=270 (vertical), suggests 330 if label is not too long}
 
 \item{colors}{low, middle, high}
 
@@ -39,6 +39,8 @@ ez.heatmap(
 \item{ysize}{y axis label font relative size}
 
 \item{legend.position}{"bottom", "top", "left", "right", "none"}
+
+\item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
 a ggplot object (+theme_apa() to get apa format plot)

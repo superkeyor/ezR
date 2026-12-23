@@ -7,7 +7,7 @@
 ez.getos()
 }
 \value{
-returns 'Darwin','Linux', 'Windows', test with ==
+'Darwin','Linux', 'Windows', test with ==
 }
 \description{
 detect os

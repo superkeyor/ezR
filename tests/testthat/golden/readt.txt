@@ -1,0 +1,3 @@
+list(structure(list(A = 1:3, b.c = c("x", "", "z")), class = "data.frame", row.names = c(NA, 
+-3L)), structure(list(a = 1:2, b.c = c("x", "")), class = "data.frame", row.names = c(NA, 
+-2L)))

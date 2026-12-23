@@ -8,8 +8,8 @@ ez.retry(
   expr,
   times = 5,
   pause = 3,
-  verbose = FALSE,
-  isError = function(x) "try-error" \%in\% class(x)
+  print2scr = FALSE,
+  is.error = function(x) "try-error" \%in\% class(x)
 )
 }
 \arguments{
@@ -18,12 +18,16 @@ ez.retry(
 \item{times}{max number of retry attempts}
 
 \item{pause}{time in seconds between attempts}
+
+\item{print2scr}{print each failed attempt}
+
+\item{is.error}{a function that tells whether the result is an error}
 }
 \description{
 retry, wrapper of \code{\link{try}}
 }
 \note{
 see also \code{\link[purrr]{insistently}}
-retry(func_that_might_fail(param1, param2), times=10, pause=2) to retry calling that function 
+retry(func_that_might_fail(param1, param2), times=10, pause=2) to retry calling that function
 with those parameters, give up after 10 errors, and pause 2 seconds between attempts.
 }

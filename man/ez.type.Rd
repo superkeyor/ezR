@@ -4,7 +4,10 @@
 \alias{ez.type}
 \title{show the content of a file in read-only mode, wrapper of wrapper of \code{\link{file.show}}}
 \usage{
-ez.type(path)
+ez.type(file)
+}
+\arguments{
+\item{file}{path of the file}
 }
 \description{
 show the content of a file in read-only mode, wrapper of wrapper of \code{\link{file.show}}

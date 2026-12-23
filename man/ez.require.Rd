@@ -2,12 +2,12 @@
 % Please edit documentation in R/os.R
 \name{ez.require}
 \alias{ez.require}
-\title{Attach packages, installing any that are missing first}
+\title{attach packages, installing any that are missing first}
 \usage{
-ez.require(pkgs, ..., lib.loc = NULL, repo = NULL)
+ez.require(pkg, ..., lib.loc = NULL, repo = NULL)
 }
 \arguments{
-\item{pkgs}{character vector of one or more package names, e.g. \code{'dplyr'} or
+\item{pkg}{character vector of one or more package names, e.g. \code{'dplyr'} or
 \code{c('dplyr', 'ggplot2')}}
 
 \item{...}{other arguments passed to \code{\link{require}} (quietly, warn.conflicts, ...)}

@@ -8,13 +8,13 @@ ez.radarmap(
   df,
   id,
   stats = "mean",
-  lwd = 1,
-  angle = 0,
-  fontsize = 0.8,
+  line.width = 1,
+  xangle = 0,
+  text.size = 0.8,
   facet = FALSE,
-  facetfontsize = 1,
+  facet.text.size = 1,
   color = id,
-  linetype = NULL
+  line.style = NULL
 )
 }
 \arguments{
@@ -24,19 +24,19 @@ ez.radarmap(
 
 \item{stats}{perform stats (with NA removed) grouped by id, "mean", "median", "sd", "var", "none"; if "none", assume df already has summary stats}
 
-\item{lwd}{line width}
+\item{line.width}{line width}
 
-\item{angle}{angle to show the variable names}
+\item{xangle}{angle to show the variable names}
 
-\item{fontsize}{fontsize of variable names, if 0, no variable names shown}
+\item{text.size}{fontsize of variable names, if 0, no variable names shown}
 
 \item{facet}{if F show each id level separately; if T show all levels in one plot}
 
-\item{facetfontsize}{fontsize of id level names (only valid when facet=T)}
+\item{facet.text.size}{fontsize of id level names (only valid when facet=T)}
 
 \item{color}{color for different id levels, if NULL, remain the same for different id levels}
 
-\item{linetype}{linetype for different id levels, if NULL, remain the same for different id levels}
+\item{line.style}{linetype for different id levels, if NULL, remain the same for different id levels}
 }
 \value{
 a ggplot object (+theme_apa() to get apa format plot)

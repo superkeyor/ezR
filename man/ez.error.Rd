@@ -4,7 +4,12 @@
 \alias{ez.error}
 \title{alias of \code{\link{stop}}}
 \usage{
-ez.error(..., call. = TRUE, domain = NULL)
+ez.error(..., call. = FALSE)
+}
+\arguments{
+\item{...}{passed to \code{\link{stop}}}
+
+\item{call.}{whether the call is part of the error message}
 }
 \description{
 alias of \code{\link{stop}}

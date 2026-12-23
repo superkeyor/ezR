@@ -4,7 +4,14 @@
 \alias{ez.repmat}
 \title{replicate a matrix, n * n (if m not provided) or n * m}
 \usage{
-ez.repmat(a, n, m = n)
+ez.repmat(x, n, m = n)
+}
+\arguments{
+\item{x}{a numeric vector or matrix}
+
+\item{n}{number of copies vertically}
+
+\item{m}{number of copies horizontally}
 }
 \description{
 replicate a matrix, n * n (if m not provided) or n * m

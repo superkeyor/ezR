@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats.R
 \name{ez.dprime}
 \alias{ez.dprime}
-\title{Computes Signal Detection Theory indices (percent of correct, d', beta, A', B''D, c, c')}
+\title{computes Signal Detection Theory indices (percent of correct, d', beta, A', B''D, c, c')}
 \usage{
 ez.dprime(hit, fa, miss, cr, adjusted = TRUE)
 }
@@ -36,7 +36,7 @@ Returns a data frame:
 Note that for d', beta, c, cprime, adjustement for extreme values are made following the loglinear recommandations of Hautus (1995). These extreme values are particularly likely to arise when signals differ markedly from noise, few trials are presented (so that sampling error is large), or subjects adopt extremely liberal or conservative criteria (as might occur if, for example, the consequences of a false alarm are severe). Advocates of this loglinear approach recommend using it regardless of whether or not extreme rates are obtained. This script adjusts both extreme and non-extreme values when adjusted = T.
 }
 \description{
-Computes Signal Detection Theory indices (percent of correct, d', beta, A', B''D, c, c').
+computes Signal Detection Theory indices (percent of correct, d', beta, A', B''D, c, c')
 }
 \examples{
 hit <- 9
@@ -56,8 +56,6 @@ indices <- ez.dprime(hit=df$hit,
     miss=df$miss,
     cr=df$cr,
     adjusted=FALSE)
-
-
 }
 \author{
 Jerry modified from \href{https://dominiquemakowski.github.io/}{Dominique Makowski}. See Pallier (2002) for the algorithms, Stanislaw & Todorov (1999) for a good tutorial.

@@ -1,0 +1,11 @@
+list(c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 
+17, 18, 19, 20), c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 
+14, 15, 16, 17, 18, 19, 20, 19.523809523809529), c(1, 2, 3, 4, 
+5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, NA
+), structure(list(x = c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 
+13, 14, 15, 16, 17, 18, 19, 20), y = c(200, 20, 19, 18, 17, 16, 
+15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2)), row.names = c(NA, 
+-20L), class = "data.frame"), c("I do not know how to remove univariate outliers in multiple cols. fillout: null --> na ...", 
+"x                 IQR(1.50):   1 outliers found and REPLACED.", 
+"y                 IQR(1.50):   1 outliers found and REPLACED."
+), "    Z(3.00):   1 outliers found and REMOVED.")

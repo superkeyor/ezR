@@ -19,3 +19,5 @@ vignettes/*.pdf
 .httr-oauth
 .Rproj.user
 .DS_Store
+
+tools/results/

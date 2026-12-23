@@ -4,10 +4,11 @@
 \alias{ez.path}
 \title{user path like in Matlab}
 \usage{
-ez.path()
+ez.path(...)
+}
+\arguments{
+\item{...}{passed to \code{\link{search}}}
 }
 \description{
-user path like in Matlab
-
 alias of \code{\link{search}}
 }

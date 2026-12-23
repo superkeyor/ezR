@@ -1,0 +1,4 @@
+c("Renamed level names:", "[]                                   --> X", 
+"[]                                   --> Y", "", "First two items:", 
+"a, b                                 --> X, Y", "[1] X Y X", 
+"Levels: X Y")

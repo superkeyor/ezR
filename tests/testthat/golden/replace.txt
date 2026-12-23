@@ -1,0 +1,11 @@
+list("    1 values replaced in column a (NA -> 0)", structure(list(
+    a = c(1, 2, 0), b = structure(c(1L, 2L, 1L), levels = c("x", 
+    "y"), class = "factor")), row.names = c(NA, -3L), class = "data.frame"), 
+    structure(list(a = c(1, 2, NA), b = structure(c(1L, 2L, 1L
+    ), levels = c("w", "y"), class = "factor")), row.names = c(NA, 
+    -3L), class = "data.frame"), structure(list(a = c(1, 9, NA
+    ), b = structure(c(1L, 2L, 1L), levels = c("x", "y"), class = "factor")), row.names = c(NA, 
+    -3L), class = "data.frame"), "1 row(s) replaced when a=1 in column b (x -> y)", 
+    structure(list(a = c(1, 2, NA), b = structure(c(2L, 2L, 1L
+    ), levels = c("x", "y"), class = "factor")), row.names = c(NA, 
+    -3L), class = "data.frame"))

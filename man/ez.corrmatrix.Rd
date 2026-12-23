@@ -12,7 +12,7 @@ ez.corrmatrix(df, file = "CorrMatrix.xlsx")
 \item{file}{if not NULL, save matrix to an excel file}
 }
 \value{
-returns invisible, save an excel file with results
+invisible, save an excel file with results
 }
 \description{
 calculate correlation matrix (for publication)

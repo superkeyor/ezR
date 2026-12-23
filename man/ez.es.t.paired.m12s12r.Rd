@@ -14,7 +14,7 @@ ez.es.t.paired.m12s12r(m12, s12, r)
 \item{r}{correlation, In case, the correlation is unknown, please fill in 0.}
 }
 \value{
-returns invisible
+invisible
 }
 \description{
 calculate effect size

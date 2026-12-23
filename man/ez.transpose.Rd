@@ -4,13 +4,12 @@
 \alias{ez.transpose}
 \title{alias of \code{\link[data.table]{transpose}}}
 \usage{
-ez.transpose(
-  l,
-  fill = NA,
-  ignore.empty = FALSE,
-  keep.names = NULL,
-  make.names = NULL
-)
+ez.transpose(x, ...)
+}
+\arguments{
+\item{x}{a data frame or a list}
+
+\item{...}{passed to \code{\link[data.table]{transpose}}}
 }
 \description{
 alias of \code{\link[data.table]{transpose}}

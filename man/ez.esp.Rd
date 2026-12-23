@@ -4,7 +4,12 @@
 \alias{ez.esp}
 \title{eval sprintf}
 \usage{
-ez.esp(cmd, env = parent.frame())
+ez.esp(code, env = parent.frame())
+}
+\arguments{
+\item{code}{code as a string, values in braces are filled in by \code{\link{ez.sprintf}}}
+
+\item{env}{where the code is evaluated}
 }
 \description{
 eval sprintf

@@ -13,7 +13,7 @@ ez.find.bin(
   refine = TRUE,
   install = FALSE,
   base = "https://packagemanager.posit.co/cran",
-  verbose = TRUE
+  print2scr = TRUE
 )
 }
 \arguments{
@@ -33,7 +33,7 @@ ez.find.bin(
 
 \item{base}{base url of the Posit Package Manager CRAN repo}
 
-\item{verbose}{print one line per date tried}
+\item{print2scr}{print one line per date tried}
 }
 \value{
 invisible list (package, version, date, repo, cmd, scan_date, platform, rversion), NULL if none found.
@@ -54,7 +54,9 @@ works for macOS and Windows, where CRAN-style binaries exist. Snapshots exist on
   nothing earlier is checked, lower start to look further back.
 }
 \examples{
+\dontrun{
 ez.find.bin("XML")
 ez.find.bin("XML", version="3.99-0.16", install=TRUE)
 ez.find.bin("XML", refine=FALSE)
+}
 }

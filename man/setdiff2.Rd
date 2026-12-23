@@ -6,6 +6,13 @@
 \usage{
 setdiff2(x, y, ...)
 }
+\arguments{
+\item{x}{a vector or a data frame}
+
+\item{y}{a vector or a data frame}
+
+\item{...}{passed to \code{\link[dplyr]{setdiff}}}
+}
 \description{
 setdiff2(x,y)=setdiff(y,x)
 }

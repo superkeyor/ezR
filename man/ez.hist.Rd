@@ -18,7 +18,7 @@ ez.hist(
   zlab = NULL,
   legend.position = "top",
   legend.direction = "horizontal",
-  legend.box = T,
+  legend.box = TRUE,
   legend.size = c(0, 10),
   xangle = 0,
   vjust = NULL,
@@ -40,6 +40,8 @@ ez.hist(
 \item{xline}{draw red line(s) on x axis, eg, 2.5 or c(2.5,4). NULL=mean(df[[xx]])}
 
 \item{color}{"bw" or "color"  black/white or colorblind-friendly color}
+
+\item{colors}{colors of the groups}
 
 \item{alpha}{bar alpha value}
 
@@ -67,7 +69,9 @@ ez.hist(
 
 \item{facet}{one of 'cols', 'rows', 'wrap'}
 
-\item{print.cmd}{T/F}
+\item{theme.apa}{apply \code{\link{theme_apa}}}
+
+\item{...}{passed to \code{\link[ggplot2]{geom_histogram}} or \code{\link[ggplot2]{geom_density}}}
 }
 \value{
 a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)

@@ -1,0 +1,9 @@
+list(structure(c(1L, 2L, 3L, 2L), levels = c("[1] low", "[2] mid", 
+"[3] 3"), class = "factor", label = "Level"), structure(c(1L, 
+2L, NA, 2L), levels = c("low", "mid"), class = "factor", label = "Level"), 
+    structure(c(2L, 1L, 3L, 1L), levels = c("2", "1", "3"), class = "factor", labels = c(low = 1, 
+    mid = 2, `3` = 3), label = "Level"), structure(list(p = structure(c(0, 
+    1), labels = c(x = 0, y = 1)), q = 1:2), row.names = c(NA, 
+    -2L), class = "data.frame"), structure(list(x = structure(c(1L, 
+    2L, 3L, 2L), levels = c("low", "mid", "3"), class = "factor", label = "Level")), row.names = c(NA, 
+    -4L), class = "data.frame"))

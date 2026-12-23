@@ -2,21 +2,21 @@
 % Please edit documentation in R/frame.R
 \name{ez.count}
 \alias{ez.count}
-\title{Count the occurrence of a single value in data frame columnwise, or rowwise, or both}
+\title{count the occurrence of a single value in data frame columnwise, or rowwise, or both}
 \usage{
-ez.count(x, val = NA, col = NULL, dim = 3)
+ez.count(x, value = NA, col = NULL, dim = 3)
 }
 \arguments{
 \item{x}{data frame or vector, if vector, parameters col, dim are ignored}
 
-\item{val}{value to be counted, could be NA. Note, may not differentiate 5.0 and 5, ie. 5.0==5 TRUE}
+\item{value}{value to be counted, could be NA. Note, may not differentiate 5.0 and 5, ie. 5.0==5 TRUE}
 
 \item{col}{column evaluated by eval('dplyr::select()'), single or vector. If NULL, all columns used}
 
 \item{dim}{1=along row (rowwise), 2=along col (colwse), 3=area, both, grand total (within specified cols/rows)}
 }
 \value{
-returns a data frame, if dim=1/2; a single value if dim=3.
+a data frame, if dim=1/2; a single value if dim=3.
 \cr vector input x always outputs a single value.
 }
 \description{

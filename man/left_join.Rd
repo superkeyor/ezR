@@ -6,46 +6,55 @@
 \usage{
 left_join(x, y, by = NULL, copy = FALSE, suffix = c(".x", ".y"), ...)
 }
+\arguments{
+\item{x}{a data frame}
+
+\item{y}{the data frame to join}
+
+\item{by}{columns to match, NULL=all with the same name}
+
+\item{copy}{passed to \code{\link[dplyr]{left_join}}}
+
+\item{suffix}{added to columns with the same name}
+
+\item{...}{passed to \code{\link[dplyr]{left_join}}}
+}
 \description{
 alias of \code{\link[dplyr]{left_join}} with a bit additional summary printout
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}
-\cr \code{\link[dplyr]{select}}, \code{\link[dplyr]{slice}}
-\cr \code{\link[dplyr]{distinct}}, \code{\link[dplyr]{arrange}}
-\cr \code{\link[dplyr]{summarise}}, \code{\link[dplyr]{count}}, \code{\link[dplyr]{mutate}}
-\cr \code{\link[dplyr]{group_by}}, \code{\link[dplyr]{left_join}}, \code{\link[dplyr]{right_join}}, \code{\link[dplyr]{inner_join}}, \code{\link[dplyr]{full_join}}, \code{\link[dplyr]{semi_join}}, \code{\link[dplyr]{anti_join}}
-\cr \code{\link[dplyr]{intersect}}, \code{\link[dplyr]{union}}, \code{\link[dplyr]{setdiff}}
-\cr \code{\link[dplyr]{bind_rows}}, \code{\link[dplyr]{bind_cols}}
+\cr \code{\link[dplyr]{select}}, \code{\link[dplyr]{slice}}, \code{\link[dplyr]{distinct}}, \code{\link[dplyr]{arrange}}, \code{\link[dplyr]{summarise}}, \code{\link[dplyr]{count}}, \code{\link[dplyr]{mutate}}, \code{\link[dplyr]{group_by}}
+\cr \code{\link[dplyr]{left_join}}, \code{\link[dplyr]{right_join}}, \code{\link[dplyr]{inner_join}}, \code{\link[dplyr]{full_join}}, \code{\link[dplyr]{semi_join}}, \code{\link[dplyr]{anti_join}}
+\cr \code{\link[dplyr]{intersect}}, \code{\link[dplyr]{union}}, \code{\link[dplyr]{setdiff}}, \code{\link[dplyr]{bind_rows}}, \code{\link[dplyr]{bind_cols}}
 
-Other data transformation functions: 
-\code{\link{ez.2char}()},
-\code{\link{ez.2factor}()},
-\code{\link{ez.2label}()},
-\code{\link{ez.2long}()},
-\code{\link{ez.2lower}()},
-\code{\link{ez.2value}()},
-\code{\link{ez.2wide}()},
-\code{\link{ez.compute}()},
-\code{\link{ez.del}()},
-\code{\link{ez.label.get}()},
-\code{\link{ez.label.set}()},
-\code{\link{ez.labels.get}()},
-\code{\link{ez.labels.set}()},
-\code{\link{ez.move}()},
-\code{\link{ez.newcol}()},
-\code{\link{ez.num}()},
-\code{\link{ez.recode}()},
-\code{\link{ez.recols}()},
-\code{\link{ez.recol}()},
-\code{\link{ez.rename}()},
-\code{\link{ez.replace}()},
-\code{\link{ez.rncols}()},
-\code{\link{ez.rncol}()},
-\code{\link{ez.select}()},
-\code{\link{ez.sort}()},
-\code{\link{ez.split}()},
-\code{\link{ez.str}()},
-\code{\link{ez.unique}()}
+Other data transformation functions:
+\code{\link[=ez.2char]{ez.2char()}},
+\code{\link[=ez.2factor]{ez.2factor()}},
+\code{\link[=ez.2label]{ez.2label()}},
+\code{\link[=ez.2long]{ez.2long()}},
+\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2value]{ez.2value()}},
+\code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link[=ez.compute]{ez.compute()}},
+\code{\link[=ez.del]{ez.del()}},
+\code{\link[=ez.label.get]{ez.label.get()}},
+\code{\link[=ez.label.set]{ez.label.set()}},
+\code{\link[=ez.labels.get]{ez.labels.get()}},
+\code{\link[=ez.labels.set]{ez.labels.set()}},
+\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.num]{ez.num()}},
+\code{\link[=ez.recode]{ez.recode()}},
+\code{\link[=ez.recol]{ez.recol()}},
+\code{\link[=ez.recols]{ez.recols()}},
+\code{\link[=ez.rename]{ez.rename()}},
+\code{\link[=ez.replace]{ez.replace()}},
+\code{\link[=ez.rncol]{ez.rncol()}},
+\code{\link[=ez.rncols]{ez.rncols()}},
+\code{\link[=ez.select]{ez.select()}},
+\code{\link[=ez.sort]{ez.sort()}},
+\code{\link[=ez.split]{ez.split()}},
+\code{\link[=ez.str]{ez.str()}},
+\code{\link[=ez.unique]{ez.unique()}}
 }
 \concept{data transformation functions}

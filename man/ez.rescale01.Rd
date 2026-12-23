@@ -6,6 +6,9 @@
 \usage{
 ez.rescale01(x)
 }
+\arguments{
+\item{x}{a vector}
+}
 \value{
 if x is not numeric, return original x (unchanged)
 }

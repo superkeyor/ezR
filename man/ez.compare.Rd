@@ -4,10 +4,16 @@
 \alias{ez.compare}
 \title{compare two vectors, two dataframes}
 \usage{
-ez.compare(lh, rh, value = FALSE, ...)
+ez.compare(x, y, value = FALSE, ...)
 }
 \arguments{
+\item{x}{a vector or a data frame}
+
+\item{y}{the vector or data frame to compare it with}
+
 \item{value}{T/F, print out setdiff results}
+
+\item{...}{passed to \code{\link[dplyr]{union}}, \code{\link[dplyr]{intersect}}, \code{\link[dplyr]{setdiff}}}
 }
 \description{
 compare two vectors, two dataframes

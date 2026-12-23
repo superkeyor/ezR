@@ -55,9 +55,11 @@ The returned data type is the same as the original (data frame->data frame, fact
 Ignore/Overwrite vec, vecgroup.}
 
 \item{keepall}{TRUE/FALSE, only applicable when value=T (otherwise ignored). When col is specified, value only returns for that col. Use keepall=T to return all cols in input df}
+
+\item{...}{passed to \code{\link{duplicated}}}
 }
 \value{
-return depends, see vec above (By default, missing values are regarded as equal, to avoid that, pass incomparables=NA)
+depends, see vec above (By default, missing values are regarded as equal, to avoid that, pass incomparables=NA)
 \cr this is different from the built-in R \code{\link{duplicated}}
 \cr x <- c(1, 1, 4, 5, 4, 6)  duplicated(x) returns [1] FALSE TRUE FALSE FALSE TRUE FALSE
 \cr but ez.duplicated(x) returns [1] TRUE TRUE TRUE FALSE TRUE FALSE

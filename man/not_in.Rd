@@ -7,6 +7,11 @@
 \usage{
 x \%!in\% table
 }
+\arguments{
+\item{x}{the values to look for}
+
+\item{table}{the values to look in}
+}
 \description{
 not in
 }

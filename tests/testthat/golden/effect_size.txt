@@ -1,0 +1,6 @@
+list(c("d = 0.88", "d [0.20 0.50) = small, [0.50 0.80) = medium, [0.80 ) = large. The sign of d is arbitrary."
+), 0.87864354278137802, c("d = 0.65", "d [0.20 0.50) = small, [0.50 0.80) = medium, [0.80 ) = large. The sign of d is arbitrary."
+), 0.64881009968599102, c("d = 0.47", "d [0.20 0.50) = small, [0.50 0.80) = medium, [0.80 ) = large. The sign of d is arbitrary."
+), 0.46957427527495582, c("d = 0.50", "d [0.20 0.50) = small, [0.50 0.80) = medium, [0.80 ) = large. The sign of d is arbitrary."
+), 0.5, c("d = 0.47", "d [0.20 0.50) = small, [0.50 0.80) = medium, [0.80 ) = large. The sign of d is arbitrary."
+), 0.4740454631399772)

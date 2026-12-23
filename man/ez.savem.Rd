@@ -3,7 +3,7 @@
 \name{ez.savem}
 \alias{ez.savem}
 \alias{ez.writem}
-\title{Writes .mat files for exporting data to be used with Matlab, more similar to matlab save() syntax}
+\title{writes .mat files for exporting data to be used with Matlab, more similar to matlab save() syntax}
 \usage{
 ez.savem(file, vars)
 
@@ -43,7 +43,6 @@ file      <- "mytestmat"
 vars    <- "A, b, cc, dd, myChar, bool, k, l"
 ez.savem(file, vars)
 unlink(paste(file, ".mat", sep = ""))
-
 }
 \author{
 Christoph Schmidt <christoph.schmidt@med.uni-jena.de>

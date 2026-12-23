@@ -4,14 +4,14 @@
 \alias{ez.r}
 \title{r correlation}
 \usage{
-ez.r(x, col = NULL, type = "pearson", print2scr = T)
+ez.r(x, col = NULL, cor.method = "pearson", print2scr = TRUE)
 }
 \arguments{
 \item{x}{df or matrix}
 
 \item{col}{col included for calculation, ignored if x is not a df}
 
-\item{type}{"pearson" or "spearman"}
+\item{cor.method}{"pearson" or "spearman"}
 
 \item{print2scr}{print attention message, if NA present in r matrix; no effect if there is no NA}
 }

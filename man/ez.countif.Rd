@@ -2,27 +2,29 @@
 % Please edit documentation in R/frame.R
 \name{ez.countif}
 \alias{ez.countif}
-\title{Conditionally count the occurrence of a single value in data frame columnwise, or rowwise, or both}
+\title{conditionally count the occurrence of a single value in data frame columnwise, or rowwise, or both}
 \usage{
-ez.countif(x, cnd, col = NULL, dim = 3, na.rm = FALSE)
+ez.countif(x, condition, col = NULL, dim = 3, na.rm = FALSE)
 }
 \arguments{
 \item{x}{data frame or vector, if vector, parameters col, dim are ignored}
+
+\item{condition}{a string like '.>=3', '.=="M"', 'is.na(.)', 'ifelse()'
+\cr must use . to refer to each column of data frame (vectorized)
+\cr must be able to be evaluated as TRUE/FALSE (essentially sum up TRUE)
+\cr wrapper of mutate_all(funs(condition)), so the same syntax
+\cr Note, may not differentiate 5.0 and 5, ie. 5.0==5 TRUE
+\cr > < etc, not meaningful for factors, return NA
+\cr na.rm=FALSE to catch NA returned above}
 
 \item{col}{column evaluated by eval('dplyr::select()'), single or vector. If NULL, all columns used}
 
 \item{dim}{1=along row (rowwise), 2=along col (colwse), 3=area, both, grand total (within specified cols/rows)}
 
-\item{cond}{a string like '.>=3', '.=="M"', 'is.na(.)', 'ifelse()'
-\cr must use . to refer to each column of data frame (vectorized)
-\cr must be able to be evaluated as TRUE/FALSE (essentially sum up TRUE)
-\cr wrapper of mutate_all(funs(cnd)), so the same syntax
-\cr Note, may not differentiate 5.0 and 5, ie. 5.0==5 TRUE
-\cr > < etc, not meaningful for factors, return NA
-\cr na.rm=FALSE to catch NA returned above}
+\item{na.rm}{leave out NA in the evaluated condition, otherwise a count with NA is NA}
 }
 \value{
-returns a data frame, if dim=1/2; a single value if dim=3.
+a data frame, if dim=1/2; a single value if dim=3.
 \cr vector input x always outputs a single value.
 }
 \description{

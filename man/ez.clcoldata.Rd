@@ -14,7 +14,7 @@ ez.clcoldata(x, col = NULL, procedures = c("toupper", "removeleading0"))
 \item{procedures}{c('toupper','removeleading0') or 'tolower'}
 }
 \value{
-returns a new data frame or vector
+a new data frame or vector
 }
 \description{
 sanitize column-wise char data (if not numeric,logical,date), see also \code{\link{ez.clcolnames}}

@@ -1,0 +1,2 @@
+list(c(1, NA, NA), c("a", NA, NA, NA), structure(c(1L, NA, 2L
+), levels = c("a", "b"), class = "factor"))

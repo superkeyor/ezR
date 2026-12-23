@@ -17,13 +17,15 @@ ez.clattr(
 \item{col}{evaluated by \code{\link{ez.selcol}}(x,col). Or, NULL=all cols.}
 
 \item{attrs}{variable label: c('variable.labels', 'label'); value labels: c('value.labels', 'labels'). run names(attributes(x)) to see all attributes}
+
+\item{...}{not used}
 }
 \value{
-returns a new data frame or vector
+a new data frame or vector
 }
 \description{
 remove specified attributes
 }
 \note{
-this function uses a different mechanism from sjmisc_set_labels(x,"") which works only for value labels: haven style ("labels") or foreign style ("value.labels")
+this function uses a different mechanism from ez.labels.set(x,"") which works only for value labels: haven style ("labels") or foreign style ("value.labels")
 }

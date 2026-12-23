@@ -1,0 +1,4 @@
+c("comparing length for two vector uniques: 1:3\t2:5", "", "\t\t\t\tUnion:    5", 
+"\t\tLH:    3 /   3\t\t\t\tRH:    4 /   4", "\t\t\t\tInter:    2", 
+"", "\t\tLH>:    1\t\t\t\t<RH:    2", "set equal?", "FALSE", 
+"", "LH>:", "1", "RH>:", "4, 5")

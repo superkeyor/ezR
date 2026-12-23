@@ -4,7 +4,10 @@
 \alias{ez.which}
 \title{alias of \code{\link{find}}}
 \usage{
-ez.which(what, mode = "any", numeric = FALSE, simple.words = TRUE)
+ez.which(...)
+}
+\arguments{
+\item{...}{passed to \code{\link{find}}}
 }
 \description{
 alias of \code{\link{find}}

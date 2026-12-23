@@ -33,6 +33,8 @@ ez.xyplot(
 \item{hjust}{hjust of x-axis text NULL}
 
 \item{facet}{one of 'cols', 'rows', 'wrap'}
+
+\item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
 a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)

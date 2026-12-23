@@ -14,7 +14,7 @@ ez.table2(
 )
 }
 \arguments{
-\item{x, }{... df followed by col names (df, col1, col2, col3), or vector, factor (eg, x,y,z)}
+\item{x, ...}{df followed by col names (df, col1, col2, col3), or vector, factor (eg, x,y,z)}
 
 \item{dnn}{c('col','row')}
 

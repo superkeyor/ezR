@@ -1,0 +1,10 @@
+list("Sex of person", c(`1` = "male", `2` = "female"), structure(c(1L, 
+2L, 2L, 1L, NA), levels = c("male", "female"), class = "factor", label = "Sex of person"), 
+    structure(c(1L, 2L, 2L, 1L, NA), levels = c("1", "2"), class = "factor", labels = c(male = 1, 
+    female = 2), label = "Sex of person"), structure(c(0, 1, 
+    0), labels = c(x = 0, y = 1)), c("a", "b", "b", "c", "a"), 
+    structure(list(sex = structure(c(1L, 2L, 2L, 1L, NA), levels = c("male", 
+    "female"), class = "factor", label = "Sex of person"), score = c(10.5, 
+    20, 30, 40, 50), grp = structure(c(1L, 2L, 2L, 3L, 1L), levels = c("a", 
+    "b", "c"), class = "factor")), row.names = c(NA, -5L), class = "data.frame"), 
+    c(sex = "Sex of person", score = "", grp = ""))

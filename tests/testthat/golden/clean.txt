@@ -1,0 +1,3 @@
+list(c("a.b", ".c"), c("a.b", "c d"), c("1A", "B"), structure(list(
+    x = c("A", "B"), n = 1:2), row.names = c(NA, -2L), class = "data.frame"), 
+    NULL)

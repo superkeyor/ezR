@@ -22,7 +22,7 @@ ez.barplot(
   zlab = NULL,
   legend.position = "top",
   legend.direction = "horizontal",
-  legend.box = T,
+  legend.box = TRUE,
   legend.size = c(0, 10),
   xangle = 0,
   vjust = NULL,
@@ -70,6 +70,8 @@ ez.barplot(
 
 \item{color}{"bw" or "color"  black/white or colorblind-friendly color}
 
+\item{colors}{colors of the groups}
+
 \item{bar.gap}{the gap between bars}
 
 \item{bar.width}{the width of bar itself}
@@ -107,6 +109,20 @@ ez.barplot(
 \item{vjust}{vjust of x text NULL}
 
 \item{hjust}{hjust of x text NULL}
+
+\item{print2scr}{print the statistics (in APA format)}
+
+\item{point}{add the data points}
+
+\item{point.jitter}{how much the points are spread horizontally}
+
+\item{point.size}{size of the points}
+
+\item{point.alpha}{transparency of the points, 0-1}
+
+\item{point.color}{color of the points}
+
+\item{theme.apa}{apply \code{\link{theme_apa}}}
 
 \item{reorder}{T/F whether to reorder x by the group means (raw means if no covar, adjusted means if covar)}
 

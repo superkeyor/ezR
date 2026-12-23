@@ -5,62 +5,62 @@
 \alias{ez.delete}
 \alias{ez.rmcols}
 \alias{ez.rmcol}
-\title{delete/remove one or many cols, may use \code{\link[dplyr]{select}} instead, alias of \code{\link{ez.del}} \code{\link{ez.delete}} \code{\link{ez.rmcol}} \code{\link{ez.rmcols}}}
+\title{delete/remove one or many cols, may use \code{\link[dplyr]{select}} instead, alias of \code{\link{ez.delete}} \code{\link{ez.rmcol}} \code{\link{ez.rmcols}}}
 \usage{
-ez.del(df, cols = NULL, print2scr = T)
+ez.del(df, col = NULL, print2scr = TRUE)
 
-ez.delete(df, cols = NULL, print2scr = T)
+ez.delete(df, col = NULL, print2scr = TRUE)
 
-ez.rmcols(df, cols = NULL, print2scr = T)
+ez.rmcols(df, col = NULL, print2scr = TRUE)
 
-ez.rmcol(df, cols = NULL, print2scr = T)
+ez.rmcol(df, col = NULL, print2scr = TRUE)
 }
 \arguments{
-\item{cols}{evaluated by eval('dplyr::select()'), sth like 'Month' or c('Month','Day'). If not existing in df, nothing happens. Special situations: If NULL, auto delete/remove cols that are all empty or NAs. If a single decimal number less than 1 (NOT 1), any column whose non-missing rate less than the specified number will be removed (eg, cols=0.85, keep >=0.85; or cols=0.9999, remove <0.9999, essentially keep only completed cols)}
+\item{df}{a data frame}
+
+\item{col}{evaluated by eval('dplyr::select()'), sth like 'Month' or c('Month','Day'). If not existing in df, nothing happens. Special situations: If NULL, auto delete/remove cols that are all empty or NAs. If a single decimal number less than 1 (NOT 1), any column whose non-missing rate less than the specified number will be removed (eg, col=0.85, keep >=0.85; or col=0.9999, remove <0.9999, essentially keep only completed cols)}
+
+\item{print2scr}{print what is done}
 }
 \value{
-returns a new df, old one does not change
+a new df, old one does not change
 }
 \description{
-delete/remove one or many cols, may use \code{\link[dplyr]{select}} instead, alias of \code{\link{ez.del}} \code{\link{ez.delete}} \code{\link{ez.rmcol}} \code{\link{ez.rmcols}}
+delete/remove one or many cols, may use \code{\link[dplyr]{select}} instead, alias of \code{\link{ez.delete}} \code{\link{ez.rmcol}} \code{\link{ez.rmcols}}
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}
-\cr \code{\link[dplyr]{select}}, \code{\link[dplyr]{slice}}
-\cr \code{\link[dplyr]{distinct}}, \code{\link[dplyr]{arrange}}
-\cr \code{\link[dplyr]{summarise}}, \code{\link[dplyr]{count}}, \code{\link[dplyr]{mutate}}
-\cr \code{\link[dplyr]{group_by}}, \code{\link[dplyr]{left_join}}, \code{\link[dplyr]{right_join}}, \code{\link[dplyr]{inner_join}}, \code{\link[dplyr]{full_join}}, \code{\link[dplyr]{semi_join}}, \code{\link[dplyr]{anti_join}}
-\cr \code{\link[dplyr]{intersect}}, \code{\link[dplyr]{union}}, \code{\link[dplyr]{setdiff}}
-\cr \code{\link[dplyr]{bind_rows}}, \code{\link[dplyr]{bind_cols}}
+\cr \code{\link[dplyr]{select}}, \code{\link[dplyr]{slice}}, \code{\link[dplyr]{distinct}}, \code{\link[dplyr]{arrange}}, \code{\link[dplyr]{summarise}}, \code{\link[dplyr]{count}}, \code{\link[dplyr]{mutate}}, \code{\link[dplyr]{group_by}}
+\cr \code{\link[dplyr]{left_join}}, \code{\link[dplyr]{right_join}}, \code{\link[dplyr]{inner_join}}, \code{\link[dplyr]{full_join}}, \code{\link[dplyr]{semi_join}}, \code{\link[dplyr]{anti_join}}
+\cr \code{\link[dplyr]{intersect}}, \code{\link[dplyr]{union}}, \code{\link[dplyr]{setdiff}}, \code{\link[dplyr]{bind_rows}}, \code{\link[dplyr]{bind_cols}}
 
-Other data transformation functions: 
-\code{\link{ez.2char}()},
-\code{\link{ez.2factor}()},
-\code{\link{ez.2label}()},
-\code{\link{ez.2long}()},
-\code{\link{ez.2lower}()},
-\code{\link{ez.2value}()},
-\code{\link{ez.2wide}()},
-\code{\link{ez.compute}()},
-\code{\link{ez.label.get}()},
-\code{\link{ez.label.set}()},
-\code{\link{ez.labels.get}()},
-\code{\link{ez.labels.set}()},
-\code{\link{ez.move}()},
-\code{\link{ez.newcol}()},
-\code{\link{ez.num}()},
-\code{\link{ez.recode}()},
-\code{\link{ez.recols}()},
-\code{\link{ez.recol}()},
-\code{\link{ez.rename}()},
-\code{\link{ez.replace}()},
-\code{\link{ez.rncols}()},
-\code{\link{ez.rncol}()},
-\code{\link{ez.select}()},
-\code{\link{ez.sort}()},
-\code{\link{ez.split}()},
-\code{\link{ez.str}()},
-\code{\link{ez.unique}()},
-\code{\link{left_join}()}
+Other data transformation functions:
+\code{\link[=ez.2char]{ez.2char()}},
+\code{\link[=ez.2factor]{ez.2factor()}},
+\code{\link[=ez.2label]{ez.2label()}},
+\code{\link[=ez.2long]{ez.2long()}},
+\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2value]{ez.2value()}},
+\code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link[=ez.compute]{ez.compute()}},
+\code{\link[=ez.label.get]{ez.label.get()}},
+\code{\link[=ez.label.set]{ez.label.set()}},
+\code{\link[=ez.labels.get]{ez.labels.get()}},
+\code{\link[=ez.labels.set]{ez.labels.set()}},
+\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.num]{ez.num()}},
+\code{\link[=ez.recode]{ez.recode()}},
+\code{\link[=ez.recol]{ez.recol()}},
+\code{\link[=ez.recols]{ez.recols()}},
+\code{\link[=ez.rename]{ez.rename()}},
+\code{\link[=ez.replace]{ez.replace()}},
+\code{\link[=ez.rncol]{ez.rncol()}},
+\code{\link[=ez.rncols]{ez.rncols()}},
+\code{\link[=ez.select]{ez.select()}},
+\code{\link[=ez.sort]{ez.sort()}},
+\code{\link[=ez.split]{ez.split()}},
+\code{\link[=ez.str]{ez.str()}},
+\code{\link[=ez.unique]{ez.unique()}},
+\code{\link[=left_join]{left_join()}}
 }
 \concept{data transformation functions}

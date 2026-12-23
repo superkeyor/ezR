@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.xlcolconv}
 \alias{ez.xlcolconv}
-\title{Excel-style column name converter: number from or to letters}
+\title{excel-style column name converter: number from or to letters}
 \usage{
 ez.xlcolconv(col)
 }

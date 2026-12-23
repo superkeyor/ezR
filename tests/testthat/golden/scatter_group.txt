@@ -1,0 +1,19 @@
+list(list(class = "trellis", panels = 1L, x = c(1.2392299999999998, 
+5.6977700000000002), y = c(8.7550000000000008, 35.545000000000002
+), ylab = NULL, xlab = NULL, points = list(c(x = 32L, y = 32L, 
+subscripts = 32L))), list(class = "trellis", panels = 1L, x = c(1.2392299999999998, 
+5.6977700000000002), y = c(8.7550000000000008, 35.545000000000002
+), ylab = NULL, xlab = NULL, points = list(c(x = 32L, y = 32L, 
+subscripts = 32L))), list(class = "trellis", panels = 2L, x = c(1.2392299999999998, 
+5.6977700000000002), y = c(8.7550000000000008, 35.545000000000002
+), ylab = NULL, xlab = NULL, points = list(c(x = 19L, y = 19L, 
+subscripts = 19L), c(x = 13L, y = 13L, subscripts = 13L))), list(
+    class = "trellis", panels = 3L, x = c(1.2392299999999998, 
+    5.6977700000000002), y = c(8.7550000000000008, 35.545000000000002
+    ), ylab = NULL, xlab = NULL, points = list(c(x = 32L, y = 32L, 
+    subscripts = 32L), c(x = 19L, y = 19L, subscripts = 19L), 
+        c(x = 13L, y = 13L, subscripts = 13L))), list(class = "trellis", 
+    panels = 1L, x = c(-1.6263163132229388, 1.773294993373735
+    ), y = c(8.7550000000000008, 35.545000000000002), ylab = NULL, 
+    xlab = NULL, points = list(c(x = 32L, y = 32L, subscripts = 32L
+    ))))

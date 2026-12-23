@@ -4,14 +4,10 @@
 \alias{ez.frame}
 \title{alias of data.frame}
 \usage{
-ez.frame(
-  ...,
-  row.names = NULL,
-  check.rows = FALSE,
-  check.names = TRUE,
-  fix.empty.names = TRUE,
-  stringsAsFactors = FALSE
-)
+ez.frame(...)
+}
+\arguments{
+\item{...}{passed to \code{\link{data.frame}}}
 }
 \description{
 alias of data.frame

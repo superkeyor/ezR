@@ -8,7 +8,7 @@ ez.lineplot(
   df,
   cmd,
   colors = ez.palette("Zhu"),
-  line.size = 0.7,
+  line.width = 0.7,
   error.size = 0.7,
   error.gap = 0,
   error.width = 0.3,
@@ -18,7 +18,7 @@ ez.lineplot(
   zlab = NULL,
   legend.position = "top",
   legend.direction = "horizontal",
-  legend.box = T,
+  legend.box = TRUE,
   legend.size = c(0, 10),
   xangle = 0,
   vjust = NULL,
@@ -32,7 +32,9 @@ ez.lineplot(
 
 \item{cmd}{like "y|x, y|x z, y|x z a" where y (axis) is continous, x (axis) z/a (legend) are discrete, during plot x z a ->x z(za combined)}
 
-\item{line.size}{the thickness of line, only applicable when there is z provided}
+\item{colors}{colors of the groups}
+
+\item{line.width}{the thickness of line, only applicable when there is z provided}
 
 \item{error.size}{the thickness of error bar line}
 
@@ -63,6 +65,8 @@ ez.lineplot(
 \item{vjust}{vjust of x text NULL}
 
 \item{hjust}{hjust of x text NULL}
+
+\item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
 a ggplot object (+theme_apa() to get apa format plot) , +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)

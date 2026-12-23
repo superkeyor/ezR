@@ -8,58 +8,48 @@
 ez.savex(
   x,
   file = "RData.xlsx",
-  sheetName = "Sheet1",
-  withFilter = TRUE,
-  rowNames = FALSE,
-  colNames = TRUE,
+  sheet = "Sheet1",
+  filter = TRUE,
+  row.names = FALSE,
+  col.names = TRUE,
   ...
 )
 
 ez.writex(
   x,
   file = "RData.xlsx",
-  sheetName = "Sheet1",
-  withFilter = TRUE,
-  rowNames = FALSE,
-  colNames = TRUE,
+  sheet = "Sheet1",
+  filter = TRUE,
+  row.names = FALSE,
+  col.names = TRUE,
   ...
 )
 }
 \arguments{
-\item{sheetName}{Name of the worksheet}
+\item{x}{a data frame}
 
-\item{withFilter}{T/F auto add excel filter}
+\item{file}{path of the file}
 
-\item{rowNames}{If TRUE, row names of x are written.}
+\item{sheet}{Name of the worksheet}
 
-\item{colNames}{If TRUE, column names of x are written.}
+\item{filter}{T/F auto add excel filter}
 
-\item{gridLines}{A logical. If FALSE, the worksheet grid lines will be hidden.}
+\item{row.names}{If TRUE, row names of x are written.}
 
-\item{startCol}{A vector specifiying the starting column(s) to write df}
+\item{col.names}{If TRUE, column names of x are written.}
 
-\item{startRow}{A vector specifiying the starting row(s) to write df}
-
-\item{xy}{An alternative to specifying startCol and startRow individually. A vector of the form c(startCol, startRow)}
-
-\item{headerStyle}{Custom style to apply to column names.}
-
-\item{borders}{Either "surrounding", "columns" or "rows" or NULL. If "surrounding", a border is drawn around the data. If "rows", a surrounding border is drawn a border around each row. If "columns", a surrounding border is drawn with a border between each column. If "all" all cell borders are drawn.}
-
-\item{borderColour}{Colour of cell border}
-
-\item{borderStyle}{Border line style.}
+\item{...}{passed to \code{\link[openxlsx]{writeData}}, eg, startCol, startRow, borders, headerStyle}
 }
 \value{
-returns file path
+file path
 }
 \description{
 uses openxlsx package which does not require java and is much faster, but has a slightly different interface/parameters from xlsx package.
 \cr Other parameters in \code{\link[openxlsx]{writeData}}. Overwrite existing file.
 }
 \examples{
-(x, file, sheetName="Sheet1", rowNames=FALSE,
-  colNames=TRUE)
+# (x, file, sheet="Sheet1", row.names=FALSE,
+#   col.names=TRUE)
 
 ## write to working directory
 options("openxlsx.borderColour" = "#4F80BD") ## set default border colour

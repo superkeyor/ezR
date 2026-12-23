@@ -10,13 +10,15 @@ ez.reads2(
   usrna = TRUE,
   tolower = FALSE,
   stringsAsFactors = FALSE,
-  blanksAsNA = TRUE,
+  blanks.as.na = TRUE,
   na.strings = c("", "."),
   makenames = TRUE,
   ...
 )
 }
 \arguments{
+\item{file}{path of the file}
+
 \item{atm2fac}{c(1,2,3). atomic means logic,numeric/double,integer,character/string etc. Char to factor controlled separately by stringsAsFactors.
 \cr 1: atomic with a value labels attribute kept as is (eg, gender 1/2 numeric). SPSS value label kept as R attribute (Male/Female).
 \cr 2: atomic with a value labels attribute converted to factor (eg, gender 1/2 factor). SPSS value label kept as R attribute (Male/Female). Should be desirable most of time.
@@ -28,11 +30,13 @@ ez.reads2(
 
 \item{stringsAsFactors}{T/F}
 
-\item{blanksAsNA}{T/F, converts factor or character vector elements to NA if matching na.strings}
+\item{blanks.as.na}{T/F, converts factor or character vector elements to NA if matching na.strings}
 
-\item{na.strings}{only applicable if blanksAsNA=T. e.g., c('','.','NA','na','N/A','n/a','NaN','nan')}
+\item{na.strings}{only applicable if blanks.as.na=TRUE. e.g., c('','.','NA','na','N/A','n/a','NaN','nan')}
 
 \item{makenames}{not effective for this function, kept for compatiablity with other functions}
+
+\item{...}{passed to \code{\link[foreign]{read.spss}}}
 }
 \description{
 ez.reads:  haven, usrna always to NA, col width >255 characters OK, Date, Time -> Date, hms/difftime

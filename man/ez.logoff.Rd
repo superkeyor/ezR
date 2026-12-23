@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.logoff}
 \alias{ez.logoff}
-\title{Prints/Directs output to both terminal and a file (log.txt) globally, wrapper of \code{\link{ez.log}}}
+\title{prints/Directs output to both terminal and a file (log.txt) globally, wrapper of \code{\link{ez.log}}}
 \usage{
 ez.logoff()
 }
