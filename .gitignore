@@ -1,23 +1,225 @@
-# History files
+# .gitignore decides what is tracked:
+#     Keep secrets and generated/junk files out of the repo and git history,
+#     while tracking real source and config changes.
+
+# ====================================
+# Secrets
+# ====================================
+# ".env" without trailing / matches both .env file and .env/ folder at any depth
+.env
+.env.*
+!.env.example
+archive/
+vault/
+secret/
+secrets/
+secret.py
+pysecrets.py
+
+# ====================================
+# Editors / IDEs
+# ====================================
+# vscode
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# ====================================
+# OS files
+# ====================================
+# macOS specific
+.DS_Store
+# Custom folder icon file: "Icon" + a carriage return (\r); "?" matches that one char
+Icon?
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+Thumbs.db
+
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Directories potentially created on remote AFP share
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# ====================================
+# Logs
+# ====================================
+*.log
+
+# ====================================
+# Node
+# ====================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.yarn/cache/
+.yarn/install-state.gz
+.eslintcache
+*.tsbuildinfo
+.parcel-cache/
+.next/
+.nuxt/
+coverage/
+*.tgz
+
+# ====================================
+# Compiled artifacts (Go, Python C extensions, etc.)
+# ====================================
+*.exe
+*.exe~
+*.dll
+*.dylib
+*.so
+
+# ====================================
+# Go
+# ====================================
+*.test
+*.out
+# leading / anchors to repo root
+/bin/
+go.work
+go.work.sum
+
+# ====================================
+# Rust
+# ====================================
+# Cargo and PyBuilder build output
+target/
+# rustfmt backups, MSVC debug symbols, and rustc crash reports
+*.rs.bk
+*.pdb
+rustc-ice-*.txt
+# Generated crash inputs from cargo-fuzz
+**/fuzz/artifacts/
+
+# ====================================
+# Python
+# ====================================
+# Environments
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Type checkers
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+
+# Translations
+*.mo
+*.pot
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Sphinx documentation
+docs/_build/
+build/docs/
+
+# Cython debug symbols
+cython_debug/
+
+# ====================================
+# R
+# ====================================
+# Sessions, history and user settings
 .Rhistory
 .Rapp.history
-
-# Session Data files
 .RData
-
-# Example code in package build process
-*-Ex.R
-
-# RStudio files
+.RDataTmp
+.Ruserdata
 .Rproj.user/
 
-# produced vignettes
+# Secrets: environment variables and OAuth tokens
+.Renviron
+.httr-oauth
+
+# Output of R CMD build and R CMD check
+/*.tar.gz
+/*.Rcheck/
+*-Ex.R
+
+# Vignettes, R Markdown and pkgdown
 vignettes/*.html
 vignettes/*.pdf
+*_cache/
+*.utf8.md
+*.knit.md
+/docs/
 
-# OAuth2 token, see https://github.com/hadley/httr/releases/tag/v0.3
-.httr-oauth
-.Rproj.user
-.DS_Store
+# Compiled code
+src/*.o
 
+# ====================================
+# This project
+# ====================================
+# output of the last test (tools/ezr.sh)
 tools/results/
