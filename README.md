@@ -2,17 +2,31 @@
 ez Zhu's miscellaneous R functions
 
 ## Install
-ezR is developed and tested with one R version and one dated CRAN snapshot, both named in [DESCRIPTION](DESCRIPTION) (`Config/ezR/r-version`, `Config/ezR/cran-snapshot`). Use the same ones to get the tested behaviour:
+ezR is developed and tested with one R version and one dated CRAN snapshot, both named in [DESCRIPTION](DESCRIPTION) (`Config/ezR/r-version`, `Config/ezR/cran-snapshot`). Use the same ones to get the tested behaviour. There are two ways, which can be used side by side.
+
+**With its own R.** This installs [uvr](https://github.com/nbafrank/uvr), the R version, ezR and all packages for you alone, without admin rights, in `~/uvr/rho`. An R you already have is not touched.
+
+```bash
+# macOS, Linux
+curl -fsSL https://raw.githubusercontent.com/superkeyor/ezR/master/inst/install.sh | bash
+```
+```powershell
+# Windows
+irm https://raw.githubusercontent.com/superkeyor/ezR/master/inst/install.ps1 | iex
+```
+
+RStudio then uses this R. To use it in the terminal as well, and for the other options, see the help of [install.sh](inst/install.sh) (`-h`) or [install.ps1](inst/install.ps1) (`-Help`). To move to a newer ezR with its R and packages, run the script with `--upgrade` (`-Upgrade`).
+
+**Into the R you have.** This installs every package that any ezR function needs:
 
 ```r
 options(repos = c(CRAN = "https://packagemanager.posit.co/cran/YYYY-MM-DD"))   # the date in DESCRIPTION
 install.packages("remotes")
 remotes::install_github("superkeyor/ezR")
+ezR::ez.setup()                                                                # once: fonts for plots
 ```
 
-This installs every package that any ezR function needs. In R, `ez.repo("pinned")` sets the same snapshot.
-
-On Windows on ARM, set the environment variable `CLI_NO_THREAD=true` first. Without it, cli 3.6.6 crashes R at exit, and packages fail to install with "lazy loading failed".
+In R, `ez.repo("pinned")` sets the same snapshot. On Windows on ARM, set the environment variable `CLI_NO_THREAD=true` first. Without it, cli 3.6.6 crashes R at exit, and packages fail to install with "lazy loading failed".
 
 ## Use
 The [guide](inst/guide.md) shows a typical analysis, how the functions work and their limits. In R:
@@ -29,6 +43,11 @@ To change the package, by hand or with an AI agent, see [AGENTS.md](AGENTS.md).
 ```r
 ez.gallery()                              # every kind of plot in one image, each with its code
 ez.gallery('scatter.png', 'scatter')      # only some of them
+```
+
+## Try a change
+```r
+pkgload::load_all("path/to/ezR")          # the functions of this folder instead of the installed ones, until R restarts
 ```
 
 ## Test
@@ -59,9 +78,9 @@ tools/ezr.sh migrate              # pin yesterday's snapshot (or give a date) an
 A package that left CRAN stops the migration with `NOT IN SNAPSHOT`: replace it in the code, or stay on the old date.
 
 ## Upgrade R
-1. Change `Config/ezR/r-version` in DESCRIPTION.
+1. Change `Config/ezR/r-version` in DESCRIPTION. Take a version that uvr has for macOS, Windows and Linux (`uvr r install X.Y.Z`), or `inst/install.*` fails.
 2. Run `tools/ezr.sh setup`, which installs it on the test machines. If the macOS installer is not found, look up its folder on <https://cran.r-project.org/bin/macosx/> and change it in `setup_on`.
 3. Run `tools/ezr.sh migrate`. A new R minor version (4.6 to 4.7) starts with an empty library, so all packages are installed.
 
 ## Publish
-`publish.sh` (or `Publish.app`) regenerates the documentation, commits and pushes everything, and installs ezR from GitHub. It needs the pinned R and packages on this computer: `Rscript tools/deps.R`.
+`publish.sh` (or `Publish.app`) regenerates the documentation, commits and pushes everything, and installs ezR from GitHub (with `~/uvr/rho`: moves it to the new ezR, its R and packages). It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.

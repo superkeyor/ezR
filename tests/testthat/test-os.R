@@ -77,13 +77,53 @@ test_that("ez.find.bin finds the first date of a package", {
     printed(expect_message(expect_null(ez.find.bin("pkg", start="2024-01-01", end="2024-02-01")), "no binary of pkg"))
 })
 
-test_that("ez.gmail builds and sends the mail", {
-    f = c("gm_auth_configure","gm_auth","gm_mime","gm_to","gm_from","gm_subject","gm_html_body","gm_attach_file","gm_send_message")
-    calls = record(f, "gmailr", value="msg")
-    expect_equal(printed(ez.gmail("a@example.com","Subject","<b>hi</b>","file.txt")), "Mail sent!")
-    expect_equal(vapply(calls$list, `[[`, "", 1), f)
-    got = function(n) calls$list[[match(n, f)]][[3]]
-    expect_equal(c(got("gm_to"), got("gm_subject"), got("gm_html_body"), got("gm_attach_file")), c("a@example.com","Subject","<b>hi</b>","file.txt"))
+test_that("ez.notify sends the message, and only warns when that fails", {
+    was = Sys.getenv("BARK_KEY", NA); old = options(ez.bark.command=NULL); on.exit({options(old); if (is.na(was)) Sys.unsetenv("BARK_KEY") else Sys.setenv(BARK_KEY=was)}); Sys.setenv(BARK_KEY="my key")
+    sent = NULL; answer = 200
+    local_mocked_bindings(new_handle=function(...) {sent <<- list(...); NULL}, handle_setheaders=function(...) NULL, curl_fetch_memory=function(url, handle) {
+        force(handle); if (answer==0) stop("no network"); sent$url <<- url; list(status_code=answer, content=charToRaw("no device [my key]"))}, .package="curl")
+    expect_true(ez.notify("done \u00fc \"x\"", title="Job")); expect_equal(sent$url, "https://api.day.app/push")
+    expect_equal(jsonlite::fromJSON(sent$postfields), list(device_key="my key", body="done \u00fc \"x\"", group="R", title="Job"))
+    ez.notify("done"); expect_equal(names(jsonlite::fromJSON(sent$postfields)), c("device_key","body","group"))
+    answer = 400; expect_warning(expect_false(ez.notify("done")), "Bark answered 400 no device [KEY]", fixed=TRUE)
+    answer = 0; expect_warning(expect_false(ez.notify("done")), "no network")
+    Sys.unsetenv("BARK_KEY"); expect_warning(expect_false(ez.notify("done")), "no Bark key")
+    options(ez.bark.command="echo fromcommand"); expect_equal(ezR:::.bark.key(), "fromcommand"); options(ez.bark.command="nosuchprogram_x"); expect_equal(ezR:::.bark.key(), "")
+})
+
+test_that("ez.notify saves the key next to the other settings", {
+    env = Sys.getenv("R_ENVIRON_USER"); on.exit(Sys.setenv(R_ENVIRON_USER=env))
+    was = Sys.getenv("BARK_KEY", NA); f = tempfile(); on.exit({unlink(f); if (is.na(was)) Sys.unsetenv("BARK_KEY") else Sys.setenv(BARK_KEY=was)}, add=TRUE)
+    Sys.setenv(R_ENVIRON_USER=f); writeLines(c("A=1","BARK_KEY=old","B=2"), f); printed(ezR:::.save.bark.key("new"))
+    expect_equal(readLines(f), c("A=1","B=2","BARK_KEY=new")); expect_equal(Sys.getenv("BARK_KEY"), "new")
+})
+
+test_that("ez.setup imports the fonts once", {
+    have = character(); runs = 0
+    local_mocked_bindings(fonts=function() have, font_import=function(...) {runs <<- runs+1; have <<- c("Arial","Times")}, .package="extrafont")
+    # with the R of uvr it also writes settings, which a test must not do
+    local_mocked_bindings(.setup.site=function(...) NULL, .setup.rstudio=function(...) FALSE)
+    expect_match(printed(ez.setup()), "2 fonts", all=FALSE); expect_match(printed(ez.setup()), "2 fonts"); expect_equal(runs, 1)
+})
+
+test_that("ez.setup changes only its own lines in the startup file of R", {
+    f = tempfile(); on.exit(unlink(f)); mine = c("# mine", "x = 1")
+    expect_true(ezR:::.setup.site(f)); block = readLines(f); expect_silent(parse(f)); expect_false(ezR:::.setup.site(f)); expect_equal(readLines(f), block)
+    writeLines(c(mine[1], block[1], "old line", block[length(block)], mine[2]), f)
+    expect_true(ezR:::.setup.site(f)); expect_equal(readLines(f), c(mine, block))
+})
+
+test_that("ez.setup chooses R in RStudio and keeps its other settings", {
+    d = tempfile(); on.exit(unlink(d, recursive=TRUE)); f = file.path(d,"RStudio","config.json"); read = function() jsonlite::fromJSON(f, simplifyVector=FALSE)
+    was = Sys.getenv("RSTUDIO_WHICH_R", NA); Sys.unsetenv("RSTUDIO_WHICH_R"); on.exit(if (!is.na(was)) Sys.setenv(RSTUDIO_WHICH_R=was), add=TRUE)
+    expect_true(ezR:::.setup.rstudio(f, "/r/bin/R", "Darwin")); expect_equal(read()$platform$macos$rExecutablePath, "/r/bin/R"); expect_false(ezR:::.setup.rstudio(f, "/r/bin/R", "Darwin"))
+    for (x in c("", "{}", '{"view":{"zoomLevel":1.25,"list":["a"],"none":{},"null":null},"platform":{"windows":{"rBinDir":"C:\\\\R"}}}')) {
+        writeLines(x, f); if (x=="") file.create(f)
+        ezR:::.setup.rstudio(f, "C:\\uvr\\R.exe", "Windows"); w = read()$platform$windows
+        expect_equal(w$rExecutablePath, "C:\\uvr\\R.exe"); expect_false(w$useDefault64BitR); expect_equal(w$rstudioWhichRWhenChosen, "")
+    }
+    expect_equal(w$rBinDir, "C:\\R"); expect_equal(read()$view, list(zoomLevel=1.25, list=list("a"), none=structure(list(), names=character()), null=NULL)[1:4])
+    expect_match(paste(readLines(f), collapse=""), '"null": null')
 })
 
 test_that("files are opened with the right program", {

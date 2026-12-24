@@ -1,4 +1,4 @@
-# environment, packages, repositories, system, mail
+# environment, packages, repositories, system, notification
 
 #' alias of \code{\link{stop}}
 #' @param ... passed to \code{\link{stop}}
@@ -339,6 +339,16 @@ ez.updateself = function(force=FALSE) {
         save.image('~/Downloads/tmp.rda')
         system('killall RStudio && sleep 2 && open -a RStudio', wait=FALSE)
         # system('osascript -e \'tell application "RStudio" to quit\'; open -a RStudio', wait=FALSE)
+    } else if (file.exists(file.path(.libPaths()[1], '../../uvr.toml'))) {
+        # uvr records what is installed, so it has to do it; on Windows, packages in use cannot be replaced
+        script = system.file(if (ez.getos()=='Windows') 'install.ps1' else 'install.sh', package='ezR')
+        if (ez.getos()=='Windows') {
+            cat('Quit R and run in a terminal:\n')
+            cat(sprintf('powershell -ExecutionPolicy Bypass -File "%s" -Upgrade\n', script))
+        } else {
+            system(paste('bash', shQuote(script), '--upgrade'))
+            cat('Please restart RStudio to make the change take effect!\n')
+        }
     } else {
         detach('package:ezR',unload=TRUE)
         ez.github('superkeyor/ezR',force=force,upgrade='never')
@@ -577,42 +587,68 @@ ez.path = function(...) search(...)
 #' @export
 ez.execute = function(...) system(...)
 
-#' send mail with Gmail
-#' @param to email address, if multiple seperated by comma
-#' @param subject 'Gmail from R'
-#' @param htmlbody '<b>Gmailr</b> is a <i>very</i> handy package!' or 'Email using R.'
-#' @param attachment default NULL, 'BazaarQueriesforURLData.txt'
-#' @return nothing
-#' @note
-#' updated gmailr requires rlang >= 0.4.0, which would mess up dplyr
-#' As of rlang 0.4.0, dplyr must be at least version 0.8.0.
-#' dplyr 0.7.4 is too old for rlang 0.4.2.
+# the Bark key: the environment variable BARK_KEY, else what the command in the option ez.bark.command prints
+.bark.key = function() {
+    key = Sys.getenv("BARK_KEY")
+    command = getOption("ez.bark.command")
+    # R on Windows starts programs without a shell
+    if (!is.null(command) && ez.getos()=="Windows") command = paste("cmd /c", command)
+    if (key=="" && !is.null(command)) key = c(suppressWarnings(tryCatch(system(command, intern=TRUE, ignore.stderr=TRUE), error=function(e) "")), "")[1]
+    trimws(key)
+}
+
+# keeps the key for the next sessions, the other lines of the file stay
+.save.bark.key = function(key) {
+    file = Sys.getenv("R_ENVIRON_USER")
+    if (file=="") file = "~/.Renviron"
+    old = if (file.exists(file)) readLines(file, warn=FALSE) else character()
+    writeLines(c(grep("^\\s*BARK_KEY\\s*=", old, value=TRUE, invert=TRUE), paste0("BARK_KEY=", key)), file)
+    # only for this user
+    Sys.chmod(file, "600")
+    Sys.setenv(BARK_KEY=key)
+    cat("Saved in", path.expand(file), "\n")
+}
+
+#' send a notification to your iPhone, eg, when a long job is done
+#' @details
+#' It uses the free app Bark (<https://bark.day.app>), without an account. The app shows an address like
+#' https://api.day.app/KEY/..., where KEY is the key of your phone.
 #'
-#' 1) first-time use:
-#' https://github.com/r-lib/gmailr#setup
-#' https://github.com/r-lib/gmailr/issues/143
+#' The first time, ez.notify (or ez.setup) asks for the key, sends the message, and saves the key as \code{BARK_KEY=KEY} in ~/.Renviron.
+#' A script cannot ask, so call ez.notify once in the console before, or set the environment variable BARK_KEY.
+#' If you keep the key in a password manager, set the command that prints it instead, eg, in ~/.Rprofile:
+#' \code{options(ez.bark.command="pass show bark")}
 #'
-#' 2) Tell gmailr where the JSON lives
-#' Call gmailr::gm_auth_configure(path = "path/to/downloaded/json")
-#' call gmailr::gm_auth() to start the OAuth flow to verify to google
-#' that you would like your gmailr project to have access to your email.
-#' You will get a scary warning about an untrusted application,
-#' this is because the application is the one you just created,
-#' click advanced and Go to gmailr to proceed to do the oauth flow.
+#' The message goes through the servers of Bark and Apple, so do not send data or names.
+#' @param message text
+#' @param title default NULL, shown above the message
+#' @return TRUE if it was sent, invisibly. If not, there is a warning instead of an error, to not lose the job that is done
+#' @examples
+#' \dontrun{
+#' ez.notify('Job done')
+#' ez.notify('Model 3 failed', title='Simulation')
+#' }
 #' @export
-ez.gmail = function(to,subject,htmlbody,attachment=NULL) {
-    folder = if (ez.getos()=='Windows') ez.fp('%WINAPPS%/RStudio/gmailr') else '~/Dropbox/Apps/RStudio/gmailr'
-    gmailr::gm_auth_configure(path=file.path(folder,'gmailr_credentials.json'))
-    gmailr::gm_auth(email = TRUE, cache = folder)
-    # https://cran.r-project.org/web/packages/gmailr/vignettes/sending_messages.html
-    msg = gmailr::gm_mime()
-    msg = gmailr::gm_to(msg, to)
-    msg = gmailr::gm_from(msg, "Memory Lab <fmrimemorylab@gmail.com>")
-    msg = gmailr::gm_subject(msg, subject)
-    msg = gmailr::gm_html_body(msg, htmlbody)
-    if (!is.null(attachment)) {msg = gmailr::gm_attach_file(msg, attachment)}
-    gmailr::gm_send_message(msg)
-    cat('Mail sent!', "\n")
+ez.notify = function(message, title=NULL) {
+    key = .bark.key()
+    ask = key=="" && interactive()
+    if (ask) {
+        cat("The app Bark on your iPhone shows an address like https://api.day.app/KEY/...\n")
+        # the whole address is fine too
+        key = sub("/.*", "", sub("^https?://[^/]*/", "", trimws(readline("Your key (Enter to skip): "))))
+        if (key=="") return(invisible(FALSE))
+    }
+    problem = if (key=="") "no Bark key, see ?ez.notify" else tryCatch({
+        json = jsonlite::toJSON(c(list(device_key=key, body=message, group="R"), if (!is.null(title)) list(title=title)), auto_unbox=TRUE)
+        handle = curl::new_handle(postfields=enc2utf8(as.character(json)), timeout=20)
+        curl::handle_setheaders(handle, "Content-Type"="application/json; charset=utf-8")
+        got = curl::curl_fetch_memory("https://api.day.app/push", handle)
+        # the answer repeats a wrong key
+        if (got$status_code!=200) paste("Bark answered", got$status_code, gsub(key, "KEY", rawToChar(got$content), fixed=TRUE))
+    }, error=conditionMessage)
+    if (!is.null(problem)) warning("notification not sent: ", problem, call.=FALSE)
+    else if (ask) .save.bark.key(key)
+    invisible(is.null(problem))
 }
 
 #' detect os

@@ -11,7 +11,7 @@ License: GPL-3
 LazyData: TRUE
 Encoding: UTF-8
 URL: https://github.com/superkeyor/ezR
-Config/ezR/r-version: 4.6.2
+Config/ezR/r-version: 4.6.1
 Config/ezR/cran-snapshot: 2026-12-22
 Config/testthat/edition: 3
 Config/testthat/parallel: true
@@ -24,6 +24,7 @@ Imports:
     colorRamps,
     corrplot,
     crayon,
+    curl,
     data.table,
     DescTools,
     dplyr (>= 1.1.0),
@@ -33,7 +34,6 @@ Imports:
     ggplot2 (>= 3.5.0),
     ggsignif,
     glue,
-    gmailr (>= 2.0.0),
     gmodels,
     graphics,
     grDevices,
@@ -41,6 +41,7 @@ Imports:
     gridExtra,
     haven,
     Hmisc,
+    jsonlite,
     lattice,
     latticeExtra,
     magrittr,

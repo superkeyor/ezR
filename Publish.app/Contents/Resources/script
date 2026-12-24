@@ -31,8 +31,13 @@ git add -A
 git commit -m 'update' 
 git push origin master 
 
-# for renv, install directly from github (upgrade='never': keep the pinned packages)
-Rscript -e "remotes::install_github('superkeyor/ezR@master', INSTALL_opts = c('--no-multiarch', '--with-keep.source'), force = TRUE, upgrade = 'never')"
+# install directly from github
+if [[ -f ~/uvr/rho/uvr.toml ]]; then
+    bash inst/install.sh --upgrade
+else
+    # upgrade='never': keep the pinned packages
+    Rscript -e "remotes::install_github('superkeyor/ezR@master', INSTALL_opts = c('--no-multiarch', '--with-keep.source'), force = TRUE, upgrade = 'never')"
+fi
 fi
 
 # tips about git push

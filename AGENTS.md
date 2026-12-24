@@ -11,6 +11,7 @@ R package: convenience functions to read, recode, test and plot data.
 - `R/`: the first line of each file says what it is for (`head -qn1 R/*.R`). The name starts with its area: basic, frame, io, label, os, plot, stats. `helpers.R` has what all areas share, `imports.R` the imports.
 - `tests/testthat/test-<area>.R`: cases of each area, accepted results in `golden/`. The other test files: see README.md.
 - `inst/guide.md`: how to use ezR. Its code runs as a test.
+- `inst/install.sh`, `inst/install.ps1`: install or upgrade R and ezR with uvr in `~/uvr/rho`, also run from the web. They do the same: change both. What can be done in R is in `ez.setup()` (`R/os-setup.R`).
 - Generated, never edit: `man/`, `NAMESPACE`. `tools/results/` is the output of the last test (not in git).
 
 ## Work loop
