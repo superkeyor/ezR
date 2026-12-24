@@ -43,4 +43,5 @@ Code:
 - Labels (`R/label.R`) use sjlabelled, SPSS files (`R/io.R`) use haven directly: `sjlabelled::write_spss` drops empty columns and labels of text values.
 
 Publishing:
-- `publish.sh` and `Publish.app/Contents/Resources/script` are copies of each other. publish.sh commits and pushes: do not run it unasked.
+- `publish.sh` and `Publish.app/Contents/Resources/script` are copies of each other. publish.sh commits and pushes: do not run it unasked. `ez.updateself()` can run it too.
+- What updates an installed ezR, with uvr or in a normal library: README.md, Publish.

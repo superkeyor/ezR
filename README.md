@@ -83,4 +83,18 @@ A package that left CRAN stops the migration with `NOT IN SNAPSHOT`: replace it 
 3. Run `tools/ezr.sh migrate`. A new R minor version (4.6 to 4.7) starts with an empty library, so all packages are installed.
 
 ## Publish
-`publish.sh` (or `Publish.app`) regenerates the documentation, commits and pushes everything, and installs ezR from GitHub (with `~/uvr/rho`: moves it to the new ezR, its R and packages). It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
+Run the tests first, then `publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It regenerates the documentation, commits everything in this folder as "update", pushes, and updates the ezR installed on this computer. It does not run the tests. It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
+
+If nothing is uncommitted, `publish.sh` stops without doing anything. After a commit by hand: `git push`, then update as below.
+
+### Update an installed ezR
+The version number does not have to change: the newest commit counts.
+
+| Command | Installed with uvr (`~/uvr/rho`) | In a normal R library |
+|---|---|---|
+| `publish.sh`, after the push | ezR, and R and the packages if their pins changed | ezR only |
+| `ez.updateself()` where the source is in `~/Dropbox/Apps/RStudio/ezR` (macOS) | runs `publish.sh`, then restarts RStudio | the same |
+| `ez.updateself()` elsewhere, or with `force=TRUE` | as `publish.sh`, without publishing; on Windows it prints the command to run | ezR only |
+| `inst/install.sh --upgrade`, `inst/install.ps1 -Upgrade` | as `publish.sh`, without publishing | - |
+
+Restart R afterwards. A uvr project with its own ezR is not updated by these: run `uvr update ezR` in its folder. After a change of the pins, GitHub can deliver the old ones for some minutes; the upgrade then says to run it again.
