@@ -230,34 +230,6 @@ ez.env=function(){
     return(invisible(NULL))
 }
 
-# #' switch env
-# #' @description switch env
-# #' @param env NULL=print out current env (.libPaths()[1]); use symlink to trick (see code)
-# #' @return returns NULL
-# #' @export
-# ez.env=function(env=NULL){
-#     if (is.null(env)) {
-#         cat(readChar('~/Dropbox/Apps/RStudio/R3.3_library/note.txt', 1e5))
-#         message('\n',"Using library: ", .libPaths()[1])
-#         return(invisible(NULL))
-#     }
-
-#     # if existing library is a symlink
-#     if (Sys.readlink('/Library/Frameworks/R.framework/Versions/3.3/Resources/library') != '') {
-#         file.remove('/Library/Frameworks/R.framework/Versions/3.3/Resources/library')
-#     }
-
-#     file.symlink(sprintf('~/Dropbox/Apps/RStudio/R3.3_library/%s/', env),
-#         '/Library/Frameworks/R.framework/Versions/3.3/Resources/library')
-
-#     # restart r session (restart does not reset .libPaths, so do not use)
-#     # https://stackoverflow.com/questions/6313079/quit-and-restart-a-clean-r-session-from-within-r
-#     # .rs.restartR()
-#     message('Please restart RStudio to make the change take effect!')
-#     system('killall RStudio; open -a RStudio')
-#     return(invisible(NULL))
-# }
-
 #' @rdname ez.env
 #' @export
 ez.envr = ez.env
