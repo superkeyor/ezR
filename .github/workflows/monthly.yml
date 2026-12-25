@@ -1,5 +1,5 @@
-# Tests ezR with its pinned versions, the newest packages and newer R versions. A failure becomes an issue, which GitHub mails
-# to the owner. Nothing in the code is changed: see README.md, Monthly test.
+# Tests ezR with its pinned versions, the newest packages and newer R versions. GitHub mails a failed run
+# by itself, so nothing here sends mail or opens an issue. Nothing in the code is changed: see README.md, Monthly test.
 name: Monthly test
 on:
   schedule:
@@ -53,31 +53,20 @@ jobs:
     permissions:
       contents: read
       actions: read
-      issues: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           path: logs
+      # on the page of the run, and in the log of this job, which gh run view --log can read
       - run: |
           mkdir -p logs
           {
-              echo "@$GITHUB_REPOSITORY_OWNER ezR failed the monthly test: $RUN"
-              echo
               tools/monthly.sh report logs
               echo
-              echo "Jobs without a log are only on that page. What to do: README.md, Monthly test."
-          } | head -c 60000 > body.md
-          # the @ above mails the owner; assigning the issue as well would send a second mail
-          title="Monthly test failed"
-          open=$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title==\"$title\")][0].number // empty")
-          if [ -n "$open" ]; then gh issue comment "$open" --body-file body.md
-          else gh issue create --title "$title" --body-file body.md; fi
+              echo "Jobs without a log are only in the list of jobs. What to do: README.md, Monthly test."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # GitHub turns the schedule off after 60 days without activity in the repository. This runs whether the tests pass or not:
   # it enables the workflow again, and commits the result to the branch monthly-log, so master stays as it is

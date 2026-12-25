@@ -94,7 +94,7 @@ On the 1st of each month, GitHub runs all tests on macOS, Windows and Linux with
 
 - **Skipped:** no mail, only a warning on the page of the run. uvr does not have a newer R for this system yet.
 - **Passed:** no mail. ezR can move to the newest versions, see "Upgrade R" and "Upgrade the packages".
-- **Failed:** GitHub opens an issue, or comments on the open one, and mails it. Close the issue when it is solved.
+- **Failed:** one mail from GitHub, with a link to the run. Its page has a summary of what failed, also in the log of the job `report`.
 
 | Failed | Reason |
 |---|---|
