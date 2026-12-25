@@ -73,10 +73,11 @@ jobs:
               echo
               echo "Jobs without a log are only on that page. What to do: README.md, Monthly test."
           } | head -c 60000 > body.md
+          # the @ above mails the owner; assigning the issue as well would send a second mail
           title="Monthly test failed"
           open=$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title==\"$title\")][0].number // empty")
           if [ -n "$open" ]; then gh issue comment "$open" --body-file body.md
-          else gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" --body-file body.md; fi
+          else gh issue create --title "$title" --body-file body.md; fi
 
   # GitHub turns the schedule off after 60 days without activity in the repository. This runs whether the tests pass or not:
   # it enables the workflow again, and commits the result to the branch monthly-log, so master stays as it is
