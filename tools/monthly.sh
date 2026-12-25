@@ -54,7 +54,8 @@ install_uvr() {
     mkdir -p "$HOME/.local/bin"
     if [[ ${OS:-} == Windows_NT ]]; then
         curl -fsSL --retry 3 -o "$tmp/uvr.zip" https://github.com/nbafrank/uvr/releases/latest/download/uvr-x86_64-pc-windows-msvc.zip
-        unzip -q -o "$tmp/uvr.zip" -d "$HOME/.local/bin"
+        # the tar of Windows reads zip files; not every Git Bash has unzip
+        "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -m "$tmp/uvr.zip")" -C "$(cygpath -m "$HOME/.local/bin")"
     else
         curl -fsSL --retry 3 https://raw.githubusercontent.com/nbafrank/uvr/main/install.sh | sh
     fi

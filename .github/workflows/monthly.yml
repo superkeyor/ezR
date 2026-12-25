@@ -37,6 +37,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: tools/monthly.sh test ${{ matrix.setup }}
+        env:
+          # the installer of uvr asks GitHub for the newest version, which is often refused without a token
+          GH_TOKEN: ${{ github.token }}
       - if: always()
         uses: actions/upload-artifact@v7
         with:
