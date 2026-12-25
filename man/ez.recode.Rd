@@ -3,71 +3,53 @@
 \name{ez.recode}
 \alias{ez.recode}
 \alias{ez.recode2}
-\title{recode}
+\title{change values of a column by rules}
 \usage{
 ez.recode(df, col, recodes)
 
 ez.recode2(df, col, recodes)
 }
 \arguments{
-\item{df}{data.frame to be recoded}
+\item{df}{data frame}
 
-\item{col}{the name of var to be recoded, must be a string in quotes ""}
+\item{col}{name of one column, in quotes}
 
-\item{recodes}{Definition of the recoding rules. See details}
+\item{recodes}{the rules, see details}
 }
 \value{
-a new df, old one does not change
+a new df, the old one does not change
 }
 \description{
-Recodes one single according to a set of rules. Recommends for numeric (single value or range change)
-\cr\cr ez.recode replaces the original var with recoded var;
-\cr ez.recode2 saves orignal var as var_ori, and then recodes var
-\cr see also \code{\link{ez.replace}}, recommends for numeric (single value change), characters, factors
-\cr keep data type whenever possible, remove value labels attr of col (otherwise could be inconsistent), but variable label is kept for numeric, character, factors etc.
+ez.recode replaces the column, ez.recode2 also keeps the old one as col_ori. For single values,
+\code{\link{ez.replace}} does it without rules.
 }
 \details{
-recodes contains a set of recoding rules separated by ";". There are several different types of recoding rules:
+The rules are one string, like in SPSS: \code{"old=new; old=new"}. \code{->} can be used instead of \code{=}.
+What can be on the left:
 \itemize{
- \item The simplest codes one value to another. If we wish to recode 1 into 2, we could use the rule "1=2;".
- \item A range of values can be coded to a single value using "1:3=4;". This rule would code all values between 1 and 3 inclusive into 4. For factors, a value is between two levels if it is between them in the factor ordering. One sided ranges can be specified using the lo and hi key words (e.g."lo:3=0; 4:hi=1"). hi=Hi=HI=max, lo=Lo=LI=min, :=thru=Thru=THRU (mimic SPSS recode syntax)  -> can replace = as well. if multiple ranges overlap, the latter one prevails. 1:3=1;3:5=2 (3->2 finally).
- \item Default conditions can be coded using "else." For example, if we wish to recode all values >=0 to 1 and all values <0 to missing, we could use ("0:hi=1; else=NA"). "else" includes missing values, put NA=NA first to keep them. the \code{"else"}-token should be the last argument in the \code{recodes}-string.
-  \item Variable label attributes (see, for instance, \code{\link{get_label}}) are preserved if exists, however, value label attributes are removed (makes sense, right)
-  \item the rec function in sjmisc does not work well with double numbers (eg, 3.59)
+ \item a value: \code{"1=2"}, \code{"'a'='b'"}, or \code{"NA=0"} for missing values
+ \item several values: \code{"c(1,3)=0"}
+ \item a range with both ends: \code{"1:3=0"} or \code{"1 thru 3=0"}, which includes 2.5. For a factor, all levels from
+ one to the other: \code{"'low':'mid'='x'"}
+ \item \code{lo} or \code{min}, and \code{hi} or \code{max}: the smallest and the largest value, or the first and the last level,
+ as in \code{"lo:0=0; 0:hi=1"}
+ \item \code{else}: all that no other rule changes, wherever it stands. This includes missing values, unless there is a rule
+ for them: \code{"NA=NA; else=1"}
 }
-\cr
-\cr ====================================================================================
-\cr recommends \code{\link{ez.replace}} to change characters, factors
-\cr ====================================================================================
-\cr Works with characters/factors as well e.g., ('Gr',"'U1'='U';'U2'='U';'R1'='R';'R2'='R'")
-\cr characters to number does not work directly e.g., ('Gr',"'U1'=2;'U2'=3")  --> 2, 3 are converted to "2", "3" (char of number)
-\cr but number to character works directly, char->char, factor->factor
-\cr for factors, no need to reset levels (auto reset)
-\cr The conclusion is: numeric<->numeric without quote
-\cr but if the new value is quoted character, then numeric->char, char->char, factor->factor
-\cr See the example section for more detail.
+All rules look at the old values, so \code{"1=2; 2=1"} swaps them. If several rules fit a value, the last one counts.
+
+Text needs quotes, numbers do not. A new value that is text turns a column of numbers into text, and a number becomes text in a
+column of text. A factor stays a factor: levels that were changed are removed, new ones come last.
+
+The variable label is kept. Value labels are removed, because they describe the old values.
 }
 \examples{
-data<-data.frame(a=rnorm(100),b=rnorm(100),male=rnorm(100)>0)
-ez.recode(data, "a", "hi = 1")
-ez.recode(data, "a", "lo:0 = 0;0:hi = 1;")
-ez.recode(data, "b", "lo:0 = 0;0:hi = 1;")
-ez.recode(data, "a", "lo:0 = 'low';0:hi = 1;")
-         #a was numeric type, now is character type
-         #note: for hi=1, the 1 is not even quoted
-         #can be quoted hi='1', but it does not matter here
-data <- ez.recode(data,"male", "1 = 'Male';FALSE = 'Female';else = NA;")
-         #both 1 and TRUE = 'Male' work
-         #the last semicolon; after NA is not necessary
-         #male was initially a logic type, now is a character type
-
-data=data.frame(a=c('r1','r2'))
-ez.recode(data,'a','"r1"="3"')
-         # a was factor wih level ("r1","r2"), now still a factor, with level ("3","r2")
-ez.recode(data,'a','"r1"=3')
-         # a was factor wih level ("r1","r2"), now still a factor, with level ("3","r2")
-ez.recode(data,'a','"r1"=3;"r2"=4')
-         # a was factor wih level ("r1","r2"), now still a factor, with level ("3","4")
+d = data.frame(age=c(15,42,71,NA), sex=c("f","m","m","f"), dose=factor(c("low","mid","high","mid"), c("low","mid","high")))
+ez.recode(d, "age", "lo thru 17=1; 18 thru 64=2; 65 thru hi=3")   # still numeric, NA stays NA
+ez.recode(d, "age", "lo:17='minor'; NA=NA; else='adult'")         # now text
+ez.recode(d, "sex", "'f'='female'; 'm'='male'")
+ez.recode(d, "dose", "'mid':'high'='some'")                       # levels low, some
+ez.recode2(d, "sex", "'f'=0; 'm'=1")                              # sex is "0" and "1", sex_ori the old column
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}
@@ -103,8 +85,5 @@ Other data transformation functions:
 \code{\link[=ez.str]{ez.str()}},
 \code{\link[=ez.unique]{ez.unique()}},
 \code{\link[=left_join]{left_join()}}
-}
-\author{
-Jerry Zhu modified from Ian Fellows (pkg Deducer) adapted from code by John Fox (car)
 }
 \concept{data transformation functions}

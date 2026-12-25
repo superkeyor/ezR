@@ -64,6 +64,10 @@ test_that("ez.recode: ranges, NA, else and factors", {
     expect_equal(ez.recode(d,"n","NA=0; 1 thru 5=1; else=2")$n, c(1,1,2,0)); expect_equal(ez.recode(d,"n","c(1,9)=7")$n, c(7,5,7,NA)); expect_equal(ez.recode(d,"s","'a'='z'; NA='none'")$s, c("z","b","c","none"))
     expect_equal(as.character(ez.recode(d,"f","'lo'='x'; 'mid'='x'")$f), c("x","x","hi",NA)); expect_equal(as.character(ez.recode(d,"f","'lo'='x'; else='y'")$f)[1:3], c("x","y","y"))
     expect_error(ez.recode(d,"nope","1=2"), "single exisiting")
+    # signs and words in quotes are text, empty rules do not count, and a missing or wrong part is an error
+    expect_equal(ez.recode(d,"s","'a'='lo; else=1:2';; 'b' -> 'x->y';")$s, c("lo; else=1:2","x->y","c",NA)); expect_equal(ez.recode(d,"n","MIN thru 5=0; Hi=1")$n, c(0,0,1,NA))
+    expect_error(ez.recode(d,"n","1=2; 5"), "not a rule"); expect_error(ez.recode(d,"n","1=="), "cannot read the rules"); expect_error(ez.recode(d,"f","'lo':'nope'='x'"), "not a level of f: nope"); expect_error(ez.recode(d,"f","'hi':'lo'='x'"), "in the order lo, mid, hi")
+    expect_warning(ez.recode(d,"s","'a':'b'='x'"), "alphabet"); expect_no_warning(ez.recode(data.frame(n=NA_real_),"n","1=2"))
 })
 
 test_that("ez.replace and ez.replacewhen", {

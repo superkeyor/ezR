@@ -264,109 +264,39 @@ ez.factorelevel = function(x, col=NULL, print2scr=FALSE) {
     return(ez.setlabels(x,ez.flipflop(labs)))
 }
 
-# rules like in https://cran.r-project.org/web/packages/Deducer/Deducer.pdf, prepared by .recode()
-.recode_helper = function(x, recodes) {
-    is.fac = is.factor(x); from = if (is.fac) as.character(x) else x
-    Lo = if (is.fac) levels(x)[1] else if (is.numeric(x)) min(x,na.rm=TRUE) else ""
-    Hi = if (is.fac) levels(x)[nlevels(x)] else max(x,na.rm=TRUE)
-    # values are written as R code in the rules: 1, 'a', c(1,2), NA
-    value = function(text) eval(str2lang(text), list(Lo=Lo,Hi=Hi))
-    # signs within quotes do not count
-    has = function(text, what) grepl(what, gsub("'[^']*'|\"[^\"]*\"", "", text))
-
-    rules = strsplit(recodes, ";")[[1]]
-    rules = strsplit(rules[nzchar(trimws(rules))], "->")
-    is.else = vapply(rules, function(rule) has(rule[1],"else"), NA)
-    to = from; kept = levels(x); added = NULL
-    for (rule in rules[is.else]) {
-        added = value(rule[2])
-        to[] = added; kept = NULL
-    }
-    for (rule in rules[!is.else]) {
-        target = value(rule[2])
-        if (has(rule[1],":")) {
-            limits = lapply(strsplit(rule[1],":")[[1]], value)
-            if (is.fac) {
-                # between two levels, in the order of the levels
-                pos = match(unlist(limits), levels(x)); rule = paste(rule,collapse="->")
-                if (is.na(pos[1])) stop(paste("Lower value in range not a valid factor level.",rule))
-                if (is.na(pos[2])) stop(paste("upper value in range not a valid factor level.",rule))
-                if (pos[2]<pos[1]) stop(paste("Upper value must be ordered after lower value in the factor ordering.",rule))
-                set = levels(x)[pos[1]:pos[2]]
-                hit = from %in% set
-            } else {
-                if (is.character(x)) warning("Recoding a range of characters may not do what you think it does.\n Example: '15' is less than '9'.")
-                set = NULL
-                hit = (from >= limits[[1]] & from <= limits[[2]]) %in% TRUE
-            }
-        } else {
-            set = value(rule[1])
-            hit = from %in% set
-        }
-        # always by the original values, so that 'a'='b';'b'='a' swaps them
-        to[hit] = target
-        kept = setdiff(kept, set); added = c(added, target)
-    }
-    if (is.fac) {
-        lvls = union(levels(x)[levels(x) %in% c(kept,added)], added)
-        to = factor(to, lvls[!is.na(lvls)])
-        attr(to,'label') = attr(x,'label',exact=TRUE)
-    }
-    return(to)
-}
-
-#' recode
-#' @description Recodes one single according to a set of rules. Recommends for numeric (single value or range change)
-#' \cr\cr ez.recode replaces the original var with recoded var;
-#' \cr ez.recode2 saves orignal var as var_ori, and then recodes var
-#' \cr see also \code{\link{ez.replace}}, recommends for numeric (single value change), characters, factors
-#' \cr keep data type whenever possible, remove value labels attr of col (otherwise could be inconsistent), but variable label is kept for numeric, character, factors etc.
-#' @details recodes contains a set of recoding rules separated by ";". There are several different types of recoding rules:
+#' change values of a column by rules
+#' @description ez.recode replaces the column, ez.recode2 also keeps the old one as col_ori. For single values,
+#' \code{\link{ez.replace}} does it without rules.
+#' @details The rules are one string, like in SPSS: \code{"old=new; old=new"}. \code{->} can be used instead of \code{=}.
+#' What can be on the left:
 #' \itemize{
-#'  \item The simplest codes one value to another. If we wish to recode 1 into 2, we could use the rule "1=2;".
-#'  \item A range of values can be coded to a single value using "1:3=4;". This rule would code all values between 1 and 3 inclusive into 4. For factors, a value is between two levels if it is between them in the factor ordering. One sided ranges can be specified using the lo and hi key words (e.g."lo:3=0; 4:hi=1"). hi=Hi=HI=max, lo=Lo=LI=min, :=thru=Thru=THRU (mimic SPSS recode syntax)  -> can replace = as well. if multiple ranges overlap, the latter one prevails. 1:3=1;3:5=2 (3->2 finally).
-#'  \item Default conditions can be coded using "else." For example, if we wish to recode all values >=0 to 1 and all values <0 to missing, we could use ("0:hi=1; else=NA"). "else" includes missing values, put NA=NA first to keep them. the \code{"else"}-token should be the last argument in the \code{recodes}-string.
-#'   \item Variable label attributes (see, for instance, \code{\link{get_label}}) are preserved if exists, however, value label attributes are removed (makes sense, right)
-#'   \item the rec function in sjmisc does not work well with double numbers (eg, 3.59)
+#'  \item a value: \code{"1=2"}, \code{"'a'='b'"}, or \code{"NA=0"} for missing values
+#'  \item several values: \code{"c(1,3)=0"}
+#'  \item a range with both ends: \code{"1:3=0"} or \code{"1 thru 3=0"}, which includes 2.5. For a factor, all levels from
+#'  one to the other: \code{"'low':'mid'='x'"}
+#'  \item \code{lo} or \code{min}, and \code{hi} or \code{max}: the smallest and the largest value, or the first and the last level,
+#'  as in \code{"lo:0=0; 0:hi=1"}
+#'  \item \code{else}: all that no other rule changes, wherever it stands. This includes missing values, unless there is a rule
+#'  for them: \code{"NA=NA; else=1"}
 #' }
-#' \cr
-#' \cr ====================================================================================
-#' \cr recommends \code{\link{ez.replace}} to change characters, factors
-#' \cr ====================================================================================
-#' \cr Works with characters/factors as well e.g., ('Gr',"'U1'='U';'U2'='U';'R1'='R';'R2'='R'")
-#' \cr characters to number does not work directly e.g., ('Gr',"'U1'=2;'U2'=3")  --> 2, 3 are converted to "2", "3" (char of number)
-#' \cr but number to character works directly, char->char, factor->factor
-#' \cr for factors, no need to reset levels (auto reset)
-#' \cr The conclusion is: numeric<->numeric without quote
-#' \cr but if the new value is quoted character, then numeric->char, char->char, factor->factor
-#' \cr See the example section for more detail.
-#' @param df data.frame to be recoded
-#' @param col the name of var to be recoded, must be a string in quotes ""
-#' @param recodes Definition of the recoding rules. See details
-#' @return a new df, old one does not change
-#' @examples
-#' data<-data.frame(a=rnorm(100),b=rnorm(100),male=rnorm(100)>0)
-#' ez.recode(data, "a", "hi = 1")
-#' ez.recode(data, "a", "lo:0 = 0;0:hi = 1;")
-#' ez.recode(data, "b", "lo:0 = 0;0:hi = 1;")
-#' ez.recode(data, "a", "lo:0 = 'low';0:hi = 1;")
-#'          #a was numeric type, now is character type
-#'          #note: for hi=1, the 1 is not even quoted
-#'          #can be quoted hi='1', but it does not matter here
-#' data <- ez.recode(data,"male", "1 = 'Male';FALSE = 'Female';else = NA;")
-#'          #both 1 and TRUE = 'Male' work
-#'          #the last semicolon; after NA is not necessary
-#'          #male was initially a logic type, now is a character type
+#' All rules look at the old values, so \code{"1=2; 2=1"} swaps them. If several rules fit a value, the last one counts.
 #'
-#' data=data.frame(a=c('r1','r2'))
-#' ez.recode(data,'a','"r1"="3"')
-#'          # a was factor wih level ("r1","r2"), now still a factor, with level ("3","r2")
-#' ez.recode(data,'a','"r1"=3')
-#'          # a was factor wih level ("r1","r2"), now still a factor, with level ("3","r2")
-#' ez.recode(data,'a','"r1"=3;"r2"=4')
-#'          # a was factor wih level ("r1","r2"), now still a factor, with level ("3","4")
+#' Text needs quotes, numbers do not. A new value that is text turns a column of numbers into text, and a number becomes text in a
+#' column of text. A factor stays a factor: levels that were changed are removed, new ones come last.
+#'
+#' The variable label is kept. Value labels are removed, because they describe the old values.
+#' @param df data frame
+#' @param col name of one column, in quotes
+#' @param recodes the rules, see details
+#' @return a new df, the old one does not change
+#' @examples
+#' d = data.frame(age=c(15,42,71,NA), sex=c("f","m","m","f"), dose=factor(c("low","mid","high","mid"), c("low","mid","high")))
+#' ez.recode(d, "age", "lo thru 17=1; 18 thru 64=2; 65 thru hi=3")   # still numeric, NA stays NA
+#' ez.recode(d, "age", "lo:17='minor'; NA=NA; else='adult'")         # now text
+#' ez.recode(d, "sex", "'f'='female'; 'm'='male'")
+#' ez.recode(d, "dose", "'mid':'high'='some'")                       # levels low, some
+#' ez.recode2(d, "sex", "'f'=0; 'm'=1")                              # sex is "0" and "1", sex_ori the old column
 #' @eval .see.dplyr()
-#' @author Jerry Zhu modified from Ian Fellows (pkg Deducer) adapted from code by John Fox (car)
 #' @family data transformation functions
 #' @export
 ez.recode = function(df, col, recodes){
@@ -384,24 +314,70 @@ ez.recode2 = function(df, col, recodes){
     return(ez.move(df, sprintf('%s after %s', ori, col)))
 }
 
+# the rules of ez.recode() as a list of list(from, to), both R code that is not evaluated yet. else is the name .else
+.recode.rules = function(recodes) {
+    # translate to R, except what is quoted. ~ is a range: unlike :, it comes after + and -, so that 0:hi-1 ends at hi-1
+    quoted = gregexpr("'[^']*'|\"[^\"]*\"", recodes)
+    code = regmatches(recodes, quoted, invert=TRUE)[[1]]
+    words = c("\\b(lo|min)\\b"=".lo", "\\b(hi|max)\\b"=".hi", "\\belse\\b"=".else", "\\s*(\\bthru\\b|:)\\s*"="~")
+    for (word in names(words)) code = gsub(word, words[[word]], code, ignore.case=TRUE, perl=TRUE)
+    code = paste0(code, c(regmatches(recodes, quoted)[[1]], ""), collapse="")
+    # R allows no empty rule, as in 1=2;;3=4
+    code = gsub("^[;[:space:]]+", "", gsub(";[;[:space:]]*;", ";", code))
+    rules = tryCatch(str2expression(code), error=function(e) stop("cannot read the rules ", recodes, "\n", conditionMessage(e), call.=FALSE))
+    lapply(rules, function(rule) {
+        sign = if (is.call(rule)) as.character(rule[[1]])[1] else ""
+        # R turns 1->2 into 2<-1
+        switch(sign, "="=list(from=rule[[2]], to=rule[[3]]), "<-"=list(from=rule[[3]], to=rule[[2]]),
+            stop("not a rule like old=new: ", paste(deparse(rule), collapse=" "), call.=FALSE))
+    })
+}
+
 # recode one column, returns the new vector
 .recode = function(df, col, recodes) {
     .check.col(df,col)
-    # translate SPSS-like syntax to that of .recode_helper, but leave quoted values such as 'low' or 'a=b' alone
-    quoted = gregexpr("'[^']*'|\"[^\"]*\"", recodes)
-    syntax = regmatches(recodes, quoted, invert=TRUE)[[1]]
-    syntax = gsub("\\b(lo|min)\\b", "Lo", syntax, ignore.case=TRUE)
-    syntax = gsub("\\b(hi|max)\\b", "Hi", syntax, ignore.case=TRUE)
-    syntax = gsub("=", "->", syntax, fixed=TRUE)
-    syntax = gsub("\\s+thru\\s+", ":", syntax, ignore.case=TRUE)
-    values = c(regmatches(recodes, quoted)[[1]], "")
-    recodes = paste0(syntax, values, collapse="")
+    x = df[[col]]; lvls = levels(x)
+    # of a factor, the levels are recoded, and what is missing
+    old = if (is.factor(x)) c(lvls, NA) else x
+    ends = if (is.factor(x)) lvls[c(1,length(lvls))] else if (all(is.na(x))) c(NA,NA) else range(x, na.rm=TRUE)
+    value = function(code) eval(code, list(.lo=ends[1], .hi=ends[2], "~"=`:`), globalenv())
 
-    newVar = .recode_helper(df[[col]],recodes)
+    # which old values a rule is for
+    fits = function(from) {
+        if (identical(from, quote(.else))) return(rep(TRUE, length(old)))
+        if (!is.call(from) || !identical(from[[1]], as.name("~"))) return(old %in% value(from))
+        a = value(from[[2]]); b = value(from[[3]])
+        if (is.factor(x)) {
+            at = match(c(a,b), lvls)
+            if (anyNA(at)) stop("not a level of ", col, ": ", toString(c(a,b)[is.na(at)]), call.=FALSE)
+            if (at[1]>at[2]) stop("the levels of ", col, " are in the order ", toString(lvls), ", so ", b, " cannot end a range from ", a, call.=FALSE)
+            return(seq_along(old) %in% at[1]:at[2])
+        }
+        if (is.character(x)) warning("a range of text goes by the alphabet, where '15' comes before '9'", call.=FALSE)
+        !is.na(old) & old>=a & old<=b
+    }
+
+    rules = .recode.rules(recodes)
+    # a later rule goes before an earlier one, and any goes before else
+    is.else = vapply(rules, function(rule) identical(rule$from, quote(.else)), NA)
+    rules = c(rules[is.else], rules[!is.else])
+    to = lapply(rules, function(rule) value(rule$to))
+    winner = integer(length(old))
+    for (i in seq_along(rules)) winner[fits(rules[[i]]$from)] = i
+    new = old
+    # also without a match, so that the type of the column does not depend on the data
+    for (i in seq_along(rules)) new[winner==i] = to[[i]]
+
+    if (is.factor(x)) {
+        added = unlist(lapply(to, as.character))
+        stay = lvls[winner[seq_along(lvls)]==0 | lvls %in% added]
+        new = factor(new[ifelse(is.na(x), length(old), as.integer(x))], setdiff(c(stay,added), NA))
+        attr(new,'label') = attr(x,'label',exact=TRUE)
+    }
     # the old value labels do not apply to the new values
-    attr(newVar,'labels') = NULL
-    attr(newVar,'value.labels') = NULL
-    return(newVar)
+    attr(new,'labels') = NULL
+    attr(new,'value.labels') = NULL
+    return(new)
 }
 
 #' replace a single value in data frame with another value

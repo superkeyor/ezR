@@ -145,3 +145,18 @@ test_that("ages, dates and small helpers", {
     expect_equal(ez.date(1.7e12,"JavaScript"), as.Date("2023-11-14")); expect_equal(ez.date(43831), as.Date("2020-01-01")); expect_equal(ez.date(737791,"Matlab"), as.Date("2020-01-01")); expect_null(attributes(ez.coalesce(c(NA,"a"))))
     expect_equal(unname(ez.p.apa(c(.05,.01,.001,.0001),prefix=-1)), c("ns","*","**","***"))
 })
+
+test_that("ez.recode equals base R", {
+    set.seed(5); n = 200
+    d = data.frame(x=round(rnorm(n),1), s=sample(c("a","b","c",NA),n,TRUE), f=factor(sample(c("lo","mid","hi",NA),n,TRUE), c("lo","mid","hi","none"))); d$x[1:9] = NA
+    x = d$x; s = d$s; f = as.character(d$f); new = function(col, rules) ez.recode(d,col,rules)[[col]]
+    expect_equal(new("x","lo:-0.5=1; -0.4:0.5=2; 0.6:hi=3"), as.numeric(cut(x, c(-Inf,-0.45,0.55,Inf))))
+    # the last rule counts, else comes last wherever it stands and includes missing values
+    expect_equal(new("x","-1:0=1; 0:1=2"), ifelse(is.na(x), NA, ifelse(x>=0 & x<=1, 2, ifelse(x>=-1 & x<0, 1, x))))
+    expect_equal(new("x","else=9; 0:hi=1"), ifelse(!is.na(x) & x>=0, 1, 9)); expect_equal(new("x","NA=NA; 0:hi=1; else=0"), as.numeric(x>=0))
+    expect_equal(new("x","0:hi-1=0"), ifelse(!is.na(x) & x>=0 & x<=max(x,na.rm=TRUE)-1, 0, x)); expect_equal(new("x","0:hi='up'; else='down'"), ifelse(x %in% x[x>=0 & !is.na(x)], "up", "down"))
+    expect_equal(new("s","'a'='b'; 'b'='a'"), unname(c(a="b",b="a",c="c")[s])); expect_equal(new("s","c('a','c')=1"), ifelse(s %in% c("a","c"), "1", s))
+    expect_identical(new("f","'lo':'mid'='low'"), factor(ifelse(f %in% c("lo","mid"), "low", f), c("hi","none","low"))); expect_identical(new("f","NA='?'; 'hi'='lo'"), factor(ifelse(is.na(f), "?", ifelse(f=="hi","lo",f)), c("lo","mid","none","?")))
+    # was missing: a logical new value of a factor
+    expect_equal(as.character(new("f","'lo'=TRUE; else=FALSE")), ifelse(f %in% "lo", "TRUE", "FALSE"))
+})
