@@ -2,15 +2,20 @@
 % Please edit documentation in R/os.R
 \name{ez.github}
 \alias{ez.github}
-\title{alias of \code{\link[remotes]{install_github}}}
+\title{install a package from GitHub}
 \usage{
 ez.github(repo, ...)
 }
 \arguments{
-\item{repo}{the repository, eg, "user/repo"}
+\item{repo}{the repository, eg, "user/repo" or "user/repo@ref"}
 
 \item{...}{passed to \code{\link[remotes]{install_github}}}
 }
 \description{
-alias of \code{\link[remotes]{install_github}}
+install a package from GitHub
+}
+\details{
+In a library of uvr (eg, ~/uvr/rho), this is \code{uvr add}, or \code{uvr update} for the newest commit of a
+  repository that is already there, so that uvr.toml and uvr.lock record it. Other forms of \code{repo}, and any argument
+  in \code{...}, are for \code{\link[remotes]{install_github}}, with a message.
 }

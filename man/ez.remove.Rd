@@ -2,13 +2,23 @@
 % Please edit documentation in R/os.R
 \name{ez.remove}
 \alias{ez.remove}
-\title{alias of \code{\link{remove.packages}}}
+\alias{ez.uninstall}
+\title{remove installed packages}
 \usage{
-ez.remove(...)
+ez.remove(pkg, ...)
+
+ez.uninstall(pkg, ...)
 }
 \arguments{
+\item{pkg}{character vector of one or more package names}
+
 \item{...}{passed to \code{\link{remove.packages}}}
 }
 \description{
-alias of \code{\link{remove.packages}}
+remove installed packages
+}
+\details{
+In a library of uvr (eg, ~/uvr/rho), this is \code{uvr remove} and \code{uvr sync}, which also remove the packages
+  that only these needed. A package that others still need stays, with a message. Packages that uvr did not install, and
+  calls with arguments in \code{...}, are for \code{\link{remove.packages}}.
 }

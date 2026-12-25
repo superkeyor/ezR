@@ -66,6 +66,34 @@ test_that("ez.github and ez.updateself install from GitHub", {
     expect_match(out, "RES superkeyor/ezR", all=FALSE); expect_match(out, "Please restart", all=FALSE)
 })
 
+test_that("in a library of uvr, packages are installed and removed by uvr", {
+    d = tempfile("uvr"); lib = file.path(d,".uvr","library"); dir.create(lib, recursive=TRUE); old = .libPaths(); on.exit({.libPaths(old); unlink(d, recursive=TRUE)})
+    .libPaths(c(lib, old)); expect_null(ezR:::.uvr.project())
+    toml = c('[project]','name = "t"','','[dependencies]','aa = "*"','"b.b" = { git = "u/bb" }','','[dev-dependencies]','cc = "*"','','[resolution]','exclude-newer = "2026-01-01"')
+    writeLines(toml, file.path(d,"uvr.toml")); writeLines(sprintf('name = "%s"', c("aa","b.b","cc","dep")), file.path(d,"uvr.lock"))
+    expect_equal(normalizePath(ezR:::.uvr.project()), normalizePath(d)); expect_equal(names(ezR:::.uvr.asked(d)), c("aa","b.b","cc"))
+    ran = list(); other = list(); fake = function(name) function(...) {other[[length(other)+1]] <<- c(list(name), list(...)); invisible(NULL)}
+    local_mocked_bindings(.uvr=function(project, args) {
+        ran[[length(ran)+1]] <<- args
+        if (args[1]=="remove") writeLines(sprintf('name = "%s"', setdiff(c("aa","b.b","cc","dep"), setdiff(args,"cc"))), file.path(d,"uvr.lock"))
+        invisible(NULL)
+    }, install.packages=fake("install"), remove.packages=fake("remove"))
+    local_mocked_bindings(install_github=fake("github"), .package="remotes")
+
+    ez.install(c("x","y")); ez.install("x", quiet=TRUE); ez.install("x", dependencies=NA); ez.github("u/new"); ez.github("u/bb")
+    expect_equal(ran, list(c("add","x","y"), c("add","-q","x"), c("add","x"), c("add","u/new"), c("add","u/bb"), c("update","b.b"))); expect_length(other, 0)
+    # what uvr cannot do
+    ran = list()
+    expect_message(ez.install("x", dependencies=TRUE), "Not installed by uvr"); expect_message(ez.install("x", lib="l"), "Not installed by uvr"); expect_message(ez.install("x", "l"), "Not installed by uvr")
+    expect_message(ez.install("x", repo="latest"), "Not installed by uvr"); expect_message(ez.install("x_1.0.tar.gz"), "Not installed by uvr")
+    expect_message(ez.github("a/b", force=TRUE), "Not installed by uvr"); expect_message(ez.github("a/b/sub"), "Not installed by uvr")
+    expect_length(ran, 0); expect_equal(sapply(other, `[[`, 1), rep(c("install","github"), c(5,2)))
+    # asked for, asked for but still needed, needed by others, not of uvr
+    other = list()
+    expect_message(ez.remove(c("aa","cc","dep","mine")), "other packages need: cc, dep"); expect_equal(ran, list(c("remove","aa","cc"), "sync")); expect_equal(other, list(list("remove","mine")))
+    ez.uninstall("aa", lib="l"); expect_equal(other[[2]], list("remove","aa",lib="l"))
+})
+
 test_that("ez.find.bin finds the first date of a package", {
     if (.Platform$pkgType=="source") skip("no binary packages on this system")
     local_mocked_bindings(available.packages=function(contriburl, ...) {

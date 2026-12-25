@@ -25,7 +25,7 @@ invisibly, a named logical vector: was each package attached successfully
 }
 \description{
 Like \code{\link{require}} for one or more packages, but missing packages
-  are installed via \code{\link{ez.install}} (so \code{dependencies=TRUE}) before attaching.
+  are installed via \code{\link{ez.install}} (with its defaults) before attaching.
 }
 \examples{
 \dontrun{

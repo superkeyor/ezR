@@ -311,7 +311,7 @@ ez.updateself = function(force=FALSE) {
         save.image('~/Downloads/tmp.rda')
         system('killall RStudio && sleep 2 && open -a RStudio', wait=FALSE)
         # system('osascript -e \'tell application "RStudio" to quit\'; open -a RStudio', wait=FALSE)
-    } else if (file.exists(file.path(.libPaths()[1], '../../uvr.toml'))) {
+    } else if (!is.null(.uvr.project())) {
         # uvr records what is installed, so it has to do it; on Windows, packages in use cannot be replaced
         script = system.file(if (ez.getos()=='Windows') 'install.ps1' else 'install.sh', package='ezR')
         if (ez.getos()=='Windows') {
@@ -399,11 +399,56 @@ ez.import = function(...) library(...)
 #' @export
 ez.include = ez.import
 
+# the folder of the uvr project whose library R uses, NULL in a normal R library
+.uvr.project = function() {
+    lib = .libPaths()[1]
+    project = dirname(dirname(lib))
+    if (basename(lib)=="library" && basename(dirname(lib))==".uvr" && file.exists(file.path(project, "uvr.toml"))) project else NULL
+}
+
+# runs uvr in a project, an error if it fails
+.uvr = function(project, args) {
+    bin = Sys.which("uvr")
+    # RStudio opened from the Dock does not know the PATH of the terminal
+    if (!nzchar(bin)) bin = file.path(Sys.getenv(if (ez.getos()=="Windows") "USERPROFILE" else "HOME"), ".local/bin", if (ez.getos()=="Windows") "uvr.exe" else "uvr")
+    if (!file.exists(bin)) stop("uvr manages this library, but the program uvr was not found", call.=FALSE)
+    # this variable would send the packages to another library
+    lib = Sys.getenv("UVR_LIBRARY", NA)
+    old = setwd(project)
+    on.exit({setwd(old); if (!is.na(lib)) Sys.setenv(UVR_LIBRARY=lib)})
+    Sys.unsetenv("UVR_LIBRARY")
+    if (system2(bin, shQuote(args))!=0) stop("uvr ", paste(args, collapse=" "), " failed, see above", call.=FALSE)
+    invisible(NULL)
+}
+
+# the packages asked for in uvr.toml: name -> the text after the =
+.uvr.asked = function(project) {
+    lines = trimws(readLines(file.path(project, "uvr.toml"), warn=FALSE))
+    header = startsWith(lines, "[")
+    section = c("", lines[header])[cumsum(header)+1]
+    lines = lines[grepl("dependencies]", section, fixed=TRUE) & grepl("^[^#=]+=", lines)]
+    stats::setNames(trimws(sub("^[^=]+=", "", lines)), gsub("[\"' ]", "", sub("=.*", "", lines)))
+}
+
+# all packages uvr installs, with those needed by others
+.uvr.locked = function(project) {
+    file = file.path(project, "uvr.lock")
+    lines = if (file.exists(file)) readLines(file, warn=FALSE) else character()
+    gsub('^name = "|"$', "", grep('^name = "', lines, value=TRUE))
+}
+
+.uvr.not.recorded = function() message("Not installed by uvr, because it does not have these options: uvr.toml does not record this, and uvr can change it back")
+
 #' install packages, optionally from a specific repository
 #' @description Like \code{\link{install.packages}}: installs one or more packages (always,
 #'   even if already installed) and passes all other arguments through. Differences:
 #'   \code{dependencies} defaults to \code{TRUE}, and \code{repo} selects a repository
 #'   for this call only (the previous \code{getOption("repos")} is restored afterwards).
+#' @details In a library of uvr (eg, ~/uvr/rho), this is \code{uvr add}, so that uvr.toml and uvr.lock record the package:
+#'   it comes from the snapshot date in uvr.toml, whatever \code{\link{ez.repo}} says, without Suggests, and one that is
+#'   already there is not installed again. uvr also puts back its versions of packages that were changed without it.
+#'   What uvr cannot do is still done by \code{\link{install.packages}}, with a message: \code{repo},
+#'   \code{dependencies=TRUE} or \code{FALSE} if given, a file or url as \code{pkg}, and arguments in \code{...} other than \code{quiet}.
 #' @param pkg character vector of one or more package names, e.g. \code{'dplyr'} or
 #'   \code{c('dplyr', 'ggplot2')}
 #' @param ... other arguments passed to \code{\link{install.packages}} (lib, type, ...).
@@ -427,6 +472,14 @@ ez.include = ez.import
 #' }
 #' @export
 ez.install = function(pkg, ..., dependencies=TRUE, repo=NULL){
+    project = .uvr.project()
+    if (!is.null(project)) {
+        args = list(...)
+        if (is.null(repo) && (missing(dependencies) || is.na(dependencies[1])) && all(names(args)=="quiet") && length(names(args))==length(args) && !any(grepl("[/\\\\]|\\.(tar\\.gz|tgz|zip)$", pkg))) {
+            return(.uvr(project, c("add", if (isTRUE(args$quiet)) "-q", pkg)))
+        }
+        .uvr.not.recorded()
+    }
     if (!is.null(repo)) {
         old = options(repos = getOption("repos"))
         on.exit(options(old), add = TRUE)
@@ -437,7 +490,7 @@ ez.install = function(pkg, ..., dependencies=TRUE, repo=NULL){
 
 #' attach packages, installing any that are missing first
 #' @description Like \code{\link{require}} for one or more packages, but missing packages
-#'   are installed via \code{\link{ez.install}} (so \code{dependencies=TRUE}) before attaching.
+#'   are installed via \code{\link{ez.install}} (with its defaults) before attaching.
 #' @param pkg character vector of one or more package names, e.g. \code{'dplyr'} or
 #'   \code{c('dplyr', 'ggplot2')}
 #' @param ... other arguments passed to \code{\link{require}} (quietly, warn.conflicts, ...)
@@ -476,21 +529,57 @@ ez.unload = function(pkg){
     }
 }
 
-#' alias of \code{\link[remotes]{install_github}}
-#' @param repo the repository, eg, "user/repo"
+#' install a package from GitHub
+#' @details In a library of uvr (eg, ~/uvr/rho), this is \code{uvr add}, or \code{uvr update} for the newest commit of a
+#'   repository that is already there, so that uvr.toml and uvr.lock record it. Other forms of \code{repo}, and any argument
+#'   in \code{...}, are for \code{\link[remotes]{install_github}}, with a message.
+#' @param repo the repository, eg, "user/repo" or "user/repo@@ref"
 #' @param ... passed to \code{\link[remotes]{install_github}}
 #' @export
-ez.github = function(repo, ...) remotes::install_github(repo, ...)
+ez.github = function(repo, ...) {
+    project = .uvr.project()
+    if (!is.null(project)) {
+        if (...length()==0 && all(grepl("^[^/@#:]+/[^/@#:]+(@[^*]+)?$", repo))) {
+            before = .uvr.asked(project)
+            .uvr(project, c("add", repo))
+            # add leaves a repository that is already there at its old commit
+            after = .uvr.asked(project)
+            git = sub('.*git = "([^"]*)".*', "\\1", after)
+            same = names(after)[git %in% sub("@.*", "", repo) & after %in% before]
+            if (length(same)) .uvr(project, c("update", same))
+            return(invisible(NULL))
+        }
+        .uvr.not.recorded()
+    }
+    remotes::install_github(repo, ...)
+}
 
-#' alias of \code{\link{remove.packages}}
+#' remove installed packages
+#' @details In a library of uvr (eg, ~/uvr/rho), this is \code{uvr remove} and \code{uvr sync}, which also remove the packages
+#'   that only these needed. A package that others still need stays, with a message. Packages that uvr did not install, and
+#'   calls with arguments in \code{...}, are for \code{\link{remove.packages}}.
+#' @param pkg character vector of one or more package names
 #' @param ... passed to \code{\link{remove.packages}}
 #' @export
-ez.remove = function(...) remove.packages(...)
+ez.remove = function(pkg, ...) {
+    project = .uvr.project()
+    if (!is.null(project) && ...length()==0) {
+        asked = intersect(pkg, names(.uvr.asked(project)))
+        if (length(asked)) {
+            .uvr(project, c("remove", asked))
+            .uvr(project, "sync")
+        }
+        needed = intersect(pkg, .uvr.locked(project))
+        if (length(needed)) message("Not removed, other packages need: ", paste(needed, collapse=", "))
+        pkg = setdiff(pkg, c(asked, needed))
+        if (length(pkg)==0) return(invisible(NULL))
+    }
+    remove.packages(pkg, ...)
+}
 
-#' alias of \code{\link{remove.packages}}
-#' @param ... passed to \code{\link{remove.packages}}
+#' @rdname ez.remove
 #' @export
-ez.uninstall = function(...) remove.packages(...)
+ez.uninstall = function(pkg, ...) ez.remove(pkg, ...)
 
 #' clear, clean  console, workspace, plot or variable(s)
 #' @param area 0 all, \cr

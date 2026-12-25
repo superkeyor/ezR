@@ -28,6 +28,9 @@ ezR::ez.setup()                                                                #
 
 In R, `ez.repo("pinned")` sets the same snapshot. On Windows on ARM, set the environment variable `CLI_NO_THREAD=true` first. Without it, cli 3.6.6 crashes R at exit, and packages fail to install with "lazy loading failed".
 
+### Add packages
+With uvr, use `ez.install("x")`, `ez.github("user/repo")` and `ez.remove("x")` in R, or `uvr add x` in the folder of the project: uvr then records them. `install.packages("x")` also works, but uvr does not know the package, so it is missing when the library is made again, and another version of a package that uvr manages is put back by the next `uvr sync` or `uvr add`.
+
 ## Use
 The [guide](inst/guide.md) shows a typical analysis, how the functions work and their limits. In R:
 

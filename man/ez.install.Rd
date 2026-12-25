@@ -28,6 +28,13 @@ Like \code{\link{install.packages}}: installs one or more packages (always,
   \code{dependencies} defaults to \code{TRUE}, and \code{repo} selects a repository
   for this call only (the previous \code{getOption("repos")} is restored afterwards).
 }
+\details{
+In a library of uvr (eg, ~/uvr/rho), this is \code{uvr add}, so that uvr.toml and uvr.lock record the package:
+  it comes from the snapshot date in uvr.toml, whatever \code{\link{ez.repo}} says, without Suggests, and one that is
+  already there is not installed again. uvr also puts back its versions of packages that were changed without it.
+  What uvr cannot do is still done by \code{\link{install.packages}}, with a message: \code{repo},
+  \code{dependencies=TRUE} or \code{FALSE} if given, a file or url as \code{pkg}, and arguments in \code{...} other than \code{quiet}.
+}
 \examples{
 \dontrun{
 ez.install('dplyr')
