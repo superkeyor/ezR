@@ -103,7 +103,9 @@ On the 1st of each month, GitHub runs all tests on macOS, Windows and Linux with
 | only with a newer R | R changed |
 | `NOT IN SNAPSHOT` | a package is missing for this R: wait, or replace the package |
 
-The test changes nothing in `master`, so there is nothing to pull. It keeps a list of its results in the branch `monthly-log`, also because GitHub stops schedules after 60 days without activity. `tools/monthly.sh test R DATE` runs the same test on this computer.
+The test changes nothing in `master`, so there is nothing to pull. It keeps a list of its results in the branch `monthly-log`. `tools/monthly.sh test R DATE` runs the same test on this computer.
+
+GitHub sends the mail to the account that created the schedule, last changed its `cron` line, or [turned the workflow on again](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) after it was off. If you ever turn it off, turn it on again from your own account, not with a bot.
 
 ## Publish
 Run the tests first, then `publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It regenerates the documentation, commits everything in this folder as "update", pushes, and updates the ezR installed on this computer. It does not run the tests. It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
