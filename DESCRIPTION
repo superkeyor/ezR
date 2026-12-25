@@ -7,7 +7,7 @@ Author: Jerry Zhu <jerryzhujian9@gmail.com>
 Maintainer: Jerry Zhu <jerryzhujian9@gmail.com>
 Description: Convenience functions to import, export and wrangle data, run and
     report common statistics, and plot, partly modelled after SPSS and MATLAB.
-License: GPL-3
+License: AGPL-3
 LazyData: TRUE
 Encoding: UTF-8
 URL: https://github.com/superkeyor/ezR

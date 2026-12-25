@@ -71,19 +71,39 @@ There are four kinds of tests in `tests/testthat`:
 
 ## Upgrade the packages
 ```bash
-tools/ezr.sh migrate              # pin yesterday's snapshot (or give a date) and test with it
+tools/ezr.sh upgrade              # pin yesterday's snapshot (or give a date) and test with it
 ```
 
 1. The output lists the packages that changed (`old -> new`), then the failing tests. A deprecated function counts as a failure, so it shows up before it is removed.
 2. Fix the code and run `tools/ezr.sh test` until only intended differences are left, then accept those with `baseline`. Compare `tools/results/MACHINE/gallery.png`, an image of all plots, by eye with that of the last version. `git diff tests` shows what was accepted.
-3. To give up, go back with `tools/ezr.sh migrate OLD_DATE`.
+3. To give up, go back with `tools/ezr.sh upgrade OLD_DATE`.
 
-A package that left CRAN stops the migration with `NOT IN SNAPSHOT`: replace it in the code, or stay on the old date.
+4. Publish, see below.
+
+A package that left CRAN stops the upgrade with `NOT IN SNAPSHOT`: replace it in the code, or stay on the old date.
 
 ## Upgrade R
 1. Change `Config/ezR/r-version` in DESCRIPTION. Take a version that uvr has for macOS, Windows and Linux (`uvr r install X.Y.Z`), or `inst/install.*` fails.
 2. Run `tools/ezr.sh setup`, which installs it on the test machines. If the macOS installer is not found, look up its folder on <https://cran.r-project.org/bin/macosx/> and change it in `setup_on`.
-3. Run `tools/ezr.sh migrate`. A new R minor version (4.6 to 4.7) starts with an empty library, so all packages are installed.
+3. Run `tools/ezr.sh upgrade`. A new R minor version (4.6 to 4.7) starts with an empty library, so all packages are installed. Continue as in "Upgrade the packages".
+
+## Monthly test
+[![Monthly test](https://github.com/superkeyor/ezR/actions/workflows/monthly.yml/badge.svg)](https://github.com/superkeyor/ezR/actions/workflows/monthly.yml)
+
+On the 1st of each month, GitHub runs all tests on macOS, Windows and Linux with the pinned versions, with the pinned R and the newest packages, and with every newer R and the newest packages. To run it at any time: Actions, Monthly test, Run workflow.
+
+- **Skipped:** no mail, only a warning on the page of the run. uvr does not have a newer R for this system yet.
+- **Passed:** no mail. ezR can move to the newest versions, see "Upgrade R" and "Upgrade the packages".
+- **Failed:** GitHub opens an issue, or comments on the open one, and mails it. Close the issue when it is solved.
+
+| Failed | Reason |
+|---|---|
+| pinned versions | the test computers of GitHub changed, or the pinned versions can no longer be installed |
+| only with the newest packages | a package changed: fix the code, as in "Upgrade the packages" |
+| only with a newer R | R changed |
+| `NOT IN SNAPSHOT` | a package is missing for this R: wait, or replace the package |
+
+The test changes nothing in `master`, so there is nothing to pull. It keeps a list of its results in the branch `monthly-log`, also because GitHub stops schedules after 60 days without activity. `tools/monthly.sh test R DATE` runs the same test on this computer.
 
 ## Publish
 Run the tests first, then `publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It regenerates the documentation, commits everything in this folder as "update", pushes, and updates the ezR installed on this computer. It does not run the tests. It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
@@ -100,4 +120,4 @@ The version number does not have to change: the newest commit counts.
 | `ez.updateself()` elsewhere, or with `force=TRUE` | as `publish.sh`, without publishing; on Windows it prints the command to run | ezR only |
 | `inst/install.sh --upgrade`, `inst/install.ps1 -Upgrade` | as `publish.sh`, without publishing | - |
 
-Restart R afterwards. A uvr project with its own ezR is not updated by these: run `uvr update ezR` in its folder. After a change of the pins, GitHub can deliver the old ones for some minutes; the upgrade then says to run it again.
+Restart R afterwards. A uvr project with its own ezR is not updated by these: run `uvr update ezR` in its folder. Packages that ezR no longer needs are removed. After a change of the pins, GitHub can deliver the old ones for some minutes; an upgrade on another computer then says to run it again. `publish.sh` takes them from the DESCRIPTION here.

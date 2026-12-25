@@ -1,0 +1,100 @@
+# Tests ezR with its pinned versions, the newest packages and newer R versions. A failure becomes an issue, which GitHub mails
+# to the owner. Nothing in the code is changed: see README.md, Monthly test.
+name: Monthly test
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: monthly
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      setups: ${{ steps.versions.outputs.setups }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: versions
+        run: |
+          setups=$(tools/monthly.sh versions)
+          echo "setups=$setups" | tee -a "$GITHUB_OUTPUT"
+
+  test:
+    needs: versions
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+        setup: ${{ fromJSON(needs.versions.outputs.setups) }}
+    name: ${{ matrix.os }}, ${{ matrix.setup }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/monthly.sh test ${{ matrix.setup }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }} ${{ matrix.setup }}
+          path: tools/results/monthly
+
+  report:
+    needs: [versions, test]
+    if: always() && (needs.versions.result != 'success' || needs.test.result != 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          path: logs
+      - run: |
+          mkdir -p logs
+          {
+              echo "@$GITHUB_REPOSITORY_OWNER ezR failed the monthly test: $RUN"
+              echo
+              tools/monthly.sh report logs
+              echo
+              echo "Jobs without a log are only on that page. What to do: README.md, Monthly test."
+          } | head -c 60000 > body.md
+          title="Monthly test failed"
+          open=$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title==\"$title\")][0].number // empty")
+          if [ -n "$open" ]; then gh issue comment "$open" --body-file body.md
+          else gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" --body-file body.md; fi
+
+  # GitHub turns the schedule off after 60 days without activity in the repository. This runs whether the tests pass or not:
+  # it enables the workflow again, and commits the result to the branch monthly-log, so master stays as it is
+  keep-alive:
+    needs: [versions, test]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/monthly.yml/enable"
+      - if: always()
+        run: |
+          url="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          if [ -n "$(git ls-remote "$url" refs/heads/monthly-log)" ]; then git clone -q --depth 1 --branch monthly-log "$url" log
+          else git init -q -b monthly-log log; fi
+          cd log
+          echo "$(date -u +%F) ${{ needs.test.result }} $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> results.txt
+          git add results.txt
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Monthly test: ${{ needs.test.result }}"
+          git push -q "$url" monthly-log

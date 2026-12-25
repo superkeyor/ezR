@@ -33,7 +33,9 @@ git push origin master
 
 # install directly from github
 if [[ -f ~/uvr/rho/uvr.toml ]]; then
-    bash inst/install.sh --upgrade
+    # the versions from here: GitHub can deliver the old DESCRIPTION for some minutes after the push
+    pin() { sed -n "s|^Config/ezR/$1: *||p" DESCRIPTION; }
+    bash inst/install.sh --upgrade -r "$(pin r-version)" -d "$(pin cran-snapshot)"
 else
     # upgrade='never': keep the pinned packages
     Rscript -e "remotes::install_github('superkeyor/ezR@master', INSTALL_opts = c('--no-multiarch', '--with-keep.source'), force = TRUE, upgrade = 'never')"

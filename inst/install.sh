@@ -7,7 +7,7 @@ usage() {
 Install R and ezR with all its packages, at the versions ezR is tested with, in ~/uvr/rho.
 
 Usage: install.sh [--default] [-r VERSION] [-d DATE] [-s SOURCE] [PACKAGE...]
-       install.sh --upgrade
+       install.sh --upgrade [-r VERSION] [-d DATE]
 
   PACKAGE               Extra package(s): CRAN name or user/repo.
   --default             Make this the R of the terminal: put R and Rscript into ~/.local/bin.
@@ -22,7 +22,8 @@ Notes:
   2. An R you already have is not touched and stays the R of the terminal without --default. RStudio uses the new one;
      change that in Tools > Global Options > General > R version.
   3. A second run changes nothing. If the setup failed midway, delete ~/uvr/rho and run it again.
-  4. --upgrade goes back to the old versions if it fails.
+  4. --upgrade goes back to the old versions if it fails. It removes packages that ezR no longer needs, and keeps those
+     you added.
 
 Example:
   curl -fsSL https://raw.githubusercontent.com/superkeyor/ezR/master/inst/install.sh | bash
@@ -54,12 +55,17 @@ install_r() {
     log=$(uvr r install "$1" 2>&1) || die "uvr could not install R $1: $log"
 }
 
-create() {
+# read_pins, but -r and -d come first
+choose_pins() {
     local have_r=$rver have_date=$date
     if [[ -z $rver || -z $date ]]; then
-        read_pins "$src"
+        read_pins "$1"
         rver=${have_r:-$rver} date=${have_date:-$date}
     fi
+}
+
+create() {
+    choose_pins "$src"
     echo "Installing R $rver and the packages of $date to $dir ..."
     install_r "$rver"
     mkdir -p "$dir"
@@ -70,24 +76,26 @@ create() {
 }
 
 upgrade() {
-    local ref
+    local ref given=$rver$date
     cd "$dir"
     # where ezR is from: { git = "user/repo", rev = "ref" } or { path = "folder" }
     src=$(sed -nE 's/^ezR = \{.*(git|path) = "([^"]*)".*/\2/p' uvr.toml)
     ref=$(sed -nE 's/^ezR = \{.*rev = "([^"]*)".*/\1/p' uvr.toml)
-    read_pins "${src:-superkeyor/ezR}${ref:+@$ref}"
+    choose_pins "${src:-superkeyor/ezR}${ref:+@$ref}"
     echo "R $(toml r_version) -> $rver, packages of $(toml exclude-newer) -> $date"
     install_r "$rver"
     cp uvr.toml uvr.toml.old
     cp uvr.lock uvr.lock.old
     sed -e "s/^r_version = .*/r_version = \"$rver\"/" -e "s/^exclude-newer = .*/exclude-newer = \"$date\"/" uvr.toml.old > uvr.toml
-    if ! uvr update; then
+    # update leaves packages that are no longer needed, sync removes them
+    if ! { uvr update && uvr sync; }; then
         mv uvr.toml.old uvr.toml
         mv uvr.lock.old uvr.lock
         uvr sync >/dev/null 2>&1 || true
         die "upgrade failed, see above; the old versions are back"
     fi
     rm uvr.toml.old uvr.lock.old
+    if [[ -n $given ]]; then return; fi
     # GitHub can deliver the old DESCRIPTION for some minutes after a push
     src="$dir/.uvr/library/ezR"
     read_pins "$src"

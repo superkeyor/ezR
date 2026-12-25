@@ -4,7 +4,7 @@ set -euo pipefail
 
 usage() {
     cat <<'HELP'
-ezr.sh - test ezR on the pinned R and packages, and migrate it to newer ones.
+ezr.sh - test ezR on the pinned R and packages, and upgrade it to newer ones.
 
 Usage:
     tools/ezr.sh COMMAND [ARGS]
@@ -14,7 +14,7 @@ Usage:
                           only the test files with AREA in their name, eg, stats (default: vmm)
     baseline NAME...      accept the new results of these cases from the last test on vmm (--all for all)
     document [MACHINE]    regenerate NAMESPACE and man/ with the pinned roxygen2 (default: vmm)
-    migrate [DATE]        pin the CRAN snapshot of DATE (default: yesterday) and test with it
+    upgrade [DATE]        move ezR to the packages of DATE (default: yesterday): pin that CRAN snapshot and test with it
     help                  this help
     version               print the version of ezR
     -h, --help            show this help
@@ -27,10 +27,11 @@ Notes:
        without password) and Windows, and on Linux the portable build of Posit in the testkit folder, without admin rights.
     4. test leaves the results of each machine in tools/results/MACHINE.
        Look at a difference before accepting it with baseline: git diff shows what was accepted.
-    5. If migrate fails, fix the code and run test again, or go back with: migrate OLD_DATE.
+    5. upgrade does not change the R version (edit DESCRIPTION, then setup), nor the ezR installed on this computer (publish.sh).
+       If it fails, fix the code and run test again, or go back with: upgrade OLD_DATE.
 
 Example:
-    tools/ezr.sh migrate 2027-06-01
+    tools/ezr.sh upgrade 2027-06-01
     tools/ezr.sh test vmm
     tools/ezr.sh baseline scatter
 HELP
@@ -201,7 +202,7 @@ cmd_document() {
     rm -r "$tmp"
 }
 
-cmd_migrate() {
+cmd_upgrade() {
     local old date
     old=$(pin cran-snapshot)
     date=${1:-$(Rscript --vanilla -e 'cat(format(Sys.Date()-1))')}
@@ -210,11 +211,11 @@ cmd_migrate() {
     sed "s|^Config/ezR/cran-snapshot:.*|Config/ezR/cran-snapshot: $date|" DESCRIPTION >DESCRIPTION.new
     mv DESCRIPTION.new DESCRIPTION
     echo "snapshot: $old -> $date"
-    cmd_test || die "fix the code and run: tools/ezr.sh test, or go back: tools/ezr.sh migrate $old"
+    cmd_test || die "fix the code and run: tools/ezr.sh test, or go back: tools/ezr.sh upgrade $old"
 }
 
 case "${1:-help}" in
-    setup|test|baseline|document|migrate)
+    setup|test|baseline|document|upgrade)
         c=$1; shift
         if [[ ${1:-} == -h || ${1:-} == --help ]]; then usage; exit; fi
         "cmd_$c" "$@" ;;

@@ -17,7 +17,7 @@ function Show-Usage {
 Install R and ezR with all its packages, at the versions ezR is tested with, in %USERPROFILE%\uvr\rho.
 
 Usage: install.ps1 [-Default] [-RVersion VERSION] [-Date DATE] [-Source SOURCE] [PACKAGE...]
-       install.ps1 -Upgrade
+       install.ps1 -Upgrade [-RVersion VERSION] [-Date DATE]
 
   PACKAGE               Extra package(s): CRAN name or user/repo.
   -Default              Make this the R of the terminal: put its folder first in your PATH.
@@ -32,7 +32,8 @@ Notes:
   2. An R you already have is not touched and stays the R of the terminal without -Default. RStudio uses the new one;
      change that in Tools > Global Options > General > R version.
   3. A second run changes nothing. If the setup failed midway, delete uvr\rho and run it again.
-  4. -Upgrade goes back to the old versions if it fails.
+  4. -Upgrade goes back to the old versions if it fails. It removes packages that ezR no longer needs, and keeps those
+     you added.
   5. Open a new terminal afterwards. In PowerShell type R.exe, because R is its history command.
 
 Example:
@@ -81,12 +82,19 @@ function Install-R($Version) {
     if ($LASTEXITCODE -ne 0) { throw "uvr could not install R ${Version}: $log" }
 }
 
-function New-Rho {
-    if (-not $RVersion -or -not $Date) {
-        $r, $d = Get-Pins $Source
-        if (-not $RVersion) { $RVersion = $r }
-        if (-not $Date) { $Date = $d }
+# Get-Pins, but -RVersion and -Date come first
+function Select-Pins($From) {
+    $r, $d = $RVersion, $Date
+    if (-not $r -or -not $d) {
+        $r, $d = Get-Pins $From
+        if ($RVersion) { $r = $RVersion }
+        if ($Date) { $d = $Date }
     }
+    $r, $d
+}
+
+function New-Rho {
+    $RVersion, $Date = Select-Pins $Source
     Write-Host "Installing R $RVersion and the packages of $Date to $dir ..."
     Install-R $RVersion
     New-Item -ItemType Directory -Path $dir -Force | Out-Null
@@ -107,14 +115,15 @@ function Update-Rho {
     $from = 'superkeyor/ezR'
     if ($toml -match '(?m)^ezR = .*(git|path) = "(.*?)"') { $from = $Matches[2] }
     if ($toml -match '(?m)^ezR = .*rev = "(.*?)"') { $from += '@' + $Matches[1] }
-    $r, $d = Get-Pins $from
+    $r, $d = Select-Pins $from
     Write-Host "R $(Get-Toml r_version) -> $r, packages of $(Get-Toml exclude-newer) -> $d"
     Install-R $r
     Copy-Item uvr.toml uvr.toml.old -Force
     Copy-Item uvr.lock uvr.lock.old -Force
     $toml = $toml -replace '(?m)^r_version = [^\r\n]*', "r_version = `"$r`"" -replace '(?m)^exclude-newer = [^\r\n]*', "exclude-newer = `"$d`""
     [IO.File]::WriteAllText("$dir\uvr.toml", $toml)
-    cmd /c 'uvr.exe update 2>&1'
+    # update leaves packages that are no longer needed, sync removes them
+    cmd /c 'uvr.exe update 2>&1 && uvr.exe sync 2>&1'
     if ($LASTEXITCODE -ne 0) {
         Move-Item uvr.toml.old uvr.toml -Force
         Move-Item uvr.lock.old uvr.lock -Force
@@ -122,6 +131,7 @@ function Update-Rho {
         throw 'upgrade failed, see above; the old versions are back'
     }
     Remove-Item uvr.toml.old, uvr.lock.old
+    if ($RVersion -or $Date) { return }
     # GitHub can deliver the old DESCRIPTION for some minutes after a push
     $r, $d = Get-Pins "$dir\.uvr\library\ezR"
     if ($r -ne (Get-Toml r_version) -or $d -ne (Get-Toml exclude-newer)) { Write-Warning "the new ezR wants R $r and the packages of ${d}: run the upgrade again in some minutes" }
