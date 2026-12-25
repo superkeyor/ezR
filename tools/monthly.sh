@@ -52,7 +52,7 @@ install_uvr() {
     export PATH="$HOME/.local/bin:$PATH"
     if type -P uvr >/dev/null; then return; fi
     mkdir -p "$HOME/.local/bin"
-    if [[ $OSTYPE == msys* ]]; then
+    if [[ ${OS:-} == Windows_NT ]]; then
         curl -fsSL --retry 3 -o "$tmp/uvr.zip" https://github.com/nbafrank/uvr/releases/latest/download/uvr-x86_64-pc-windows-msvc.zip
         unzip -q -o "$tmp/uvr.zip" -d "$HOME/.local/bin"
     else
@@ -80,7 +80,7 @@ run_tests() {
     tar -cf - DESCRIPTION NAMESPACE LICENSE R man inst tests tools/*.R | tar -xf - -C "$tmp/ezR"
     sed -e "s|^Config/ezR/r-version:.*|Config/ezR/r-version: $r|" -e "s|^Config/ezR/cran-snapshot:.*|Config/ezR/cran-snapshot: $date|" DESCRIPTION > "$tmp/ezR/DESCRIPTION"
     # R on Windows does not know the paths of bash
-    if [[ $OSTYPE == msys* ]]; then folder=$(cygpath -m "$tmp"); fi
+    if [[ ${OS:-} == Windows_NT ]]; then folder=$(cygpath -m "$tmp"); fi
     export R_LIBS=$folder/lib R_PROFILE_USER=$folder/none
     # the R for Linux looks for tar in /usr/bin/gtar, which Debian and Ubuntu do not have
     if [[ $OSTYPE == linux* ]]; then export TAR=tar; fi
