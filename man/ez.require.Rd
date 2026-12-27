@@ -4,10 +4,10 @@
 \alias{ez.require}
 \title{attach packages, installing any that are missing first}
 \usage{
-ez.require(pkg, ..., lib.loc = NULL, repo = NULL)
+ez.require(package, ..., lib.loc = NULL, repo = NULL)
 }
 \arguments{
-\item{pkg}{character vector of one or more package names, e.g. \code{'dplyr'} or
+\item{package}{character vector of one or more package names, e.g. \code{'dplyr'} or
 \code{c('dplyr', 'ggplot2')}}
 
 \item{...}{other arguments passed to \code{\link{require}} (quietly, warn.conflicts, ...)}

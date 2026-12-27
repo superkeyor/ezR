@@ -5,16 +5,16 @@
 \alias{ez.writem}
 \title{writes .mat files for exporting data to be used with Matlab, more similar to matlab save() syntax}
 \usage{
-ez.savem(file, vars)
+ez.savem(vars, path)
 
-ez.writem(file, vars)
+ez.writem(vars, path)
 }
 \arguments{
-\item{file}{file name, a character string, with or without '.mat'}
-
 \item{vars}{character vector containing a comma separated listing of
 variables to be saved in the matfile. The variables have to exist in the
 environment where the function was called from. eg. 'var1,var2,   var3' with or without (extra) space}
+
+\item{path}{file name, a character string, with or without '.mat'}
 }
 \description{
 Writes .mat files for exporting data to be used with Matlab, more similar to matlab save() syntax
@@ -41,7 +41,7 @@ k       <- FALSE
 l       <- FALSE
 file      <- "mytestmat"
 vars    <- "A, b, cc, dd, myChar, bool, k, l"
-ez.savem(file, vars)
+ez.savem(vars, file)
 unlink(paste(file, ".mat", sep = ""))
 }
 \author{

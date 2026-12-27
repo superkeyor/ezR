@@ -8,29 +8,26 @@ ez.vx(
   df,
   temp = NULL,
   id = NULL,
-  file = NULL,
+  path = NULL,
   width = 300,
   incomparables = FALSE,
-  debug = NULL,
-  ...
+  debug = NULL
 )
 }
 \arguments{
 \item{df}{a data frame}
 
-\item{temp}{when file is NULL, the name prefix for the temp excel file. If prefix not provided through this param, auto generate one}
+\item{temp}{when path is NULL, the name prefix for the temp excel file. If prefix not provided through this param, auto generate one}
 
 \item{id}{a single col name in string or number (eg, 'age' or 3), that serves as (potentially unique) id, except which duplicated rows will be checked against. If NULL, rownames() will be auto used}
 
-\item{file}{a file name, if NULL, a temp generated, will save more detailed variable information to an excel file}
+\item{path}{a file name, if NULL, a temp generated, will save more detailed variable information to an excel file}
 
 \item{width}{controls if too many factor levels to print, eg 300. NULL=unlimited}
 
 \item{incomparables}{passed to \code{\link{ez.duplicated}}}
 
 \item{debug}{TRUE/FALSE, whether to create and open a temp file, see note}
-
-\item{...}{not used}
 }
 \value{
 a list $row, $col, $dat (input data frame), $pth (file path)
@@ -39,9 +36,9 @@ a list $row, $col, $dat (input data frame), $pth (file path)
 vc (c(vv)), vi (view everything print out), vv (view format vector), vx (view excel), View (built-in).
 }
 \note{
-when file=NULL (which stores to a temp file), debug=NULL, use getOption('debug'), if not set up it is TRUE in an interactive session only
-\cr when file=NULL, debug provided, overwrites getOption('debug')
-\cr when file provided, any debug is ignored
-\cr Bottom line: file > param debug > option debug
+when path=NULL (which stores to a temp file), debug=NULL, use getOption('debug'), if not set up it is TRUE in an interactive session only
+\cr when path=NULL, debug provided, overwrites getOption('debug')
+\cr when path provided, any debug is ignored
+\cr Bottom line: path > param debug > option debug
 \cr Updated: as of Thu, Nov 30 2017, not any more a wrapper of \code{\link[sjPlot]{view_df}}; can make the html bigger by openning in internet browser
 }

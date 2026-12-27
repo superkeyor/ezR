@@ -4,9 +4,11 @@
 \alias{ez.readp}
 \title{read a parquet (a columnar storage file format) file}
 \usage{
-ez.readp(...)
+ez.readp(path, ...)
 }
 \arguments{
+\item{path}{path of the file}
+
 \item{...}{passed to \code{\link[arrow]{read_parquet}}}
 }
 \description{

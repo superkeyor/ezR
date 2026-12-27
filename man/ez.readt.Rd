@@ -4,10 +4,10 @@
 \alias{ez.readt}
 \title{read csv table, wrapper of \code{\link{read.csv}}}
 \usage{
-ez.readt(file, ..., skip.rows = NULL, tolower = FALSE, makenames = TRUE)
+ez.readt(path, ..., skip.rows = NULL, tolower = FALSE, makenames = TRUE)
 }
 \arguments{
-\item{file}{path of the file}
+\item{path}{path of the file}
 
 \item{...}{more useful parameters from \code{\link{read.table}} \code{\link{read.csv}}, eg. strip.white, blank.lines.skip, na.strings, stringsAsFactors}
 

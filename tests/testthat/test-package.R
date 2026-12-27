@@ -96,9 +96,11 @@ test_that("the same argument has the same name everywhere", {
     # not .scatterplot.ablinemethod, which lattice calls
     args = lapply(funs[grep("^\\.", intersect(getNamespaceExports("ezR"), names(funs)), invert=TRUE, value=TRUE)], function(f) names(formals(f)))
     used = function(names) sort(unique(unlist(lapply(args, intersect, names))))
-    # other names for x, df, col, pattern, replacement, ignore.case, file, fun, code, cor.method, digits, xangle, line.width, line.style, print2scr
-    expect_equal(used(c("s","v","a","string","data","column","columns","pat","expression","repstr","ignorecase","icase","filename","filepath","func","FUN",
-        "corr.type","decimals","angle","lwd","line.size","linetype","fontsize","verbose","pkgs")), character())
+    # other names for x, df, col, pattern, replacement, ignore.case, path, package, fun, code, cor.method, digits, xangle, line.width, line.style, print2scr
+    expect_equal(used(c("s","v","a","string","column","columns","pat","expression","repstr","ignorecase","icase","file","filename","filepath","func","FUN",
+        "corr.type","decimals","angle","lwd","line.size","linetype","fontsize","verbose","pkg","pkgs")), character())
+    # data is what a save function writes, everywhere else it is df or x
+    expect_match(names(args)[vapply(args, function(a) "data" %in% a, NA)], "^ez\\.(save|write)")
     # lower case with dots, except names that are handed on to another package under the same name
     own = unique(unlist(args)); passed.on = c("stringsAsFactors","detectDates","addCoef.col","map_signif_level","y_position","margin_top","step_increase","extend_line","tip_length","reportF")
     expect_equal(setdiff(own[own != tolower(own) | grepl("_", own)], passed.on), character())

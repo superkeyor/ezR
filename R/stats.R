@@ -506,23 +506,23 @@ ez.es.t.paired.msr = function(m1,s1,m2,s2,r) {
 }
 
 #' retrieve article citation numbers from pubmed
-#' @param file EndNote library file, contains exported articles with correct titles
+#' @param path EndNote library file, contains exported articles with correct titles
 #' @param out.file an excel file to store the results, if not provided, same base name as file
 #' @param index 1:10, same syntax titles[index] to choose a subset of titles in file to process, NULL=all
 #' @return invisible, save an excel file with results
 #' @note pmcrefcount is the number of articles in pubmed known to cite it (mostly from pubmed central), so it is lower than in Google Scholar
 #' \cr TitleMatch 0 means that the article is not found. The most similar one is shown to check, without its citations
 #' @export
-ez.citen = function(file,out.file=NULL,index=NULL){
+ez.citen = function(path,out.file=NULL,index=NULL){
 
     if (is.null(out.file)){
-        out.file=gsub('xml$','xlsx',file,perl=TRUE)
+        out.file=gsub('xml$','xlsx',path,perl=TRUE)
     }
     # https://cran.r-project.org/web/packages/rentrez/vignettes/rentrez_tutorial.html
     # https://www.ncbi.nlm.nih.gov/books/NBK25501/
     # https://www.stat.berkeley.edu/~statcur/Workshop2/Presentations/XML.pdf
 
-    bibs = XML::xmlParse(file = file)
+    bibs = XML::xmlParse(file = path)
     nodes = XML::getNodeSet(bibs,"//title")
     titles = XML::xmlSApply(nodes,XML::xmlValue)
 
@@ -555,22 +555,22 @@ ez.citen = function(file,out.file=NULL,index=NULL){
     }
 
     if (!is.null(index)) titles=titles[index]
-    if (length(titles)==0) stop('no titles in ', file)
+    if (length(titles)==0) stop('no titles in ', path)
     results = do.call(rbind, lapply(titles, pubmedcites))
     results$ID = seq.int(nrow(results))
     results = dplyr::arrange(results,dplyr::desc(pmcrefcount))
 
-    ez.savex(results,file=out.file,filter=TRUE)
+    ez.savex(results,path=out.file,filter=TRUE)
     return(invisible(results))
 }
 
 #' calculate correlation matrix (for publication)
 #' @param df data frame
-#' @param file if not NULL, save matrix to an excel file
+#' @param path if not NULL, save matrix to an excel file
 #' @return invisible, save an excel file with results
 #' @note *** p < .001, ** p < .01, * < .05
 #' @export
-ez.corrmatrix = function(df,file='CorrMatrix.xlsx'){
+ez.corrmatrix = function(df,path='CorrMatrix.xlsx'){
     # https://stackoverflow.com/a/56902023/2292993
     corstarsl = function(d){
         x = .cor.matrix(d)
@@ -604,7 +604,7 @@ ez.corrmatrix = function(df,file='CorrMatrix.xlsx'){
         return(ez.sprintf("{m} ({s})"))
     }
     out['Mean (SD)'] = apply(.cor.matrix(df),2,meansd)
-    if (!is.null(file)) ez.savex(out,file,row.names=TRUE)
+    if (!is.null(path)) ez.savex(out,path,row.names=TRUE)
     return(invisible(out))
 }
 

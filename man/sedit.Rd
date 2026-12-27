@@ -4,10 +4,10 @@
 \alias{sedit}
 \title{sedit}
 \usage{
-sedit(file = ez.csf())
+sedit(path = ez.csf())
 }
 \arguments{
-\item{file}{path of the file, the current script by default}
+\item{path}{path of the file, the current script by default}
 }
 \description{
 sedit

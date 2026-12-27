@@ -41,6 +41,12 @@
 # show results (excel etc)? The option can be overwritten by 'debug' passed to a function. Not set: only if there is a user to see them
 .debug.on = function(debug=NULL) if (is.null(debug)) !isFALSE(getOption('debug',interactive())) else isTRUE(as.logical(debug))
 
+# the arguments of the ez.save functions. ok: data is what kind says
+.check.save = function(data, path, kind, ok) {
+    if (!ok) stop("Cannot save this ", class(data)[1], ": it must be ", kind, call.=FALSE)
+    if (!is.character(path) || length(path)!=1) stop("path must be one file name, not ", class(path)[1], call.=FALSE)
+}
+
 # temp excel file, deleted by the caller
 .temp.xlsx = function(prefix) tempfile(pattern=paste0(prefix,'_',ez.moment(),'_'), fileext=".xlsx")
 

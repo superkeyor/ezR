@@ -4,10 +4,10 @@
 \alias{ez.edit}
 \title{edit a file, wrapper of wrapper of \code{\link{file.edit}}}
 \usage{
-ez.edit(file)
+ez.edit(path)
 }
 \arguments{
-\item{file}{path of the file}
+\item{path}{path of the file}
 }
 \description{
 edit a file, wrapper of wrapper of \code{\link{file.edit}}

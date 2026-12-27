@@ -4,10 +4,10 @@
 \alias{ez.logon}
 \title{prints/Directs output to both terminal and a file (log.txt) globally, wrapper of \code{\link{ez.log}}}
 \usage{
-ez.logon(file = "log.txt", mode = "a", status = TRUE, timestamp = TRUE)
+ez.logon(path = "log.txt", mode = "a", status = TRUE, timestamp = TRUE)
 }
 \arguments{
-\item{file}{name of the log file}
+\item{path}{name of the log file}
 
 \item{mode}{a=append; w=overwrite}
 

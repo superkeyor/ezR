@@ -33,7 +33,7 @@ test_cases(list(
         ez.savep(d,f); p = data.frame(ez.readp(f)); pl = ez.readplist(list(f,f))
         ez.saver(d,g); list(p, pl, ez.readr(g))
     },
-    matlab = function() {f = tempfile(fileext=".mat"); on.exit(unlink(f)); file.create(f); v1 = c(1,2,3); v2 = matrix(1:4,2); ez.savem(f,"v1,v2"); m = R.matlab::readMat(f); list(m$v1, m$v2)},
+    matlab = function() {f = tempfile(fileext=".mat"); on.exit(unlink(f)); file.create(f); v1 = c(1,2,3); v2 = matrix(1:4,2); ez.savem("v1,v2",f); m = R.matlab::readMat(f); list(m$v1, m$v2)},
     xlcol = function() list(unname(ez.xlcolconv(c("A","Z","AA","ABC"))), unname(ez.xlcolconv(c(1,26,27,731))))
 ))
 
@@ -50,7 +50,7 @@ test_that("ez.type, ez.edit and ez.resavex pass the file on", {
     old = options(pager=function(files, ...) seen <<- c(seen, readLines(files)), editor=function(file, ...) seen <<- c(seen, basename(file)))
     on.exit(options(old), add=TRUE)
     ez.type(f); ez.edit(f); expect_equal(seen, c("text", basename(f)))
-    calls = record("ez.execute", "ezR"); ez.resavex(f)
+    calls = record("ez.run", "ezR"); ez.resavex(f)
     expect_match(calls$list[[1]][[2]], basename(f), fixed=TRUE); expect_match(calls$list[[1]][[2]], "^\\s*osascript")
 })
 
@@ -73,6 +73,19 @@ test_that("options for text, Excel and MATLAB files", {
     ez.savet(d,f,sep="\t"); expect_equal(read.delim(f)$B, 1:3); ez.savet(d,f,col.names=FALSE); expect_length(readLines(f), 3)
     ez.savex(d,g); expect_named(ez.readx(g,tolower=TRUE), c("aa","b")); expect_equal(ez.readx(g)$Aa, c("x","y",NA)); expect_equal(ez.readx(g,blanks.as.na=FALSE)$Aa[1:2], c("x","y")); expect_s3_class(ez.readx(g,stringsAsFactors=TRUE)$Aa, "factor")
     expect_match(printed(ez.readxlist(g)), "Sheet1", all=FALSE)
-    flag = c(TRUE,FALSE); ez.savem(m,"flag"); expect_equal(as.vector(R.matlab::readMat(paste0(m,".mat"))$flag), c(1,0)); expect_error(ez.savem(m,"no_such_variable"), "Not found")
+    flag = c(TRUE,FALSE); ez.savem("flag",m); expect_equal(as.vector(R.matlab::readMat(paste0(m,".mat"))$flag), c(1,0)); expect_error(ez.savem("no_such_variable",m), "Not found")
     h = tempfile(fileext=".csv"); on.exit(unlink(h), add=TRUE); writeLines(c("a,a","1,2"), h); expect_match(printed(r <- ez.readt(h,check.names=FALSE)), "Duplicated", all=FALSE); expect_named(r, c("a","a.1"))
+})
+
+test_that("the save functions refuse the wrong kind of data and old argument names", {
+    f = tempfile(fileext=".csv"); g = tempfile(fileext=".xlsx"); d = data.frame(a=1:2)
+    for (save in list(ez.savet, ez.savex, ez.savexlist, ez.saves)) expect_error(save(mean, g), "Cannot save this")
+    expect_error(ez.savexlist(d, g), "list of data frames"); expect_error(ez.saves(1:3, g), "a data frame")
+    # path and data the wrong way round
+    expect_error(ez.savex(g, d), "path must be one file name"); expect_error(ez.savem("x.mat", d), "path must be one file name")
+    # an old file= must not end in ... and write the default file
+    old = setwd(tempdir()); on.exit(setwd(old)); before = list.files()
+    for (save in list(ez.savet, ez.savex, ez.savexlist)) expect_error(save(if (identical(save, ez.savexlist)) list(d) else d, file=g))
+    expect_error(ez.readt(file=f)); expect_error(ez.readx(file=g)); expect_error(ez.vx(d, file=g, debug=FALSE)); expect_error(ez.export(file=f))
+    expect_equal(list.files(), before); expect_false(any(file.exists(f, g)))
 })

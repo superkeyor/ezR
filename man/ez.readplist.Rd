@@ -4,10 +4,10 @@
 \alias{ez.readplist}
 \title{read a list of parquet (a columnar storage file format) file}
 \usage{
-ez.readplist(files, ...)
+ez.readplist(paths, ...)
 }
 \arguments{
-\item{files}{a vector or list of paths}
+\item{paths}{a vector or list of paths}
 
 \item{...}{passed to \code{\link[arrow]{read_parquet}}}
 }

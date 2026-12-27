@@ -4,10 +4,10 @@
 \alias{ez.install}
 \title{install packages, optionally from a specific repository}
 \usage{
-ez.install(pkg, ..., dependencies = TRUE, repo = NULL)
+ez.install(package, ..., dependencies = TRUE, repo = NULL)
 }
 \arguments{
-\item{pkg}{character vector of one or more package names, e.g. \code{'dplyr'} or
+\item{package}{character vector of one or more package names, e.g. \code{'dplyr'} or
 \code{c('dplyr', 'ggplot2')}}
 
 \item{...}{other arguments passed to \code{\link{install.packages}} (lib, type, ...).
@@ -33,7 +33,7 @@ In a library of uvr (eg, ~/uvr/rho), this is \code{uvr add}, so that uvr.toml an
   it comes from the snapshot date in uvr.toml, whatever \code{\link{ez.repo}} says, without Suggests, and one that is
   already there is not installed again. uvr also puts back its versions of packages that were changed without it.
   What uvr cannot do is still done by \code{\link{install.packages}}, with a message: \code{repo},
-  \code{dependencies=TRUE} or \code{FALSE} if given, a file or url as \code{pkg}, and arguments in \code{...} other than \code{quiet}.
+  \code{dependencies=TRUE} or \code{FALSE} if given, a file or url as \code{package}, and arguments in \code{...} other than \code{quiet}.
 }
 \examples{
 \dontrun{

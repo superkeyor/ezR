@@ -4,10 +4,10 @@
 \alias{ez.resavex}
 \title{open xls file in App and resave}
 \usage{
-ez.resavex(file)
+ez.resavex(path)
 }
 \arguments{
-\item{file}{file path to xls file}
+\item{path}{file path to xls file}
 }
 \description{
 open xls file in App and resave

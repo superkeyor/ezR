@@ -4,12 +4,12 @@
 \alias{ez.corrmatrix}
 \title{calculate correlation matrix (for publication)}
 \usage{
-ez.corrmatrix(df, file = "CorrMatrix.xlsx")
+ez.corrmatrix(df, path = "CorrMatrix.xlsx")
 }
 \arguments{
 \item{df}{data frame}
 
-\item{file}{if not NULL, save matrix to an excel file}
+\item{path}{if not NULL, save matrix to an excel file}
 }
 \value{
 invisible, save an excel file with results

@@ -5,7 +5,7 @@
 \title{find the first CRAN snapshot date that has a binary build of a package for this OS and R version}
 \usage{
 ez.find.bin(
-  pkg,
+  package,
   start = "2023-12-21",
   end = Sys.Date(),
   by = "1 month",
@@ -17,7 +17,7 @@ ez.find.bin(
 )
 }
 \arguments{
-\item{pkg}{package name, e.g. "XML"}
+\item{package}{package name, e.g. "XML"}
 
 \item{start}{first snapshot date to try, default 2023-12-21 (2023/12/21 also works)}
 

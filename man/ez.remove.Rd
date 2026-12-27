@@ -5,12 +5,12 @@
 \alias{ez.uninstall}
 \title{remove installed packages}
 \usage{
-ez.remove(pkg, ...)
+ez.remove(package, ...)
 
-ez.uninstall(pkg, ...)
+ez.uninstall(package, ...)
 }
 \arguments{
-\item{pkg}{character vector of one or more package names}
+\item{package}{character vector of one or more package names}
 
 \item{...}{passed to \code{\link{remove.packages}}}
 }

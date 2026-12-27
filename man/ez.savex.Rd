@@ -6,8 +6,8 @@
 \title{save an xlsx file, alias of \code{\link{ez.writex}}, wrapper of \code{\link[openxlsx]{writeData}} from the openxlsx package}
 \usage{
 ez.savex(
-  x,
-  file = "RData.xlsx",
+  data,
+  path = "RData.xlsx",
   sheet = "Sheet1",
   filter = TRUE,
   row.names = FALSE,
@@ -16,8 +16,8 @@ ez.savex(
 )
 
 ez.writex(
-  x,
-  file = "RData.xlsx",
+  data,
+  path = "RData.xlsx",
   sheet = "Sheet1",
   filter = TRUE,
   row.names = FALSE,
@@ -26,9 +26,9 @@ ez.writex(
 )
 }
 \arguments{
-\item{x}{a data frame}
+\item{data}{a data frame, matrix, list or vector}
 
-\item{file}{path of the file}
+\item{path}{path of the file}
 
 \item{sheet}{Name of the worksheet}
 
@@ -48,7 +48,7 @@ uses openxlsx package which does not require java and is much faster, but has a 
 \cr Other parameters in \code{\link[openxlsx]{writeData}}. Overwrite existing file.
 }
 \examples{
-# (x, file, sheet="Sheet1", row.names=FALSE,
+# (data, path, sheet="Sheet1", row.names=FALSE,
 #   col.names=TRUE)
 
 ## write to working directory

@@ -93,7 +93,7 @@ test_that("random numbers of the user go on after a test", {
 
 test_that("correlations: values, p, stars, factors with numbers", {
     d = random_data(8)[c("x","y","age")]; r = ez.r(d,print2scr=FALSE); expect_equal(r[1,2], cor(d$x,d$y,use="complete.obs")); expect_equal(ez.r(d,cor.method="spearman",print2scr=FALSE)["x","age"], cor(d$x,d$age,use="complete.obs",method="spearman"))
-    m = ez.corrmatrix(d,file=NULL); p = cor.test(d$x,d$y)$p.value; expect_equal(gsub("[^*]","",m["y","x"]), if (p<.001) "***" else if (p<.01) "**" else if (p<.05) "*" else "")
+    m = ez.corrmatrix(d,path=NULL); p = cor.test(d$x,d$y)$p.value; expect_equal(gsub("[^*]","",m["y","x"]), if (p<.001) "***" else if (p<.01) "**" else if (p<.05) "*" else "")
     f = data.frame(a=factor(c(10,9,8,7,2)),b=c("10","9","8","7","2"),n=c(10,9,8,7,2)); expect_equal(unname(ez.r(f)), matrix(1,3,3))
     c1 = on_device(ez.corrmap(d,order="hclust")); q = cor.test(d$x,d$age)$p.value; expect_equal(dimnames(c1$r), dimnames(c1$p)); expect_equal(c1$p["x","age"], q); expect_equal(is.na(c1$r["x","age"]), q>.05); expect_equal(c1$r["x","y"], if (p>.05) NA_real_ else cor(d$x,d$y,use="complete.obs"))
 })

@@ -5,7 +5,7 @@
 # +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #' read csv table, wrapper of \code{\link{read.csv}}
 #' @description read csv table/text, wrapper of \code{\link{read.csv}}
-#' @param file path of the file
+#' @param path path of the file
 #' @param ... more useful parameters from \code{\link{read.table}} \code{\link{read.csv}}, eg. strip.white, blank.lines.skip, na.strings, stringsAsFactors
 #' @param skip.rows rows to skip (1 based) before read in, eg 1:3, if negative,eg, -3:-5, counting from the last line
 #' @param tolower whether to convert all column names to lower case
@@ -26,10 +26,10 @@
 #' read.csv(file, header = TRUE, sep = ",",
 #'          dec = ".", fill = TRUE, comment.char = "", ...)
 #' @export
-ez.readt = function(file, ..., skip.rows=NULL, tolower=FALSE, makenames=TRUE){
-    file=ez.fullpath(file)
+ez.readt = function(path, ..., skip.rows=NULL, tolower=FALSE, makenames=TRUE){
+    path=ez.fullpath(path)
     if (!is.null(skip.rows)) {
-        tmp = suppressWarnings(readLines(file))
+        tmp = suppressWarnings(readLines(path))
         skip.rows = sapply(skip.rows,function(skip, len) ifelse(skip>0,skip,len+skip+1), length(tmp))
         tmp = tmp[-(skip.rows)]
         # solution 1:
@@ -44,42 +44,43 @@ ez.readt = function(file, ..., skip.rows=NULL, tolower=FALSE, makenames=TRUE){
         # solution 3:
         result = read.csv(text=tmp, ...)
     } else {
-        result = read.csv(file, ...)
+        result = read.csv(path, ...)
     }
     result = .clean.colnames(result,tolower,makenames)
     return(result)
 }
 
 #' wrapper of write.csv, but with row.names removed, alias of \code{\link{ez.write}}, wrapper of \code{\link{write.csv}}
-#' @param x a data frame
-#' @param file path of the file
+#' @param data a data frame, matrix, list or vector
+#' @param path path of the file
 #' @param row.names save the row names
 #' @param col.names save the column names
 #' @param na the text for NA
 #' @param ... passed to \code{\link{write.csv}}
 #' @return file path
 #' @examples
-#' # (x, file="RData.csv", row.names=FALSE, col.names=TRUE, append = FALSE, quote = TRUE, sep = ",",
+#' # (data, path="RData.csv", row.names=FALSE, col.names=TRUE, append = FALSE, quote = TRUE, sep = ",",
 #' #             na = "NA", dec = ".",
 #' #             col.names = TRUE, qmethod = c("escape", "double"),
 #' #             fileEncoding = "")
 #' # dec: decimal point
 #' # sep: not applicable when file is csv
 #' @export
-ez.savet = function(x, file="RData.csv", row.names=FALSE, col.names=TRUE, na = "", ...){
-    file=ez.fullpath(file)
+ez.savet = function(data, path="RData.csv", row.names=FALSE, col.names=TRUE, na = "", ...){
+    .check.save(data, path, "a data frame, matrix, list or vector", is.list(data) || is.atomic(data) && !is.null(data))
+    path=ez.fullpath(path)
     # hack to remove row.names, http://stackoverflow.com/questions/12117629/
-    x = data.frame(x)
-    if (row.names==FALSE) {rownames(x) = NULL}
-    if (col.names==TRUE & tools::file_ext(file)=='csv') {
-        write.csv(x=x, file=file, row.names=row.names, na=na, ...)
+    data = data.frame(data)
+    if (row.names==FALSE) {rownames(data) = NULL}
+    if (col.names==TRUE & tools::file_ext(path)=='csv') {
+        write.csv(x=data, file=path, row.names=row.names, na=na, ...)
     }else{
         # hack to not save col names http://stackoverflow.com/a/19227265/2292993
         # why not write.table for both?
         # because write.table can be slow for data frames with large numbers (hundreds or more) of columns
-        write.table(x=x, file=file, row.names=row.names, col.names=col.names, na=na, ...)
+        write.table(x=data, file=path, row.names=row.names, col.names=col.names, na=na, ...)
     }
-    return(invisible(file))
+    return(invisible(path))
 }
 
 #' @rdname ez.savet
@@ -87,6 +88,8 @@ ez.savet = function(x, file="RData.csv", row.names=FALSE, col.names=TRUE, na = "
 ez.writet = ez.savet
 
 #' save one (only one) object to a rds file
+#' @param data any R object
+#' @param path path of the file
 #' @param ... passed to \code{\link{saveRDS}}
 #' @note alias of \code{\link{saveRDS}}
 #' \cr x=5; saveRDS(x, "my.rds")
@@ -101,41 +104,45 @@ ez.writet = ez.savet
 #' \cr
 #' \cr load(file)
 #' @export
-ez.saver = function(...) saveRDS(...)
+ez.saver = function(data, path, ...) saveRDS(data, path, ...)
 
 #' @rdname ez.saver
 #' @export
 ez.writer = ez.saver
 
 #' read a rds file which contains only one obj
+#' @param path path of the file
 #' @param ... passed to \code{\link{readRDS}}
 #' @note alias of \code{\link{readRDS}}
-#' \cr obj = ez.readr(file)
+#' \cr obj = ez.readr(path)
 #' @export
-ez.readr = function(...) readRDS(...)
+ez.readr = function(path, ...) readRDS(path, ...)
 
 #' read a parquet (a columnar storage file format) file
+#' @param path path of the file
 #' @param ... passed to \code{\link[arrow]{read_parquet}}
 #' @note alias of \code{\link[arrow]{read_parquet}}
 #' @export
-ez.readp = function(...) arrow::read_parquet(...)
+ez.readp = function(path, ...) arrow::read_parquet(path, ...)
 
 #' read a list of parquet (a columnar storage file format) file
-#' @param files a vector or list of paths
+#' @param paths a vector or list of paths
 #' @param ... passed to \code{\link[arrow]{read_parquet}}
 #' @note Returns a data.frame. Use \code{\link[data.table]{rbindlist}}. ... passed to \code{\link[arrow]{read_parquet}}
 #' @export
-ez.readplist = function(files,...){
-    data = lapply(files,arrow::read_parquet,...)
+ez.readplist = function(paths,...){
+    data = lapply(paths,arrow::read_parquet,...)
     data = data.frame(data.table::rbindlist(data))
     return(data)
 }
 
 #' save a df to a parquet (a columnar storage file format) file
+#' @param data a data frame
+#' @param path path of the file
 #' @param ... passed to \code{\link[arrow]{write_parquet}}
 #' @note alias of \code{\link[arrow]{write_parquet}}
 #' @export
-ez.savep = function(...) arrow::write_parquet(...)
+ez.savep = function(data, path, ...) arrow::write_parquet(data, path, ...)
 
 #' @rdname ez.savep
 #' @export
@@ -182,7 +189,7 @@ ez.writep = ez.savep
 
 #' read an xlsx file, wrapper of \code{\link[openxlsx]{read.xlsx}}
 #' @description uses openxlsx package which does not require java and is much faster, but has a slightly different interface/parameters from xlsx package. internally trim (leading and trailing) string spaces
-#' @param file path of the file
+#' @param path path of the file
 #' @param sheet The name or index of the sheet to read data from.
 #' @param tolower whether to convert all column names to lower case
 #' @param stringsAsFactors T/F
@@ -198,9 +205,9 @@ ez.writep = ez.savep
 #'          rowNames = FALSE, detectDates = FALSE, skipEmptyRows = TRUE,
 #'          rows = NULL, cols = NULL, check.names = FALSE, namedRegion = NULL)
 #' @export
-ez.readx = function(file, sheet=1, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, detectDates=TRUE, ...){
-    file=ez.fullpath(file)
-    result = openxlsx::read.xlsx(file, sheet, detectDates=detectDates, ...)
+ez.readx = function(path, sheet=1, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, detectDates=TRUE, ...){
+    path=ez.fullpath(path)
+    result = openxlsx::read.xlsx(path, sheet, detectDates=detectDates, ...)
     # char to factor
     if (stringsAsFactors) result[sapply(result, is.character)] = lapply(result[sapply(result, is.character)], as.factor)
     # trim spaces
@@ -226,12 +233,12 @@ ez.readx = function(file, sheet=1, tolower=FALSE, stringsAsFactors=FALSE, blanks
 #'          rowNames = FALSE, detectDates = FALSE, skipEmptyRows = TRUE,
 #'          rows = NULL, cols = NULL, check.names = FALSE, namedRegion = NULL)
 #' @export
-ez.readxlist = function(file, print2scr=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
-    file=ez.fullpath(file)
+ez.readxlist = function(path, print2scr=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
+    path=ez.fullpath(path)
     result = list()
-    sheetnames = openxlsx::getSheetNames(file)
+    sheetnames = openxlsx::getSheetNames(path)
     for (i in 1:length(sheetnames)) {
-        result[[sheetnames[i]]] = ez.readx(file, sheet=i, tolower=tolower, stringsAsFactors=stringsAsFactors, blanks.as.na=blanks.as.na, na.strings=na.strings, makenames=makenames, ...)
+        result[[sheetnames[i]]] = ez.readx(path, sheet=i, tolower=tolower, stringsAsFactors=stringsAsFactors, blanks.as.na=blanks.as.na, na.strings=na.strings, makenames=makenames, ...)
         if (print2scr) {cat(i, '\t', sheetnames[i], '\n')}
     }
     return(result)
@@ -270,7 +277,7 @@ ez.readxlist = function(file, print2scr=TRUE, tolower=FALSE, stringsAsFactors=FA
 #' \cr ez.reads2: foreign (variable.labels, value.labels), perserve initial usrna if necessary, col width >255 characters Bad, Date, Time -> numeric.
 #' \cr
 #' \cr I hacked to trim (leading and trailing) string spaces (The leading spaces could be previously added by user, the trailing could come from SPSS padding to Width). Also, I hacked to auto replace col names (eg, @->.), see param makenames if one wants keep variable names as is.
-#' @param file File path to the data file
+#' @param path File path to the data file
 #' @param atm2fac c(1,2,3). atomic means logic,numeric/double,integer,character/string etc. Char to factor controlled separately by stringsAsFactors.
 #' \cr 1: atomic with a value labels attribute kept as is (eg, gender 1/2 numeric). SPSS value label kept as R attribute (Male/Female).
 #' \cr 2: atomic with a value labels attribute converted to factor (eg, gender 1/2 factor). SPSS value label kept as R attribute (Male/Female). Should be desirable most of time.
@@ -284,8 +291,8 @@ ez.readxlist = function(file, print2scr=TRUE, tolower=FALSE, stringsAsFactors=FA
 #' @param ... passed to \code{\link[haven]{read_sav}}
 #' @note wrapper of \code{\link[haven]{read_sav}}, which also takes the ... arguments
 #' @export
-ez.reads = function(file, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
-    file=ez.fullpath(file)
+ez.reads = function(path, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
+    path=ez.fullpath(path)
     # internal notes
     # foreign: variable.labels (as df attributes), value.labels
     # haven: label = variable label, labels = value labels
@@ -298,7 +305,7 @@ ez.reads = function(file, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors
         for (a in setdiff(names(attributes(x)), c('class','levels','tzone','units','label','labels'))) attr(x,a) = NULL
         x
     }
-    result = haven::read_sav(file, user_na=!usrna, ...)
+    result = haven::read_sav(path, user_na=!usrna, ...)
     result = data.frame(lapply(result, plain), check.names=FALSE)
     if (atm2fac==3) result[]=lapply(result, function(x) {ez.2label(x)})
     result = .clean.colnames(result,tolower,makenames)
@@ -332,15 +339,15 @@ ez.reads = function(file, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors
 #' \cr SPSS Type (numeric, string) matters, but Measure (scale, ordinal, nominal) seems to not matter
 #' \cr See param for more other details.
 #' \cr Also somehow auto replace irregular chars in the col names (eg, @-->.)
-#' @param file path of the file
+#' @param path path of the file
 #' @param usrna if TRUE, honor/convert user-defined missing values in SPSS to NA after reading into R; if FALSE, keep user-defined missing values in SPSS as their original codes after reading into R. Should generally be TRUE, because most R stuff does not auto recognize attr well.
 #' @param makenames not effective for this function, kept for compatiablity with other functions
 #' @param ... passed to \code{\link[foreign]{read.spss}}
 #' @inheritParams ez.reads
 #' @note As of Nov, 2017, haven package eariler version is somewhat buggy, less powerful, but has been evolving a lot. I am not going to update haven right now. So stick with foreign. Potentially, one can also use SPSS R plugin to pass data between SPSS and R. see the "extra-variable" bug https://stackoverflow.com/a/7724879/2292993
 #' @export
-ez.reads2 = function(file, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
-    file=ez.fullpath(file)
+ez.reads2 = function(path, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
+    path=ez.fullpath(path)
     # internal notes
     # foreign: variable.labels (as df attributes), value.labels
     # haven: label = variable label, labels = value labels
@@ -366,7 +373,7 @@ ez.reads2 = function(file, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactor
     # http://stackoverflow.com/questions/19914962/
     # but I do not wanna bother, because sometimes the variable label could have unusal strings (eg punctuation)
 
-    result = suppressWarnings(foreign::read.spss(file, use.value.labels = lbl2val, to.data.frame = TRUE,
+    result = suppressWarnings(foreign::read.spss(path, use.value.labels = lbl2val, to.data.frame = TRUE,
                                                  max.value.labels = Inf, trim.factor.names = TRUE,
                                                  trim_values = TRUE, reencode = NA, use.missings = usrna, ...))
     if (stringsAsFactors) result[] = lapply(result, .char2factor)
@@ -396,27 +403,28 @@ ez.reads2 = function(file, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactor
 #' write spss, same as \code{\link{ez.writes}}
 #' @description keeps the values, variable labels and value labels.
 #' \cr A factor with numbers as levels is saved as these numbers, any other factor as 1, 2, 3 etc with its levels as value labels.
-#' @param df a data frame
-#' @param file path of the .sav file
+#' @param data a data frame
+#' @param path path of the .sav file
 #' @export
-ez.saves = function(df, file){
-    file=ez.fullpath(file)
+ez.saves = function(data, path){
+    .check.save(data, path, "a data frame", is.data.frame(data))
+    path=ez.fullpath(path)
     # http://www-01.ibm.com/support/docview.wss?uid=swg21476969
     # the spss format using an older version format (likely from pspp)
     # For SPSS Version 12 and below, The maximum numeric width is 16 and the maximum string width is 255
     # The maximum string width on SPSS versions V13 and later is now 32767.
     # The maximum numeric width on SPSS versions V13 and later is now 40.
 
-    tmp = apply(df,2,nchar)
+    tmp = apply(data,2,nchar)
     # max(c(NA,NA),na.rm=T) --> -Inf gives out warning
     tmp = suppressWarnings(apply(tmp,2,max,na.rm=TRUE))
-    cols = names(df)[which(tmp>255)]
+    cols = names(data)[which(tmp>255)]
     for (col in cols) {
         ez.pprint(sprintf('%s: some values in this col truncated to 255 characters',col))
         # works fine if less than 255
-        df[[col]] = substr(df[[col]],1,255)
+        data[[col]] = substr(data[[col]],1,255)
     }
-    df[] = lapply(df, function(x) {
+    data[] = lapply(data, function(x) {
         labs = attr(x,'labels',exact=TRUE); lab = ez.label.get(x)
         if (is.factor(x)) {
             codes = suppressWarnings(as.numeric(levels(x)))
@@ -432,7 +440,7 @@ ez.saves = function(df, file){
         attr(x,'labels') = NULL
         haven::labelled(x, labs, lab)
     })
-    haven::write_sav(df, file)
+    haven::write_sav(data, path)
 }
 
 #' @rdname ez.saves
@@ -463,8 +471,8 @@ ez.writes = ez.saves
 #' save an xlsx file, alias of \code{\link{ez.writex}}, wrapper of \code{\link[openxlsx]{writeData}} from the openxlsx package
 #' @description uses openxlsx package which does not require java and is much faster, but has a slightly different interface/parameters from xlsx package.
 #' \cr Other parameters in \code{\link[openxlsx]{writeData}}. Overwrite existing file.
-#' @param x a data frame
-#' @param file path of the file
+#' @param data a data frame, matrix, list or vector
+#' @param path path of the file
 #' @param sheet Name of the worksheet
 #' @param filter T/F auto add excel filter
 #' @param row.names If TRUE, row names of x are written.
@@ -472,7 +480,7 @@ ez.writes = ez.saves
 #' @param ... passed to \code{\link[openxlsx]{writeData}}, eg, startCol, startRow, borders, headerStyle
 #' @return file path
 #' @examples
-#' # (x, file, sheet="Sheet1", row.names=FALSE,
+#' # (data, path, sheet="Sheet1", row.names=FALSE,
 #' #   col.names=TRUE)
 #'
 #' ## write to working directory
@@ -494,14 +502,15 @@ ez.writes = ez.saves
 #' write.xlsx(l, "writeList2.xlsx", startCol = c(1,2,3), startRow = 2,
 #'            asTable = c(TRUE, TRUE, FALSE), withFilter = c(TRUE, FALSE, FALSE))
 #' @export
-ez.savex = function(x, file="RData.xlsx", sheet="Sheet1", filter=TRUE, row.names=FALSE, col.names=TRUE, ...){
-    file=ez.fullpath(file)
-    x = data.frame(x)
+ez.savex = function(data, path="RData.xlsx", sheet="Sheet1", filter=TRUE, row.names=FALSE, col.names=TRUE, ...){
+    .check.save(data, path, "a data frame, matrix, list or vector", is.list(data) || is.atomic(data) && !is.null(data))
+    path=ez.fullpath(path)
+    data = data.frame(data)
     # # openxlsx::write.xlsx does not support (ie, ignore) withFilter, call underlying openxlsx::writeData
     # openxlsx::write.xlsx(x=x, file=file, asTable=FALSE, sheetName=sheetName, ..., rowNames=rowNames, colNames=colNames)
-    xlist = stats::setNames(list(x),sheet)
-    ez.savexlist(xlist,file=file,filter=filter,row.names=row.names,col.names=col.names,...)
-    return(invisible(file))
+    xlist = stats::setNames(list(data),sheet)
+    ez.savexlist(xlist,path=path,filter=filter,row.names=row.names,col.names=col.names,...)
+    return(invisible(path))
 }
 
 #' @rdname ez.savex
@@ -509,23 +518,25 @@ ez.savex = function(x, file="RData.xlsx", sheet="Sheet1", filter=TRUE, row.names
 ez.writex = ez.savex
 
 #' save multiple data frames to multiple sheets individually
-#' @param x a list of data frames. eg, list(sheetA=df1,sheetB=df2) where sheetA/B become sheet names; list(df1,df2) where it auto names Sheet1/2
+#' @param data a list of data frames. eg, list(sheetA=df1,sheetB=df2) where sheetA/B become sheet names; list(df1,df2) where it auto names Sheet1/2
 #' \cr Other parameters in \code{\link[openxlsx]{writeData}}
-#' @param file path of the file
+#' @param path path of the file
 #' @param filter auto add excel filter
 #' @param row.names save the row names
 #' @param col.names save the column names
 #' @param ... passed to \code{\link[openxlsx]{writeData}}
 #' @return file path
 #' @export
-ez.savexlist = function(x, file='RData.xlsx', filter=TRUE, row.names = TRUE, col.names = TRUE, ...) {
-    file=ez.fullpath(file)
+ez.savexlist = function(data, path='RData.xlsx', filter=TRUE, row.names = TRUE, col.names = TRUE, ...) {
+    # a data frame is a list too, and each column would become a sheet
+    .check.save(data, path, "a list of data frames", is.list(data) && !is.data.frame(data))
+    path=ez.fullpath(path)
 
-    sheetNames = if (!is.null(names(x))) names(x) else paste0("Sheet",1:length(x))
+    sheetNames = if (!is.null(names(data))) names(data) else paste0("Sheet",1:length(data))
     wb = openxlsx::createWorkbook(creator = 'openxlsx')
 
-    for (i in 1:length(x)) {
-        sheet = data.frame(x[[i]])
+    for (i in 1:length(data)) {
+        sheet = data.frame(data[[i]])
 
         # openxlsx 3.0 seems to have a bug when saving TRUE/FALSE
         # convert to 1/0
@@ -550,9 +561,9 @@ ez.savexlist = function(x, file='RData.xlsx', filter=TRUE, row.names = TRUE, col
           colNames = col.names, rowNames = FALSE,
           withFilter = filter, ...)
     }
-    openxlsx::saveWorkbook(wb, file = file, overwrite = TRUE)
+    openxlsx::saveWorkbook(wb, file = path, overwrite = TRUE)
 
-    return(invisible(file))
+    return(invisible(path))
 }
 
 #' @rdname ez.savexlist
@@ -572,10 +583,10 @@ ez.writexlist = ez.savexlist
 #' \cr R.matlab::readMat()). This function is a convenient wrapper for
 #' \cr R.matlab::writeMat() that stores logicals as 0 / 1 and that transposes atomic
 #' \cr vectors when saving the matfile.
-#' @param file file name, a character string, with or without '.mat'
 #' @param vars character vector containing a comma separated listing of
 #'   variables to be saved in the matfile. The variables have to exist in the
 #'   environment where the function was called from. eg. 'var1,var2,   var3' with or without (extra) space
+#' @param path file name, a character string, with or without '.mat'
 #' @examples
 #' A       <- matrix(c(2,3,4,2, 1,1,2,6, 8,3,9,7), 3, 4, byrow = TRUE)
 #' b       <- c(3, 5, 1, 9, 18, 2) # atomic vector 1x6
@@ -587,14 +598,15 @@ ez.writexlist = ez.savexlist
 #' l       <- FALSE
 #' file      <- "mytestmat"
 #' vars    <- "A, b, cc, dd, myChar, bool, k, l"
-#' ez.savem(file, vars)
+#' ez.savem(vars, file)
 #' unlink(paste(file, ".mat", sep = ""))
 #' @author Christoph Schmidt <christoph.schmidt@@med.uni-jena.de>
 #' @export
 # 17.12.15
-ez.savem = function(file, vars){
-    file=ez.fullpath(file)
-    fn=file
+ez.savem = function(vars, path){
+    .check.save(vars, path, "the names of variables, as one text", is.character(vars) && length(vars)==1)
+    path=ez.fullpath(path)
+    fn=path
     if(!grepl("\\.mat$", fn)){
         fn = paste(fn, ".mat", sep = "")
     }
@@ -617,24 +629,24 @@ ez.savem = function(file, vars){
 ez.writem = ez.savem
 
 #' show the content of a file in read-only mode, wrapper of wrapper of \code{\link{file.show}}
-#' @param file path of the file
+#' @param path path of the file
 #' @export
-ez.type = function(file){
-    file=ez.fullpath(file)
-    result = file.show(file,title='File (read-only)')
+ez.type = function(path){
+    path=ez.fullpath(path)
+    result = file.show(path,title='File (read-only)')
 }
 
 #' edit a file, wrapper of wrapper of \code{\link{file.edit}}
-#' @param file path of the file
+#' @param path path of the file
 #' @export
-ez.edit = function(file){
-    file=ez.fullpath(file)
-    result = file.edit(file)
+ez.edit = function(path){
+    path=ez.fullpath(path)
+    result = file.edit(path)
 }
 
 #' prints/Directs output to both terminal and a file (log.txt) globally, wrapper of \code{\link{sink}}
 #' @description recommend to use logon(), logoff(), which are convenient shortcuts of log()
-#' @param file name of the log file
+#' @param path name of the log file
 #' @param mode a=append; w=overwrite
 #' @param status T=open the redirection/file, F=close the redirection
 #' @param timestamp T=insert timestamp at the beginning and end, F=otherwise
@@ -644,10 +656,10 @@ ez.edit = function(file){
 #' # logging off: log(status=False)  # no need to pass in the file parameter
 #' @seealso \code{\link{ez.print}}
 #' @export
-ez.log = function(file='log.txt',mode='a',status=TRUE,timestamp=TRUE){
+ez.log = function(path='log.txt',mode='a',status=TRUE,timestamp=TRUE){
     append = ifelse(mode=='a',TRUE,FALSE)
     if (status) {
-        sink(file,append=append,split=TRUE)
+        sink(path,append=append,split=TRUE)
         if (timestamp) {cat(sprintf('...log on at %s...\n', date()))}
     }
     else {
@@ -664,8 +676,8 @@ ez.log = function(file='log.txt',mode='a',status=TRUE,timestamp=TRUE){
 #' # logging off: logoff()  # does not accept any parameter
 #' @seealso \code{\link{ez.print}}
 #' @export
-ez.logon = function(file='log.txt',mode='a',status=TRUE,timestamp=TRUE){
-    ez.log(file=file,mode=mode,status=status,timestamp=timestamp)
+ez.logon = function(path='log.txt',mode='a',status=TRUE,timestamp=TRUE){
+    ez.log(path=path,mode=mode,status=status,timestamp=timestamp)
 }
 
 #' prints/Directs output to both terminal and a file (log.txt) globally, wrapper of \code{\link{ez.log}}
@@ -716,10 +728,10 @@ xlcolconv = function(col){
 ez.xlcolconv = Vectorize(xlcolconv)
 
 #' open xls file in App and resave
-#' @param file file path to xls file
+#' @param path file path to xls file
 #' @export
-ez.resavex = function(file){
-    file=ez.fullpath(file)
+ez.resavex = function(path){
+    path=ez.fullpath(path)
     # not use, because libre will save as =TRUE() =FALSE()
     # # sometimes, openxlsx are not saved well
     # # let the xlsx file go through libre office to make sure contents are saved OK.
@@ -770,7 +782,7 @@ end if
 --     activate
 -- end tell
 EOF
-    ', normalizePath(file))
-    ez.execute(cmd)
+    ', normalizePath(path))
+    ez.run(cmd)
     return(invisible(NULL))
 }

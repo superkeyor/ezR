@@ -5,14 +5,14 @@
 \alias{ez.writes}
 \title{write spss, same as \code{\link{ez.writes}}}
 \usage{
-ez.saves(df, file)
+ez.saves(data, path)
 
-ez.writes(df, file)
+ez.writes(data, path)
 }
 \arguments{
-\item{df}{a data frame}
+\item{data}{a data frame}
 
-\item{file}{path of the .sav file}
+\item{path}{path of the .sav file}
 }
 \description{
 keeps the values, variable labels and value labels.

@@ -211,7 +211,7 @@ ez.join = function(sep='',...){
 #' \cr        ez.print(factor(4:5))        --> 12
 #' \cr        ez.print(c(pi,'=',3))        --> 3.14159265358979=3
 #' \cr        ez.print(c('var','\\t','p')) --> var\\tp
-#' @param file filepath, default ''=print to console only; if provided, save to a file and print to console
+#' @param path filepath, default ''=print to console only; if provided, save to a file and print to console
 #' @param append T/F
 #' @param sep default empty. a character vector of strings to append after each element.
 #' @param fill a logical or (positive) numeric controlling how the output is
@@ -227,8 +227,8 @@ ez.join = function(sep='',...){
 #' @seealso \code{\link{sprintf}}, \code{\link{ez.log}}, \code{\link{ez.join}}
 #' @export
 # above \\ used, because of Rd compilation, not because the actual syntax
-ez.print = function(x, file = '', append = TRUE, sep='', fill = FALSE, labels = NULL){
-    if (file!='') cat(x, "\n", file=file, sep=sep, fill=fill, labels=labels, append=append)
+ez.print = function(x, path = '', append = TRUE, sep='', fill = FALSE, labels = NULL){
+    if (path!='') cat(x, "\n", file=path, sep=sep, fill=fill, labels=labels, append=append)
     cat(x, "\n")
 }
 

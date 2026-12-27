@@ -6,8 +6,8 @@
 \title{save multiple data frames to multiple sheets individually}
 \usage{
 ez.savexlist(
-  x,
-  file = "RData.xlsx",
+  data,
+  path = "RData.xlsx",
   filter = TRUE,
   row.names = TRUE,
   col.names = TRUE,
@@ -15,8 +15,8 @@ ez.savexlist(
 )
 
 ez.writexlist(
-  x,
-  file = "RData.xlsx",
+  data,
+  path = "RData.xlsx",
   filter = TRUE,
   row.names = TRUE,
   col.names = TRUE,
@@ -24,10 +24,10 @@ ez.writexlist(
 )
 }
 \arguments{
-\item{x}{a list of data frames. eg, list(sheetA=df1,sheetB=df2) where sheetA/B become sheet names; list(df1,df2) where it auto names Sheet1/2
+\item{data}{a list of data frames. eg, list(sheetA=df1,sheetB=df2) where sheetA/B become sheet names; list(df1,df2) where it auto names Sheet1/2
 \cr Other parameters in \code{\link[openxlsx]{writeData}}}
 
-\item{file}{path of the file}
+\item{path}{path of the file}
 
 \item{filter}{auto add excel filter}
 

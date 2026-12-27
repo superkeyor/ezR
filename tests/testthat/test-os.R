@@ -15,7 +15,7 @@ test_cases(list(
 test_that("paths, folders and system information", {
     d = normalizePath(tempfile("d"), mustWork=FALSE); dir.create(d); d = normalizePath(d); old = ez.cwd(); on.exit({ez.cd(old); unlink(d, recursive=TRUE)})
     ez.cd(d); expect_equal(normalizePath(ez.pwd()), d); expect_equal(normalizePath(getwd()), d)
-    writeLines("x", "a.txt"); expect_equal(ez.abspath("a.txt"), normalizePath("a.txt")); expect_true(ez.exists("a.txt")); expect_false(ez.exists("b.txt"))
+    writeLines("x", "a.txt"); expect_true(ez.exists("a.txt")); expect_false(ez.exists("b.txt"))
     Sys.setenv(EZR_TEST=d); on.exit(Sys.unsetenv("EZR_TEST"), add=TRUE)
     expect_equal(ez.fullpath("$EZR_TEST/a.txt"), file.path(d,"a.txt") |> normalizePath()); expect_equal(ez.fp("%EZR_TEST%/*.txt"), file.path(d,"a.txt") |> normalizePath())
     # Windows needs a special right for links
@@ -23,7 +23,7 @@ test_that("paths, folders and system information", {
     expect_equal(ez.getos(), c(Darwin="Darwin",Windows="Windows",Linux="Linux")[[Sys.info()[["sysname"]]]])
     expect_equal(ez.path(), search()); expect_equal(ez.which("lm"), find("lm")); expect_s3_class(ez.whos(), "sessionInfo")
     expect_message(ez.env(), .libPaths()[1], fixed=TRUE); expect_error(ez.error("bad thing"), "bad thing")
-    expect_equal(ez.execute(paste(shQuote(file.path(R.home("bin"),"Rscript")), "-e 1+1"), intern=TRUE), "[1] 2")
+    expect_equal(ez.run(paste(shQuote(file.path(R.home("bin"),"Rscript")), "-e 1+1"), intern=TRUE), "[1] 2")
     expect_match(printed(ez.ver("tools")), "file_ext", all=FALSE); out = printed(suppressMessages(ez.ver())); expect_match(out, "ggplot2", all=FALSE)
 })
 
@@ -156,7 +156,7 @@ test_that("ez.setup chooses R in RStudio and keeps its other settings", {
 
 test_that("files are opened with the right program", {
     f = tempfile(fileext=".txt"); writeLines("x", f); on.exit(unlink(f))
-    calls = record(c("ez.execute",".shell.exec"), "ezR")
+    calls = record(c("ez.run",".shell.exec"), "ezR")
     ez.open(f); sedit(f); profile(); rprofile()
     cmds = vapply(calls$list, `[[`, "", 2); expect_length(cmds, 4)
     expect_match(cmds[1], basename(f), fixed=TRUE); expect_match(cmds[2], "[Ss]ubl.*"); expect_match(cmds[2], basename(f), fixed=TRUE); expect_match(cmds[4], ".Rprofile", fixed=TRUE)

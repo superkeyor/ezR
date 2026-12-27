@@ -28,7 +28,7 @@ The R of this computer may be older than the pinned one: run ezR on the test mac
 Style (enforced by `test-package.R`):
 - `=` to assign, `TRUE`/`FALSE`, 4 spaces, `fun = function(...)`.
 - Help: title in lower case without a period, `@description` only if it says more than the title, every argument with `@param`. Order: title, description, details, param, inheritParams, return, note, examples, seealso, family, rdname, export. Arguments with the same meaning as in another function: `@inheritParams`. Second names of a function: `@rdname`. Examples are R code, everything else in them is a comment.
-- Argument names, the same everywhere: `df` data frame, `x` vector (or either), `col` columns of the data, `cols` number of plot columns, `file` one file, `path` file or folder, `pattern`/`replacement`/`ignore.case`, `fun`, `code`, `cor.method`, `digits`, `xangle`, `text.size`, `line.width`, `print2scr`. New names: lower case with dots.
+- Argument names, the same everywhere: `df` data frame, `x` vector (or either), `col` columns of the data, `cols` number of plot columns, `path` file or folder, `data` what a save function writes, `package`, `pattern`/`replacement`/`ignore.case`, `fun`, `code`, `cor.method`, `digits`, `xangle`, `text.size`, `line.width`, `print2scr`. New names: lower case with dots.
 
 Packages:
 - Call other packages as `pkg::fun()`. Names used without `pkg::` are imported in `R/imports.R` only.

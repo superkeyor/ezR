@@ -4,10 +4,10 @@
 \alias{ez.open}
 \title{open a local file with default program (xlsx etc)}
 \usage{
-ez.open(file)
+ez.open(path)
 }
 \arguments{
-\item{file}{path of the file}
+\item{path}{path of the file}
 }
 \description{
 open a local file with default program (xlsx etc)

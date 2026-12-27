@@ -4,10 +4,10 @@
 \alias{ez.guide}
 \title{how to use ezR for an analysis, and search for functions}
 \usage{
-ez.guide(pattern = NULL)
+ez.guide(topic = NULL)
 }
 \arguments{
-\item{pattern}{NULL, the name of a function, or a regular expression (case insensitive)}
+\item{topic}{NULL, the name of a function, or a regular expression (case insensitive)}
 }
 \value{
 the names of the functions found, or the path of the guide (invisible)

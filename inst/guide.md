@@ -84,6 +84,6 @@ png(file.path(folder, "plot.png"), width=1600, height=1200, res=200); print(pp);
 ## In scripts and for agents
 
 - `Rscript` has no screen: open a file with `png()` or `pdf()` before a plot, otherwise it goes to `Rplots.pdf`.
-- `ez.vx(d)` and `ez.xl(d)` open Excel, only in an interactive session. `ez.vx(d, file="overview.xlsx")` writes the file everywhere.
+- `ez.vx(d)` and `ez.xl(d)` open Excel, only in an interactive session. `ez.vx(d, path="overview.xlsx")` writes the file everywhere.
 - These act outside the analysis, so ask the user first: `ez.notify` (sends a message to the user's phone), `ez.setup` (settings of RStudio), `ez.rm`, `ez.mv`, `ez.rn` (files), `ez.install`, `ez.uninstall`, `ez.updateself` (packages), `ez.clear` (deletes all variables), `ez.citen` (sends the titles to PubMed).
 - Report the versions with the results: `ez.whos()`.

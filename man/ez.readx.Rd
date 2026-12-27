@@ -5,7 +5,7 @@
 \title{read an xlsx file, wrapper of \code{\link[openxlsx]{read.xlsx}}}
 \usage{
 ez.readx(
-  file,
+  path,
   sheet = 1,
   tolower = FALSE,
   stringsAsFactors = FALSE,
@@ -17,7 +17,7 @@ ez.readx(
 )
 }
 \arguments{
-\item{file}{path of the file}
+\item{path}{path of the file}
 
 \item{sheet}{The name or index of the sheet to read data from.}
 

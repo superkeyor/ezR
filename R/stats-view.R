@@ -42,31 +42,30 @@ ez.describe = function(x){
 #' view the overview of a data frame or similar object (like spss variable view, but with much more information)
 #' @description vc (c(vv)), vi (view everything print out), vv (view format vector), vx (view excel), View (built-in).
 #' @param df a data frame
-#' @param temp when file is NULL, the name prefix for the temp excel file. If prefix not provided through this param, auto generate one
+#' @param temp when path is NULL, the name prefix for the temp excel file. If prefix not provided through this param, auto generate one
 #' @param id a single col name in string or number (eg, 'age' or 3), that serves as (potentially unique) id, except which duplicated rows will be checked against. If NULL, rownames() will be auto used
-#' @param file a file name, if NULL, a temp generated, will save more detailed variable information to an excel file
+#' @param path a file name, if NULL, a temp generated, will save more detailed variable information to an excel file
 #' @param width controls if too many factor levels to print, eg 300. NULL=unlimited
 #' @param incomparables passed to \code{\link{ez.duplicated}}
 #' @param debug TRUE/FALSE, whether to create and open a temp file, see note
-#' @param ... not used
 #' @return a list $row, $col, $dat (input data frame), $pth (file path)
-#' @note when file=NULL (which stores to a temp file), debug=NULL, use getOption('debug'), if not set up it is TRUE in an interactive session only
-#' \cr when file=NULL, debug provided, overwrites getOption('debug')
-#' \cr when file provided, any debug is ignored
-#' \cr Bottom line: file > param debug > option debug
+#' @note when path=NULL (which stores to a temp file), debug=NULL, use getOption('debug'), if not set up it is TRUE in an interactive session only
+#' \cr when path=NULL, debug provided, overwrites getOption('debug')
+#' \cr when path provided, any debug is ignored
+#' \cr Bottom line: path > param debug > option debug
 #' \cr Updated: as of Thu, Nov 30 2017, not any more a wrapper of \code{\link[sjPlot]{view_df}}; can make the html bigger by openning in internet browser
 #' @export
-ez.vx = function(df, temp=NULL, id=NULL, file=NULL, width=300, incomparables=FALSE, debug=NULL, ...){
+ez.vx = function(df, temp=NULL, id=NULL, path=NULL, width=300, incomparables=FALSE, debug=NULL){
     # if temped and not debug, just jump out of the function to save time
-    temped = is.null(file)
+    temped = is.null(path)
     if (temped && !.debug.on(debug)) return(invisible(NULL))
     .stop.duplicated.cols(df)
 
     # id string to tell user which col used as id
     idString = if (is.null(id)) 'rowname' else id
     if (temped) {
-        file = .temp.xlsx(if (is.null(temp)) paste0('View_ID_',idString) else temp)
-        on.exit(unlink(file))
+        path = .temp.xlsx(if (is.null(temp)) paste0('View_ID_',idString) else temp)
+        on.exit(unlink(path))
     }
     # number of the group of duplicates, NA if not duplicated
     groups = function(x, dim=1) {
@@ -118,14 +117,14 @@ ez.vx = function(df, temp=NULL, id=NULL, file=NULL, width=300, incomparables=FAL
         'duplicated_varname','duplicated_content','nrow','missing','missing_rate','nonmissing','nonmissing_rate','unique_including_na',
         'mean','sd','min','max','sum'), names(cols))]
 
-    ez.savexlist(list('row'=rows,'col'=cols,'dat'=df),file=file,filter = TRUE,row.names = FALSE, col.names = TRUE)
-    if (temped) .show.xlsx(file)
-    return(invisible(list('row'=rows,'col'=cols,'dat'=df,'pth'=file)))
+    ez.savexlist(list('row'=rows,'col'=cols,'dat'=df),path=path,filter = TRUE,row.names = FALSE, col.names = TRUE)
+    if (temped) .show.xlsx(path)
+    return(invisible(list('row'=rows,'col'=cols,'dat'=df,'pth'=path)))
 }
 
 #' view df in excel (saved to a temp file, auto delete the temp file)
 #' @param df a data frame
-#' @param temp when file is NULL, the name prefix for the temp excel file. If prefix not provided through this param, auto generate one
+#' @param temp the name prefix for the temp excel file. If prefix not provided through this param, auto generate one
 #' @param debug TRUE/FALSE, whether to open the file, see note
 #' @param label T/F. call ez.2label()
 #' @return nothing
@@ -136,7 +135,7 @@ ez.xl = function(df,temp=NULL,debug=NULL,label=TRUE) {
     file = .temp.xlsx(if (is.null(temp)) 'Data' else temp)
     on.exit(unlink(file))
     if (label) df = ez.2label(df)
-    ez.savexlist(list("Sheet1"=df),file=file,filter = TRUE,row.names = FALSE, col.names = TRUE)
+    ez.savexlist(list("Sheet1"=df),path=file,filter = TRUE,row.names = FALSE, col.names = TRUE)
     .show.xlsx(file)
     return(invisible(NULL))
 }

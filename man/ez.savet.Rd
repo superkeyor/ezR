@@ -6,8 +6,8 @@
 \title{wrapper of write.csv, but with row.names removed, alias of \code{\link{ez.write}}, wrapper of \code{\link{write.csv}}}
 \usage{
 ez.savet(
-  x,
-  file = "RData.csv",
+  data,
+  path = "RData.csv",
   row.names = FALSE,
   col.names = TRUE,
   na = "",
@@ -15,8 +15,8 @@ ez.savet(
 )
 
 ez.writet(
-  x,
-  file = "RData.csv",
+  data,
+  path = "RData.csv",
   row.names = FALSE,
   col.names = TRUE,
   na = "",
@@ -24,9 +24,9 @@ ez.writet(
 )
 }
 \arguments{
-\item{x}{a data frame}
+\item{data}{a data frame, matrix, list or vector}
 
-\item{file}{path of the file}
+\item{path}{path of the file}
 
 \item{row.names}{save the row names}
 
@@ -43,7 +43,7 @@ file path
 wrapper of write.csv, but with row.names removed, alias of \code{\link{ez.write}}, wrapper of \code{\link{write.csv}}
 }
 \examples{
-# (x, file="RData.csv", row.names=FALSE, col.names=TRUE, append = FALSE, quote = TRUE, sep = ",",
+# (data, path="RData.csv", row.names=FALSE, col.names=TRUE, append = FALSE, quote = TRUE, sep = ",",
 #             na = "NA", dec = ".",
 #             col.names = TRUE, qmethod = c("escape", "double"),
 #             fileEncoding = "")

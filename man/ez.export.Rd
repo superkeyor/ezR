@@ -4,10 +4,10 @@
 \alias{ez.export}
 \title{wrapper of \code{\link{dev.copy2pdf}}}
 \usage{
-ez.export(file = "RPlot.pdf", width = 11, height = 8.5, ...)
+ez.export(path = "RPlot.pdf", width = 11, height = 8.5, ...)
 }
 \arguments{
-\item{file}{name of the pdf file}
+\item{path}{name of the pdf file}
 
 \item{width}{width in inches}
 

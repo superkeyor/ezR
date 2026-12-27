@@ -5,7 +5,7 @@
 \title{read spss}
 \usage{
 ez.reads2(
-  file,
+  path,
   atm2fac = 2,
   usrna = TRUE,
   tolower = FALSE,
@@ -17,7 +17,7 @@ ez.reads2(
 )
 }
 \arguments{
-\item{file}{path of the file}
+\item{path}{path of the file}
 
 \item{atm2fac}{c(1,2,3). atomic means logic,numeric/double,integer,character/string etc. Char to factor controlled separately by stringsAsFactors.
 \cr 1: atomic with a value labels attribute kept as is (eg, gender 1/2 numeric). SPSS value label kept as R attribute (Male/Female).

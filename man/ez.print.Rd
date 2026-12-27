@@ -4,7 +4,7 @@
 \alias{ez.print}
 \title{wrapper of \code{\link{cat}}, cat(x, "\\n", sep="")}
 \usage{
-ez.print(x, file = "", append = TRUE, sep = "", fill = FALSE, labels = NULL)
+ez.print(x, path = "", append = TRUE, sep = "", fill = FALSE, labels = NULL)
 }
 \arguments{
 \item{x}{a single character vector, other types will be auto converted with as.character() by cat()
@@ -12,7 +12,7 @@ ez.print(x, file = "", append = TRUE, sep = "", fill = FALSE, labels = NULL)
 \cr        ez.print(c(pi,'=',3))        --> 3.14159265358979=3
 \cr        ez.print(c('var','\\t','p')) --> var\\tp}
 
-\item{file}{filepath, default ''=print to console only; if provided, save to a file and print to console}
+\item{path}{filepath, default ''=print to console only; if provided, save to a file and print to console}
 
 \item{append}{T/F}
 

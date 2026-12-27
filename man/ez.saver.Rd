@@ -5,11 +5,15 @@
 \alias{ez.writer}
 \title{save one (only one) object to a rds file}
 \usage{
-ez.saver(...)
+ez.saver(data, path, ...)
 
-ez.writer(...)
+ez.writer(data, path, ...)
 }
 \arguments{
+\item{data}{any R object}
+
+\item{path}{path of the file}
+
 \item{...}{passed to \code{\link{saveRDS}}}
 }
 \description{

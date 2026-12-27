@@ -9,7 +9,7 @@ ez.xl(df, temp = NULL, debug = NULL, label = TRUE)
 \arguments{
 \item{df}{a data frame}
 
-\item{temp}{when file is NULL, the name prefix for the temp excel file. If prefix not provided through this param, auto generate one}
+\item{temp}{the name prefix for the temp excel file. If prefix not provided through this param, auto generate one}
 
 \item{debug}{TRUE/FALSE, whether to open the file, see note}
 

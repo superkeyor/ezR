@@ -10,12 +10,12 @@
 .shell.exec = function(f) shell.exec(f)
 
 #' open a local file with default program (xlsx etc)
-#' @param file path of the file
+#' @param path path of the file
 #' @note \code{\link{browseURL}} does the same
 #' @export
-ez.open = function(file) {
+ez.open = function(path) {
     # https://stackoverflow.com/a/10969105/2292993
-    f=ez.fullpath(file)
+    f=ez.fullpath(path)
     if (missing(f)) {
         stop('No file to open!')
     }
@@ -29,20 +29,15 @@ ez.open = function(file) {
     } else {
         if (grepl('darwin', version$os)) {
             ## Mac
-            ez.execute(paste(shQuote('open'), shQuote(f)), wait = FALSE, ignore.stderr = TRUE)
+            ez.run(paste(shQuote('open'), shQuote(f)), wait = FALSE, ignore.stderr = TRUE)
         } else {
             ## Linux
-            ez.execute(paste(shQuote('/usr/bin/xdg-open'), shQuote(f)), #nolint
+            ez.run(paste(shQuote('/usr/bin/xdg-open'), shQuote(f)), #nolint
                    wait = FALSE,
                    ignore.stdout = TRUE)
         }
     }
 }
-
-#' abspath, alias of \code{\link{normalizePath}}
-#' @param ... passed to \code{\link{normalizePath}}
-#' @export
-ez.abspath = function(...) normalizePath(...)
 
 #' returns the full path with resolving
 #' @param path a path

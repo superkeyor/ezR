@@ -4,9 +4,11 @@
 \alias{ez.readr}
 \title{read a rds file which contains only one obj}
 \usage{
-ez.readr(...)
+ez.readr(path, ...)
 }
 \arguments{
+\item{path}{path of the file}
+
 \item{...}{passed to \code{\link{readRDS}}}
 }
 \description{
@@ -14,5 +16,5 @@ read a rds file which contains only one obj
 }
 \note{
 alias of \code{\link{readRDS}}
-\cr obj = ez.readr(file)
+\cr obj = ez.readr(path)
 }

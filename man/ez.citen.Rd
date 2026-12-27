@@ -4,10 +4,10 @@
 \alias{ez.citen}
 \title{retrieve article citation numbers from pubmed}
 \usage{
-ez.citen(file, out.file = NULL, index = NULL)
+ez.citen(path, out.file = NULL, index = NULL)
 }
 \arguments{
-\item{file}{EndNote library file, contains exported articles with correct titles}
+\item{path}{EndNote library file, contains exported articles with correct titles}
 
 \item{out.file}{an excel file to store the results, if not provided, same base name as file}
 

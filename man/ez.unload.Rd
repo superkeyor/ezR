@@ -2,13 +2,13 @@
 % Please edit documentation in R/os.R
 \name{ez.unload}
 \alias{ez.unload}
-\title{unload a package, wrapper of detach(pkg, unload=TRUE, character.only = TRUE)}
+\title{unload a package, wrapper of detach(package, unload=TRUE, character.only = TRUE)}
 \usage{
-ez.unload(pkg)
+ez.unload(package)
 }
 \arguments{
-\item{pkg}{pkg name in string}
+\item{package}{package name in string}
 }
 \description{
-unload a package, wrapper of detach(pkg, unload=TRUE, character.only = TRUE)
+unload a package, wrapper of detach(package, unload=TRUE, character.only = TRUE)
 }

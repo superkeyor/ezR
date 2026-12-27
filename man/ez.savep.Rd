@@ -5,11 +5,15 @@
 \alias{ez.writep}
 \title{save a df to a parquet (a columnar storage file format) file}
 \usage{
-ez.savep(...)
+ez.savep(data, path, ...)
 
-ez.writep(...)
+ez.writep(data, path, ...)
 }
 \arguments{
+\item{data}{a data frame}
+
+\item{path}{path of the file}
+
 \item{...}{passed to \code{\link[arrow]{write_parquet}}}
 }
 \description{

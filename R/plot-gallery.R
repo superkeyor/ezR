@@ -53,7 +53,7 @@
 
 #' all kinds of plots of ezR in one image
 #' @description draws an example of every plot function into one png image, each with its code above it
-#' @param file path of the png image
+#' @param path path of the png image
 #' @param pattern only examples with this (regular expression) in their code, eg, "bar", "scatter". NULL=all
 #' @param cols number of columns
 #' @param width,height size of each plot in pixels
@@ -64,8 +64,8 @@
 #' ez.gallery()
 #' ez.gallery('scatter.png', 'scatter', cols=3)
 #' @export
-ez.gallery = function(file='ezR_gallery.png', pattern=NULL, cols=6, width=640, height=480, open=interactive()) {
-    if (tolower(tools::file_ext(file))!='png') stop('file must be a png image')
+ez.gallery = function(path='ezR_gallery.png', pattern=NULL, cols=6, width=640, height=480, open=interactive()) {
+    if (tolower(tools::file_ext(path))!='png') stop('path must be a png image')
     codes = if (is.null(pattern)) .gallery else grep(pattern, .gallery, value=TRUE)
     if (length(codes)==0) stop(sprintf('no example with: %s', pattern))
 
@@ -98,7 +98,7 @@ ez.gallery = function(file='ezR_gallery.png', pattern=NULL, cols=6, width=640, h
     tiles = do.call(rbind, tiles)
 
     cols = min(cols,nrow(tiles)); rows = ceiling(nrow(tiles)/cols); header = 48
-    png(file, width=cols*width, height=rows*(height+header)); sheet = dev.cur()
+    png(path, width=cols*width, height=rows*(height+header)); sheet = dev.cur()
     on.exit(if (sheet %in% dev.list()) dev.off(sheet), add=TRUE)
     grid::grid.newpage()
     for (i in seq_len(nrow(tiles))) {
@@ -112,8 +112,8 @@ ez.gallery = function(file='ezR_gallery.png', pattern=NULL, cols=6, width=640, h
         grid::popViewport()
     }
     dev.off(sheet)
-    file = normalizePath(file)
-    cat(sprintf('%d plots in %s\n', nrow(tiles), file))
-    if (open) ez.open(file)
-    return(invisible(file))
+    path = normalizePath(path)
+    cat(sprintf('%d plots in %s\n', nrow(tiles), path))
+    if (open) ez.open(path)
+    return(invisible(path))
 }

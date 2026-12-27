@@ -55,19 +55,19 @@ ez.retry = function(expr, times=5, pause=3, print2scr=FALSE, is.error=function(x
 exit = function() { q("no") }
 
 #' debug mode on/off 1/0 T/F. NULL-> getOption('debug')
-#' @param mode 1/TRUE=on, 0/FALSE=off, NULL=return the current mode
+#' @param on 1/TRUE=on, 0/FALSE=off, NULL=return the current mode
 #' @return if mode=NULL, returns invisible T/F (unset=T in an interactive session). if mode=1/0, returns nothings
 #' @export
-ez.debug = function(mode=NULL) {
-    if (is.null(mode)) {
+ez.debug = function(on=NULL) {
+    if (is.null(on)) {
         opt = getOption('debug')
         if (is.null(opt)) {ez.pprint(sprintf('Debug Mode Status: Unset, As %s', if (interactive()) 'ON' else 'OFF')); opt=interactive()}
         else if (opt==TRUE) ez.pprint('Debug Mode Status: ON')
         else if (opt==FALSE) ez.pprint('Debug Mode Status: OFF')
         return(invisible(opt))
     }
-    else if (mode==1) {options(debug=TRUE); ez.pprint('Set Debug Mode to ON')}
-    else if (mode==0) {options(debug=FALSE); ez.pprint('Set Debug Mode to OFF')}
+    else if (on==1) {options(debug=TRUE); ez.pprint('Set Debug Mode to ON')}
+    else if (on==0) {options(debug=FALSE); ez.pprint('Set Debug Mode to OFF')}
     return(invisible(NULL))
 }
 
@@ -121,7 +121,7 @@ ez.repo = function(repo=NULL){
 #'   until one whose binary index (current OS and current R minor version) contains the package,
 #'   then, if refine=TRUE, searches back between the last date without the binary and that date
 #'   (bisection, a handful of requests) to find the very first day the binary appears
-#' @param pkg package name, e.g. "XML"
+#' @param package package name, e.g. "XML"
 #' @param start first snapshot date to try, default 2023-12-21 (2023/12/21 also works)
 #' @param end last date to try, default today
 #' @param by step between dates, default "1 month"
@@ -145,7 +145,7 @@ ez.repo = function(repo=NULL){
 #' ez.find.bin("XML", refine=FALSE)
 #' }
 #' @export
-ez.find.bin = function(pkg, start="2023-12-21", end=Sys.Date(), by="1 month",
+ez.find.bin = function(package, start="2023-12-21", end=Sys.Date(), by="1 month",
                        version=NULL, refine=TRUE, install=FALSE,
                        base="https://packagemanager.posit.co/cran", print2scr=TRUE){
 
@@ -167,12 +167,12 @@ ez.find.bin = function(pkg, start="2023-12-21", end=Sys.Date(), by="1 month",
             suppressWarnings(utils::available.packages(utils::contrib.url(repo, type="binary"))),
             error=function(e) NULL)
 
-        has = !is.null(ap) && pkg %in% rownames(ap)
-        ver = if (has) unname(ap[pkg,"Version"]) else NA_character_
+        has = !is.null(ap) && package %in% rownames(ap)
+        ver = if (has) unname(ap[package,"Version"]) else NA_character_
         found = has && (is.null(version) || ver==version)
 
         if (print2scr){
-            msg = if (found) paste('FOUND', pkg, ver)
+            msg = if (found) paste('FOUND', package, ver)
                   else if (has) paste('binary is', ver, 'not', version)
                   else if (is.null(ap)) 'no binary index'
                   else 'package not in binary index'
@@ -209,17 +209,17 @@ ez.find.bin = function(pkg, start="2023-12-21", end=Sys.Date(), by="1 month",
             }
         }
 
-        cmd = sprintf('install.packages("%s", repos = "%s", type = "binary")', pkg, r$repo)
-        res = list(package=pkg, version=r$version, date=format(hi), repo=r$repo, cmd=cmd,
+        cmd = sprintf('install.packages("%s", repos = "%s", type = "binary")', package, r$repo)
+        res = list(package=package, version=r$version, date=format(hi), repo=r$repo, cmd=cmd,
                    scan_date=d, platform=.Platform$pkgType, rversion=rver)
-        if (print2scr) cat('first date with binary:', res$date, pkg, res$version, '\n')
+        if (print2scr) cat('first date with binary:', res$date, package, res$version, '\n')
         # always print the command to install this binary
         cat(cmd, '\n')
-        if (install) utils::install.packages(pkg, repos=r$repo, type="binary")
+        if (install) utils::install.packages(package, repos=r$repo, type="binary")
         return(invisible(res))
     }
 
-    message('no binary of ', pkg, if (!is.null(version)) paste0(' ', version), ' found for R ', rver,
+    message('no binary of ', package, if (!is.null(version)) paste0(' ', version), ' found for R ', rver,
             ' on ', .Platform$pkgType, ' between ', format(start), ' and ', format(end))
     return(invisible(NULL))
 }
@@ -237,9 +237,9 @@ ez.env=function(){
 ez.envr = ez.env
 
 #' sedit
-#' @param file path of the file, the current script by default
+#' @param path path of the file, the current script by default
 #' @export
-sedit = function(file=ez.csf()) .sublime(file)
+sedit = function(path=ez.csf()) .sublime(path)
 
 #' profile
 #' @export
@@ -255,9 +255,9 @@ profile = function(){
 .sublime = function(...) {
     files = path.expand(c(...))
     if (ez.getos()=='Windows'){
-        ez.execute(paste(c('"C:\\Program Files\\Sublime Text 3\\subl.exe"', sprintf('"%s"',files)), collapse=' '), wait=FALSE)
+        ez.run(paste(c('"C:\\Program Files\\Sublime Text 3\\subl.exe"', sprintf('"%s"',files)), collapse=' '), wait=FALSE)
     } else {
-        ez.execute(paste(c("open -a 'Sublime Text'", shQuote(files)), collapse=' '))
+        ez.run(paste(c("open -a 'Sublime Text'", shQuote(files)), collapse=' '))
     }
     return(invisible(NULL))
 }
@@ -360,21 +360,21 @@ ez.updateself = function(force=FALSE) {
 }
 
 #' print the version of a package
-#' @param pkg package name in quotes, default is NULL
+#' @param package package name in quotes, default is NULL
 #' @param all logical.  If \code{TRUE} all of the functions from the package
 #' will be displayed regardless of whether they're exported or not.
 #' @param character.only logical. If \code{TRUE} the input is a variable
 #' containing the package name.
-#' @return if pkg not provided, prints R version, installed packages/versions and etc
+#' @return if package not provided, prints R version, installed packages/versions and etc
 #' @export
-ez.ver = function(pkg=NULL, all = FALSE, character.only = FALSE){
-    if (!is.null(pkg)) {
+ez.ver = function(package=NULL, all = FALSE, character.only = FALSE){
+    if (!is.null(package)) {
         # https://github.com/trinker/pacman/blob/master/R/p_functions.R
-        ns = loadNamespace(pkg)
+        ns = loadNamespace(package)
         functions = if (all) ls(ns) else getNamespaceExports(ns)
-        datas = suppressWarnings(utils::data(package = pkg)[["results"]][, 3])
+        datas = suppressWarnings(utils::data(package = package)[["results"]][, 3])
         print(sort(setdiff(functions, datas)))
-        cat(sprintf("%s\n%s: %s", R.version.string, pkg, as.character(packageVersion(pkg))))
+        cat(sprintf("%s\n%s: %s", R.version.string, package, as.character(packageVersion(package))))
     } else {
         ip = data.frame(installed.packages()[,c('Package','Version'),drop=FALSE], row.names=NULL)
         print(ip)
@@ -450,8 +450,8 @@ ez.include = ez.import
 #'   it comes from the snapshot date in uvr.toml, whatever \code{\link{ez.repo}} says, without Suggests, and one that is
 #'   already there is not installed again. uvr also puts back its versions of packages that were changed without it.
 #'   What uvr cannot do is still done by \code{\link{install.packages}}, with a message: \code{repo},
-#'   \code{dependencies=TRUE} or \code{FALSE} if given, a file or url as \code{pkg}, and arguments in \code{...} other than \code{quiet}.
-#' @param pkg character vector of one or more package names, e.g. \code{'dplyr'} or
+#'   \code{dependencies=TRUE} or \code{FALSE} if given, a file or url as \code{package}, and arguments in \code{...} other than \code{quiet}.
+#' @param package character vector of one or more package names, e.g. \code{'dplyr'} or
 #'   \code{c('dplyr', 'ggplot2')}
 #' @param ... other arguments passed to \code{\link{install.packages}} (lib, type, ...).
 #'   Note: an explicit native \code{repos=} passed here overrides \code{repo}.
@@ -473,12 +473,12 @@ ez.include = ez.import
 #' ez.install('dplyr', dependencies=FALSE)
 #' }
 #' @export
-ez.install = function(pkg, ..., dependencies=TRUE, repo=NULL){
+ez.install = function(package, ..., dependencies=TRUE, repo=NULL){
     project = .uvr.project()
     if (!is.null(project)) {
         args = list(...)
-        if (is.null(repo) && (missing(dependencies) || is.na(dependencies[1])) && all(names(args)=="quiet") && length(names(args))==length(args) && !any(grepl("[/\\\\]|\\.(tar\\.gz|tgz|zip)$", pkg))) {
-            return(.uvr(project, c("add", if (isTRUE(args$quiet)) "-q", pkg)))
+        if (is.null(repo) && (missing(dependencies) || is.na(dependencies[1])) && all(names(args)=="quiet") && length(names(args))==length(args) && !any(grepl("[/\\\\]|\\.(tar\\.gz|tgz|zip)$", package))) {
+            return(.uvr(project, c("add", if (isTRUE(args$quiet)) "-q", package)))
         }
         .uvr.not.recorded()
     }
@@ -487,13 +487,13 @@ ez.install = function(pkg, ..., dependencies=TRUE, repo=NULL){
         on.exit(options(old), add = TRUE)
         suppressMessages(capture.output(ez.repo(repo)))
     }
-    install.packages(pkg, ..., dependencies=dependencies)
+    install.packages(package, ..., dependencies=dependencies)
 }
 
 #' attach packages, installing any that are missing first
 #' @description Like \code{\link{require}} for one or more packages, but missing packages
 #'   are installed via \code{\link{ez.install}} (with its defaults) before attaching.
-#' @param pkg character vector of one or more package names, e.g. \code{'dplyr'} or
+#' @param package character vector of one or more package names, e.g. \code{'dplyr'} or
 #'   \code{c('dplyr', 'ggplot2')}
 #' @param ... other arguments passed to \code{\link{require}} (quietly, warn.conflicts, ...)
 #' @param lib.loc library location(s), used for both the installed check and \code{\link{require}}
@@ -513,18 +513,18 @@ ez.install = function(pkg, ..., dependencies=TRUE, repo=NULL){
 #' ez.require('dplyr', quietly=TRUE)         # passed to require()
 #' }
 #' @export
-ez.require = function(pkg, ..., lib.loc=NULL, repo=NULL){
-    missing.pkgs = pkg[!vapply(pkg, function(p) nzchar(system.file(package=p, lib.loc=lib.loc)), logical(1))]
+ez.require = function(package, ..., lib.loc=NULL, repo=NULL){
+    missing.pkgs = package[!vapply(package, function(p) nzchar(system.file(package=p, lib.loc=lib.loc)), logical(1))]
     if (length(missing.pkgs)) ez.install(missing.pkgs, repo=repo)
-    res = vapply(pkg, function(p) require(p, lib.loc=lib.loc, character.only=TRUE, ...), logical(1))
+    res = vapply(package, function(p) require(p, lib.loc=lib.loc, character.only=TRUE, ...), logical(1))
     invisible(res)
 }
 
-#' unload a package, wrapper of detach(pkg, unload=TRUE, character.only = TRUE)
-#' @param pkg pkg name in string
+#' unload a package, wrapper of detach(package, unload=TRUE, character.only = TRUE)
+#' @param package package name in string
 #' @export
-ez.unload = function(pkg){
-    search_item = paste("package", pkg, sep = ":")
+ez.unload = function(package){
+    search_item = paste("package", package, sep = ":")
     while(search_item %in% search()){
         detach(search_item, unload = TRUE, character.only = TRUE)
         cat(sprintf('unloaded %s\n',search_item))
@@ -560,28 +560,28 @@ ez.github = function(repo, ...) {
 #' @details In a library of uvr (eg, ~/uvr/rho), this is \code{uvr remove} and \code{uvr sync}, which also remove the packages
 #'   that only these needed. A package that others still need stays, with a message. Packages that uvr did not install, and
 #'   calls with arguments in \code{...}, are for \code{\link{remove.packages}}.
-#' @param pkg character vector of one or more package names
+#' @param package character vector of one or more package names
 #' @param ... passed to \code{\link{remove.packages}}
 #' @export
-ez.remove = function(pkg, ...) {
+ez.remove = function(package, ...) {
     project = .uvr.project()
     if (!is.null(project) && ...length()==0) {
-        asked = intersect(pkg, names(.uvr.asked(project)))
+        asked = intersect(package, names(.uvr.asked(project)))
         if (length(asked)) {
             .uvr(project, c("remove", asked))
             .uvr(project, "sync")
         }
-        needed = intersect(pkg, .uvr.locked(project))
+        needed = intersect(package, .uvr.locked(project))
         if (length(needed)) message("Not removed, other packages need: ", paste(needed, collapse=", "))
-        pkg = setdiff(pkg, c(asked, needed))
-        if (length(pkg)==0) return(invisible(NULL))
+        package = setdiff(package, c(asked, needed))
+        if (length(package)==0) return(invisible(NULL))
     }
-    remove.packages(pkg, ...)
+    remove.packages(package, ...)
 }
 
 #' @rdname ez.remove
 #' @export
-ez.uninstall = function(pkg, ...) ez.remove(pkg, ...)
+ez.uninstall = function(package, ...) ez.remove(package, ...)
 
 #' clear, clean  console, workspace, plot or variable(s)
 #' @param area 0 all, \cr
@@ -645,10 +645,11 @@ ez.who = ez.whos
 #' @export
 ez.path = function(...) search(...)
 
-#' alias of \code{\link{system}}
-#' @param ... passed to \code{\link{system}}
+#' run a command in the shell, wrapper of \code{\link{system}}
+#' @param cmd the command, one text
+#' @param ... passed to \code{\link{system}}, eg, intern=TRUE to return what it prints
 #' @export
-ez.execute = function(...) system(...)
+ez.run = function(cmd, ...) system(cmd, ...)
 
 # the Bark key: the environment variable BARK_KEY, else what the command in the option ez.bark.command prints
 .bark.key = function() {

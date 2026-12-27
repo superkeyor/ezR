@@ -5,7 +5,7 @@
 \title{read all sheets in an xlsx file, optionally prints sheet names, same syntax as \code{\link{ez.readx}}, wrapper of \code{\link[openxlsx]{getSheetNames}} from the openxlsx package}
 \usage{
 ez.readxlist(
-  file,
+  path,
   print2scr = TRUE,
   tolower = FALSE,
   stringsAsFactors = FALSE,
@@ -16,7 +16,7 @@ ez.readxlist(
 )
 }
 \arguments{
-\item{file}{path of the file}
+\item{path}{path of the file}
 
 \item{print2scr}{print out sheet indices and names, default TRUE}
 

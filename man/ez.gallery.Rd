@@ -5,7 +5,7 @@
 \title{all kinds of plots of ezR in one image}
 \usage{
 ez.gallery(
-  file = "ezR_gallery.png",
+  path = "ezR_gallery.png",
   pattern = NULL,
   cols = 6,
   width = 640,
@@ -14,7 +14,7 @@ ez.gallery(
 )
 }
 \arguments{
-\item{file}{path of the png image}
+\item{path}{path of the png image}
 
 \item{pattern}{only examples with this (regular expression) in their code, eg, "bar", "scatter". NULL=all}
 

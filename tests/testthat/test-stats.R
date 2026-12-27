@@ -3,7 +3,7 @@ test_cases(list(
     p_apa_exact = function() p_apa_grid(TRUE),
     round2 = function() round2(c(.055,-.055,1.005,2.5),2),
     compare = function() printed(ez.compare(1:3, 2:5, value=TRUE)),
-    vx = function() {r = ez.vx(labelled_df(), debug=FALSE, file=tempfile(fileext=".xlsx")); list(r$row, r$col)},
+    vx = function() {r = ez.vx(labelled_df(), debug=FALSE, path=tempfile(fileext=".xlsx")); list(r$row, r$col)},
     vv = function() lapply(list(ez.vv(1:3), ez.vv(c("b","a"),order="az"), ez.vc(c("a","b")), ez.vv(1:100,printn=2)), as.character),
     vi = function() list(printed(ez.vi(labelled_df())), printed(ez.vi(c(1,2,2,NA),plot=FALSE)), printed(ez.vi(labelled_df()$sex,plot=FALSE)), printed(ez.vi(list(a=1,b="x"))), printed(on_device(ez.vi(mtcars$mpg)))),
     describe = function() length(printed(ez.describe(mtcars))) > 20,
@@ -25,7 +25,7 @@ test_cases(list(
     dprime = function() list(ez.dprime(10,3,5,12), ez.dprime(c(10,8),c(3,4),c(5,7),c(12,11)), ez.dprime(10,3,5,12,adjusted=FALSE)),
     effect_size = function() list(printed(r1 <- ez.es.t.independent.msn(10,2,20,8,2.5,22)), r1, printed(r2 <- ez.es.t.independent.tn(2.1,20,22)), r2, printed(r3 <- ez.es.t.paired.tnr(2.1,20,.5)), r3, printed(r4 <- ez.es.t.paired.m12s12r(1,2,.5)), r4, printed(r5 <- ez.es.t.paired.msr(10,2,9,2.2,.6)), r5),
     boxcox = function() list(printed(r <- on_device(ez.boxcox(mtcars$mpg))), r, printed(r2 <- ez.boxcox(c(-1,mtcars$mpg),plot=FALSE)), signif(r2,3), ez.boxcox(mtcars$hp,plot=FALSE,print2scr=FALSE,method="modified.tukey",precise="raw")),
-    corrmatrix = function() ez.corrmatrix(mtcars[1:4], file=NULL)
+    corrmatrix = function() ez.corrmatrix(mtcars[1:4], path=NULL)
 ))
 
 test_that("setdiff2 is what only the second has", expect_equal(setdiff2(data.frame(a=1:2), data.frame(a=2:4))$a, 3:4))
@@ -107,7 +107,7 @@ test_that("ez.vv, ez.vi, ez.compare and ez.vx, other input", {
     expect_equal(as.character(ez.vv(c(2,3,1),order="za")), "3, 2, 1"); expect_match(as.character(ez.vv(letters,printn=2)), "'a', ?'b',\\.+,'y', ?'z'"); expect_match(printed(ez.vv(1:3,print2scr=TRUE)), "Total elements: 3", all=FALSE)
     d = data.frame(a=1:3); expect_match(printed(ez.compare(d,data.frame(a=2:5))), "Union: +5", all=FALSE)
     expect_match(printed(ez.vi(as.Date("2026-01-01")+0:2,plot=FALSE)), "2026-01-01", all=FALSE); expect_match(printed(ez.vi(as.matrix(d))), "a", all=FALSE); expect_match(printed(ez.vi(c(x=1),plot=FALSE)), "Named", all=FALSE)
-    dup = data.frame(a=1,a=2,check.names=FALSE); expect_error(ez.vi(dup), "Duplicated"); expect_error(ez.vx(dup,file=tempfile(fileext=".xlsx")), "Duplicated"); expect_null(ez.vx(d,debug=FALSE))
+    dup = data.frame(a=1,a=2,check.names=FALSE); expect_error(ez.vi(dup), "Duplicated"); expect_error(ez.vx(dup,path=tempfile(fileext=".xlsx")), "Duplicated"); expect_null(ez.vx(d,debug=FALSE))
     seen = NULL; local_mocked_bindings(ez.open=function(f) seen <<- openxlsx::getSheetNames(f), ez.sleep=function(...) NULL); ez.vx(data.frame(id=1:3,when=as.Date("2026-01-01")+0:2),id="id",debug=TRUE); expect_gt(length(seen), 0)
     f = tempfile(fileext=".xlsx"); on.exit(unlink(f)); ez.corrmatrix(mtcars[1:3],f); expect_equal(openxlsx::read.xlsx(f)[2,2], "-.85***")
     r = on_device(ez.maxnp(airquality,fixed="Wind")); expect_no_error(r)

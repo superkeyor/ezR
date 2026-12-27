@@ -97,7 +97,7 @@ multiplot = function(..., plotlist=NULL, cols=NULL, layout=NULL, title='', title
 }
 
 #' wrapper of \code{\link{dev.copy2pdf}}
-#' @param file name of the pdf file
+#' @param path name of the pdf file
 #' @param width width in inches
 #' @param height height in inches
 #' @param ... passed to \code{\link{dev.copy2pdf}}
@@ -107,10 +107,10 @@ multiplot = function(..., plotlist=NULL, cols=NULL, layout=NULL, title='', title
 #' # Letter: 8.5 x 11 (portrait default ie, 11 x 8.5)
 #' @seealso \code{\link{pdf}} \code{\link{ez.pdfon}} \code{\link{ez.pdfoff}}
 #' @export
-ez.export = function(file = "RPlot.pdf", width = 11, height = 8.5, ...) {
-    dev.copy2pdf(file=file, width = width, height = height, ...)
+ez.export = function(path = "RPlot.pdf", width = 11, height = 8.5, ...) {
+    dev.copy2pdf(file=path, width = width, height = height, ...)
     # embedding needs Ghostscript. The file is fine without, on computers that have the fonts
-    embedded = tryCatch({extrafont::embed_fonts(file); TRUE}, error=function(e) FALSE, warning=function(w) FALSE)
+    embedded = tryCatch({extrafont::embed_fonts(path); TRUE}, error=function(e) FALSE, warning=function(w) FALSE)
     # If outfile is not specified, it will overwrite the original file
     cat(if (embedded) 'Image exported. Font embedded.\n' else 'Image exported. Fonts not embedded, install Ghostscript for that.\n')
 }
