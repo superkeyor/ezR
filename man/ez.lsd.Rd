@@ -2,25 +2,27 @@
 % Please edit documentation in R/os-file.R
 \name{ez.lsd}
 \alias{ez.lsd}
-\title{lsd}
+\title{lsd, the folders in a folder}
 \usage{
-ez.lsd(path = ".", pattern = NULL, full = FALSE, hidden = FALSE)
+ez.lsd(pattern = "*", folder = ".", regex = NULL, full = FALSE, hidden = FALSE)
 }
 \arguments{
-\item{path}{the folder}
+\item{pattern}{names to list, with the wildcards * and ?. Can include the folder. A folder alone lists what is in it}
 
-\item{pattern}{a regular expression, only names that match are returned. NULL=all}
+\item{folder}{the folder}
 
-\item{full}{TRUE returns names with the path, FALSE the names only}
+\item{regex}{a regular expression, only names that match are returned. NULL=all}
+
+\item{full}{TRUE returns full paths, FALSE the names only}
 
 \item{hidden}{include names that start with a dot}
 }
 \value{
-a char vector with 0, 1 or more elements
+a char vector with 0, 1 or more elements, sorted by name
 }
 \description{
-lsd
+lsd, the folders in a folder
 }
 \note{
-if hidden=FALSE, not include .folders
+by default the names only, unlike ez.ls
 }

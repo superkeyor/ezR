@@ -18,8 +18,11 @@ ez.error = function(..., call.=FALSE) stop(..., call.=call.)
 #' @export
 ez.retry = function(expr, times=5, pause=3, print2scr=FALSE, is.error=function(x) "try-error" %in% class(x)) {
     # https://stackoverflow.com/a/26973761/2292993
+    # the code itself, because R runs an argument only once and then remembers its value
+    code = substitute(expr); env = parent.frame()
+    run = function() try(eval(eval(code, env), env))
     attempts = 0
-    retval = try(eval(expr))
+    retval = run()
     while (is.error(retval)) {
         attempts = attempts + 1
         if (attempts >= times) {
@@ -42,8 +45,7 @@ ez.retry = function(expr, times=5, pause=3, print2scr=FALSE, is.error=function(x
             message(msg)
         }
         if (pause > 0) Sys.sleep(pause)
-        # Warning in eval(expr) : restarting interrupted promise evaluation
-        retval = suppressWarnings(try(eval(expr)))
+        retval = run()
     }
     return(retval)
 }

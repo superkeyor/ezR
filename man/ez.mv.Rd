@@ -2,23 +2,35 @@
 % Please edit documentation in R/os-file.R
 \name{ez.mv}
 \alias{ez.mv}
-\title{move}
+\title{move files and folders}
 \usage{
-ez.mv(from, to)
+ez.mv(src, dest)
 }
 \arguments{
-\item{from}{path of the files or folders, can be several}
+\item{src}{path of the files or folders, can be several, wildcards are allowed}
 
-\item{to}{the new path or the folder to put them in}
+\item{dest}{the new path or the folder to put them in}
+}
+\value{
+the full new paths, invisibly
 }
 \description{
-move
+move files and folders
+}
+\details{
+\tabular{lll}{
+  \tab b is new \tab b is a folder \cr
+  ez.mv("a.txt","b") \tab b/a.txt \tab b/a.txt, an error if it exists \cr
+  ez.mv("a.txt","b.txt") \tab b.txt, an existing file is replaced \tab \cr
+  ez.mv("a","b"), a is a folder \tab a becomes b \tab b/a \cr
+  ez.mv("a","b/"), a is a folder \tab b/a \tab b/a \cr
+}
+All else is as in \code{\link{ez.cp}}.
 }
 \examples{
-# support c('a.txt','b.txt')
-# to parent folder does not have to exist already
-# ez.mv('a.txt','folder'), ez.mv('a.txt','folder/a.txt'), ez.mv('a.txt','folder/b.txt')
-ez.mv('a.txt','b.txt') # essentially rename, but recommends ez.rn('a.txt','b.txt') for consistencies
-# ez.mv('a','b')-->get b/a, b now has a as subfolder, regardless of b exists or not
-#                  use ez.rn('a','b') to change name a->b
+\dontrun{
+ez.mv('a.txt', 'folder')                # folder/a.txt
+ez.mv('a.txt', 'folder/b.txt')          # folder/b.txt
+ez.mv(c('a.txt','b.txt'), 'folder')
+}
 }

@@ -3,15 +3,15 @@
 \name{ez.parentdir}
 \alias{ez.parentdir}
 \alias{ez.pr}
-\title{parentdir}
+\title{the folder that contains a file or folder, as a full path}
 \usage{
 ez.parentdir(path)
 
 ez.pr(path)
 }
 \arguments{
-\item{path}{a path}
+\item{path}{a path, can be several}
 }
 \description{
-parentdir
+the folder that contains a file or folder, as a full path
 }

@@ -2,20 +2,22 @@
 % Please edit documentation in R/os-file.R
 \name{ez.fls}
 \alias{ez.fls}
-\title{fls}
+\title{fls, the files in a folder and all its subfolders}
 \usage{
-ez.fls(path = ".", pattern = NULL, hidden = FALSE)
+ez.fls(pattern = "*", folder = ".", regex = NULL, hidden = FALSE)
 }
 \arguments{
-\item{path}{the folder}
+\item{pattern}{names to list, with the wildcards * and ?. Can include the folder. A folder alone lists what is in it}
 
-\item{pattern}{a regular expression, only names that match are returned. NULL=all}
+\item{folder}{the folder}
+
+\item{regex}{a regular expression, only names that match are returned. NULL=all}
 
 \item{hidden}{include names that start with a dot}
 }
 \value{
-a char vector with 0, 1 or more elements
+a char vector with 0, 1 or more full paths, sorted by name
 }
 \description{
-fls
+fls, the files in a folder and all its subfolders
 }

@@ -10,20 +10,14 @@ ez.splitpath(path)
 ez.sp(path)
 }
 \arguments{
-\item{path}{path of a file}
+\item{path}{path of a file, can be several}
+}
+\value{
+list(dir, file, ext): the folder as a full path, the name without extension, the extension with its dot
 }
 \description{
 splitpath
 }
 \examples{
-# ez.splitpath(path)
-# returns
-# $dir
-# [1] "/Users/jerry/Downloads"
-
-# $file
-# [1] "026999397379845a"
-
-# $ext
-# '.pdf
+ez.splitpath("/Users/jerry/Downloads/report.pdf")   # "/Users/jerry/Downloads", "report", ".pdf"
 }

@@ -2,13 +2,21 @@
 % Please edit documentation in R/os-file.R
 \name{ez.lns}
 \alias{ez.lns}
-\title{alias of \code{\link{file.symlink}}}
+\title{make a symbolic link to a file or folder}
 \usage{
-ez.lns(...)
+ez.lns(src, dest)
 }
 \arguments{
-\item{...}{passed to \code{\link{file.symlink}}}
+\item{src}{what to link to, must exist. Can be several, if dest is a folder}
+
+\item{dest}{the new link, or an existing folder}
+}
+\value{
+the full paths of the links, invisibly
 }
 \description{
-alias of \code{\link{file.symlink}}
+If dest is a folder, the link goes inside, as with ln -s.
+}
+\note{
+Windows needs a special right for links
 }

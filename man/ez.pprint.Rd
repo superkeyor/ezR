@@ -4,10 +4,10 @@
 \alias{ez.pprint}
 \title{colorful print}
 \usage{
-ez.pprint(x, color = "green")
+ez.pprint(text, color = "green")
 }
 \arguments{
-\item{x}{what to print}
+\item{text}{what to print}
 
 \item{color}{string, eg, bold, italic, underline, strikethrough, black, red, green, yellow, blue, magenta, cyan, white, silver, bgWhite, bgGreen, bgCyan etc}
 }

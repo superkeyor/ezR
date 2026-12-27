@@ -4,7 +4,7 @@ test_cases(list(
         d = tempfile(); dir.create(d); on.exit(unlink(d, recursive=TRUE)); j = function(...) file.path(d, ...)
         ez.mkdir(j("s1","s2")); writeLines("hi", j("f.txt"))
         ez.cp(j("f.txt"), j("s1")); ez.cp(j("f.txt"), j("new","g.txt")); ez.mv(j("new","g.txt"), j("s1","s2")); ez.rn(j("f.txt"), j("h.txt")); ez.cp(j("s1"), j("copy"))
-        before = sort(list.files(d, recursive=TRUE)); ls = ez.ls(d, full=FALSE); dirs = sort(ez.lsd(d)); n = length(ez.fls(d)); ez.rm(j("s1"))
+        before = sort(list.files(d, recursive=TRUE)); ls = ez.ls(d, full=FALSE); dirs = ez.lsd(d); n = length(ez.fls(d)); ez.rm(j("s1"))
         list(before, ls, dirs, n, sort(list.files(d, recursive=TRUE)))
     },
     eval = function() {z = 4; list(ez.eval("z+1"), ez.esp("{z}*2"), ez.sprintf("v={z}"), printed(ez.pprint("hey","red")))},
@@ -29,7 +29,7 @@ test_that("paths, folders and system information", {
 
 test_that("the folder of the running script", {
     d = tempfile("s"); dir.create(d); d = normalizePath(d); on.exit(unlink(d, recursive=TRUE)); writeLines("cat('shared here\\n')", file.path(d,"shared.R"))
-    out = run_r("cat(ez.csf(),'\\n'); cat(ez.csd(),'\\n'); ez.cg(); cat(getwd(),'\\n')", dir=d)
+    out = run_r("cat(ez.csf(),'\\n'); cat(ez.csd(),'\\n'); ez.go(); cat(getwd(),'\\n')", dir=d)
     expect_equal(normalizePath(out[1:2]), c(file.path(d,"script.R") |> normalizePath(), d)); expect_equal(out[3], "shared here"); expect_equal(normalizePath(out[4]), d)
     # source()d in the console, and no script at all
     s = file.path(d,"sourced.R"); writeLines("cat(basename(ez.csf()),'\\n')", s)
@@ -167,14 +167,81 @@ test_that("ez.warn reports R's default as off", {
     old = options(warn=0); on.exit(options(old)); expect_match(printed(ez.warn()), "Off")
 })
 
-test_that("moving, copying and renaming folders", {
-    d = tempfile("d"); dir.create(d); on.exit(unlink(d, recursive=TRUE)); j = function(...) file.path(d,...); has = function(...) file.exists(j(...))
-    dir.create(j("a")); writeLines("1", j("a","f.txt")); dir.create(j("b"))
-    ez.cp(j("a"), j("b")); expect_true(has("b","a","f.txt")); ez.cp(j("a","f.txt"), j("new")); expect_true(has("new","f.txt"))
-    ez.rn(j("new"), j("newer")); expect_true(has("newer","f.txt")); expect_false(has("new")); ez.rn(j("newer"), j("b")); expect_true(has("b","newer","f.txt"))
-    ez.mv(j("a","f.txt"), j("x","y","g.txt")); expect_true(has("x","y","g.txt")); expect_false(has("a","f.txt")); ez.mv(j("x"), j("z")); expect_true(has("z","x","y","g.txt"))
-    expect_error(ez.rn(j("b"), j("no","such")), "parent folder")
-    expect_equal(sort(basename(ez.lsd(d,full=TRUE))), c("a","b","z")); expect_equal(basename(ez.ls(j("b","newer"))), "f.txt"); expect_true(all(file.exists(ez.lsd(d,full=TRUE))))
+# runs in a new folder with files a.txt, b.txt and folders a (a/f.txt), old (old/a.txt)
+in_folder = function(code) {
+    d = tempfile("d"); dir.create(d); old = setwd(d); on.exit({setwd(old); unlink(d, recursive=TRUE)})
+    dir.create("a"); dir.create("old"); writeLines("a", "a.txt"); writeLines("b", "b.txt"); writeLines("f", "a/f.txt"); writeLines("old", "old/a.txt")
+    force(code)
+}
+all_files = function() sort(list.files(recursive=TRUE), method="radix")
+
+test_that("where ez.cp and ez.mv put files and folders", {
+    # what, where, which file is there afterwards
+    cases = list(
+        c("a.txt","new","new/a.txt"), c("a.txt","new.d/","new.d/a.txt"), c("a.txt","new/x.txt","new/x.txt"), c("a.txt","b.txt","b.txt"), c("a.txt","a","a/a.txt"),
+        c("a","new","new/f.txt"), c("a","new.d","new.d/f.txt"), c("a","new/","new/a/f.txt"), c("a","old","old/a/f.txt"), c("a","x/y","x/y/f.txt"), c("*.txt","new","new/b.txt"))
+    for (x in cases) for (f in list(ez.cp, ez.mv)) in_folder({
+        moves = identical(f, ez.mv); f(x[1], x[2]); expect_true(file.exists(x[3]), info=paste(x, collapse=" "))
+        expect_equal(length(ez.exists(x[1])) && ez.exists(x[1]), !moves, info=paste(x, collapse=" "))
+        if (x[2]=="b.txt") expect_equal(readLines("b.txt"), "a")
+    })
+    # nothing changes after an error
+    bad = list(list("a","b.txt"), list("a","a"), list("a","a/x"), list("a","a/"), list("no.txt","new"), list(c("a.txt","no.txt"),"new"), list(c("a.txt","b.txt"),"all.txt"),
+        list(c("a.txt","b.txt"),"b.txt"), list("a.txt","b.txt/"), list(c("a.txt","b.txt"),c("x","y","z")), list(c("a.txt","old/a.txt"),"new"))
+    for (x in bad) for (f in list(ez.cp, ez.mv)) in_folder({before = all_files(); expect_error(f(x[[1]], x[[2]]), info=paste(unlist(x), collapse=" ")); expect_equal(all_files(), before)})
+    # several, pairs, and nothing to do
+    in_folder({ez.cp(c("a.txt","b.txt"), "new"); expect_equal(ez.ls("new",full=FALSE), c("a.txt","b.txt")); ez.mv(c("a.txt","b.txt"), c("x/1.txt","y")); expect_true(all(ez.exists(c("x/1.txt","y/b.txt"))))})
+    in_folder({before = all_files(); expect_length(ez.cp("*.zip","new"), 0); expect_length(ez.mv("","new"), 0); expect_equal(all_files(), before); expect_false(dir.exists("new"))})
+    in_folder({dir.create("to"); ez.mv("*", "to"); expect_equal(list.files(), "to"); expect_true(file.exists("to/a/f.txt"))})
+})
+
+test_that("ez.cp and ez.mv with files that exist", {
+    in_folder({ez.cp("a.txt","old"); expect_equal(readLines("old/a.txt"), "a"); ez.cp("b.txt","old/a.txt",overwrite=FALSE); expect_equal(readLines("old/a.txt"), "a")})
+    in_folder({expect_error(ez.mv("a.txt","old"), "exists already"); ez.mv("a.txt","old/a.txt"); expect_equal(readLines("old/a.txt"), "a"); expect_false(file.exists("a.txt"))})
+    in_folder({expect_error(ez.cp("a.txt","a.txt"), "same file"); expect_equal(readLines("a.txt"), "a"); dir.create("old/a"); expect_error(ez.cp("a","old"), "exists already")})
+    in_folder({writeLines("h","a/.hidden"); dir.create("a/sub"); ez.cp("a","new"); expect_equal(list.files("new",all.files=TRUE,no..=TRUE), list.files("a",all.files=TRUE,no..=TRUE))})
+    # to another disk, where renaming fails
+    in_folder({ezR:::.copy("a","copy"); expect_true(file.exists("copy/f.txt")); expect_error(ezR:::.pairs("a.txt",NA,TRUE))})
+})
+
+test_that("ez.rn, ez.mkdir, ez.rm and ez.exists", {
+    in_folder({ez.rn("a","z"); expect_true(ez.exists("z/f.txt")); ez.rn("z","old"); expect_true(ez.exists("old/z/f.txt")); ez.rn("a.txt","b.txt"); expect_equal(readLines("b.txt"), "a")})
+    in_folder({ez.rn(c("a.txt","b.txt"), c("1.txt","2.txt")); expect_equal(ez.ls(full=FALSE), c("1.txt","2.txt")); ez.rn("a","A"); expect_true("A" %in% list.files())})
+    in_folder({before = all_files(); expect_error(ez.rn("a","no/such"), "parent folder"); expect_error(ez.rn("no","x"), "no file or folder"); expect_error(ez.rn(c("a.txt","b.txt"),"x.txt"), "one name")
+        expect_error(ez.rn("a.txt","a.txt"), "same name"); expect_equal(all_files(), before)})
+    in_folder({ez.mkdir(c("m/n","o")); ez.mkdir("o"); expect_true(all(dir.exists(c("m/n","o")))); expect_error(ez.mkdir("a.txt"), "file has this name")})
+    in_folder({writeLines("1","x[1].txt"); writeLines("2","x1.txt"); ez.rm("x[1].txt"); expect_equal(ez.exists(c("x[1].txt","x1.txt","*.txt","*.zip","")), c(FALSE,TRUE,TRUE,FALSE,FALSE))
+        ez.rm(c("no.txt","","a","*.txt")); expect_equal(list.files(), "old")})
+    # a variable that is not set must not leave "/*"
+    expect_equal(ezR:::.expand("$EZR_NOT_SET/*"), "$EZR_NOT_SET/*"); expect_equal(ezR:::.absolute(c("/a/./b/../c/","/")), c("/a/c","/"))
+})
+
+test_that("links are removed and moved, not their targets", {
+    # Windows needs a special right for links
+    if (ez.getos()=="Windows") skip("no links")
+    in_folder({ez.lns("a","link"); ez.lns("a.txt","old/l.txt"); expect_true(file.exists("link/f.txt")); expect_length(ez.fls("f.txt"), 1); ez.rm("link"); expect_true(file.exists("a/f.txt"))
+        ez.lns("b.txt","a"); expect_true(file.exists("a/b.txt")); expect_error(ez.lns("a.txt","b.txt"), "exists already"); expect_error(ez.lns("no","x"), "no file or folder")
+        file.remove("b.txt"); expect_true(ez.exists("a/b.txt")); ez.rm("a/b.txt"); expect_false(ez.exists("a/b.txt"))})
+})
+
+test_that("ez.ls, ez.lsd and ez.fls", {
+    in_folder({
+        writeLines("", ".hid"); writeLines("", "c(1)+.csv"); full = function(...) file.path(ezR:::.absolute("."), ...)
+        expect_equal(ez.ls(), full(c("a.txt","b.txt","c(1)+.csv"))); expect_equal(ez.ls("*.txt",full=FALSE), c("a.txt","b.txt")); expect_equal(ez.ls("c(1)+.*",full=FALSE), "c(1)+.csv")
+        expect_equal(ez.ls("[!a].t?t",full=FALSE), "b.txt"); expect_equal(ez.ls("*.txt","old"), full("old","a.txt")); expect_equal(ez.ls("old/*.txt"), full("old","a.txt")); expect_equal(ez.ls("old"), full("old","a.txt"))
+        expect_equal(ez.ls(regex="^B|csv$",full=FALSE), "c(1)+.csv"); expect_equal(ez.ls(".*",full=FALSE), ".hid"); expect_length(ez.ls(hidden=TRUE), 4); expect_length(ez.ls("*.zip"), 0)
+        expect_equal(ez.lsd(), c("a","old")); expect_equal(ez.lsd("o*",full=TRUE), full("old")); expect_equal(ez.fls("a.txt"), full(c("a.txt","old/a.txt")))
+        expect_error(ez.ls("old","\\.txt$"), "regex=")
+    })
+    in_folder({expect_equal(ez.sp(c("x/r.tar.gz",".bashrc","v1.2/a"))[2:3], list(file=c("r.tar",".bashrc","a"), ext=c(".gz","",""))); expect_equal(ez.pr("a/f.txt"), ezR:::.absolute("a")); expect_equal(ez.jp("a","/b/"), "a/b/")})
+})
+
+test_that("ez.cf goes to the folder of the file manager", {
+    in_folder({
+        dir.create("it's"); shown = ezR:::.absolute("it's"); local_mocked_bindings(.front.folder=function() shown)
+        expect_match(printed(ez.cf()), "Start working in"); expect_equal(basename(getwd()), "it's"); shown = ""; expect_error(ez.cf(), "No folder is open")
+    })
+    expect_false(grepl('"', ezR:::.xplorer2, fixed=TRUE))
 })
 
 test_that("settings report and change", {
@@ -183,6 +250,12 @@ test_that("settings report and change", {
     printed(ez.warn(1)); expect_equal(getOption("warn"), 2); expect_match(printed(ez.warn()), "On"); printed(ez.warn(0)); expect_equal(getOption("warn"), 1); options(warn=0)
     printed(ez.repo("default")); expect_match(getOption("repos"), "cloud.r-project"); expect_message(ez.repo(), "cloud.r-project")
     printed(ez.repo("pinned")); expect_match(getOption("repos"), "/cran/\\d{4}-\\d\\d-\\d\\d$")
+})
+
+test_that("ez.retry runs the code again when is.error finds the result bad", {
+    n = 0; expect_equal(suppressMessages(ez.retry({n = n+1; n}, pause=0, is.error=function(x) x<3)), 3); expect_equal(n, 3)
+    outer = function(x) suppressMessages(ez.retry({n <<- n+1; if (n<x) stop("no", call.=FALSE); n}, pause=0)); n = 0; expect_equal(outer(3), 3)
+    m = 0; expect_equal(suppressMessages(ez.retry(quote({m = m+1; m}), pause=0, is.error=function(x) x<2)), 2)
 })
 
 test_that("ez.retry gives up after the last attempt", {

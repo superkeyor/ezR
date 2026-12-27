@@ -3,20 +3,18 @@
 \name{ez.joinpath}
 \alias{ez.joinpath}
 \alias{ez.jp}
-\title{join path}
+\title{joinpath}
 \usage{
 ez.joinpath(...)
 
 ez.jp(...)
 }
 \arguments{
-\item{...}{parts of the path}
+\item{...}{parts of the path, as they are: a relative path stays relative, and a slash at the end stays}
 }
 \description{
-join path
+joinpath
 }
 \note{
-\code{\link{file.path}} cannot handle/ignore trailing slash,
-internally trim double+ and trailing slashes, though some OS treats multiple slashes as one
-alternative: paste(..., sep=.Platform$file.sep)
+a slash at the start of a later part is ignored, and double slashes become one
 }

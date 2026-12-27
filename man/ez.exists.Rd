@@ -2,13 +2,16 @@
 % Please edit documentation in R/os-file.R
 \name{ez.exists}
 \alias{ez.exists}
-\title{alias of \code{\link{file.exists}}}
+\title{whether files or folders exist}
 \usage{
-ez.exists(...)
+ez.exists(path)
 }
 \arguments{
-\item{...}{passed to \code{\link{file.exists}}}
+\item{path}{path of the files or folders, wildcards are allowed}
+}
+\value{
+TRUE or FALSE for each path
 }
 \description{
-alias of \code{\link{file.exists}}
+whether files or folders exist
 }

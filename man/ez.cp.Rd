@@ -2,30 +2,43 @@
 % Please edit documentation in R/os-file.R
 \name{ez.cp}
 \alias{ez.cp}
-\title{copy}
+\title{copy files and folders}
 \usage{
-ez.cp(from, to, overwrite = TRUE)
+ez.cp(src, dest, overwrite = TRUE)
 }
 \arguments{
-\item{from}{path of the files or folders, can be several}
+\item{src}{path of the files or folders, can be several, wildcards are allowed}
 
-\item{to}{the new path or the folder to put them in}
+\item{dest}{the new path or the folder to put them in}
 
-\item{overwrite}{overwrite existing files}
+\item{overwrite}{FALSE leaves out files that exist already}
+}
+\value{
+the full paths of the copies, invisibly
 }
 \description{
-copy
+copy files and folders
+}
+\details{
+\tabular{lll}{
+  \tab b is new \tab b is a folder \cr
+  ez.cp("a.txt","b") \tab b/a.txt \tab b/a.txt \cr
+  ez.cp("a.txt","b.txt") \tab b.txt, an existing file is replaced \tab \cr
+  ez.cp("a","b"), a is a folder \tab b is a copy of a \tab b/a \cr
+  ez.cp("a","b/"), a is a folder \tab b/a \tab b/a \cr
+}
+Several sources need a folder. Two vectors of the same length pair up.
+
+Missing folders are made. End the name of a new folder with / if it has a dot, eg, "v1.2/".
+
+A source that does not exist is an error, and so is a folder that is there already: folders are never merged.
+All checks come first, so that such an error changes nothing.
 }
 \examples{
-# support c('a.txt','b.txt')
-# to folder does not have to exist already
-# e.g.,
-# 1) both works ez.cp('a.txt','folder'), ez.cp('a.txt','folder/b.txt')
-# the former copy still has the same name 'a.txt', the latter copy new name 'b.txt'
-# also ez.cp(c('a.txt','b.txt'),'folder')
-# 2) folder: ez.cp('a','b')-->if b not exists, cp contents of a to b; if b exist, a becomes subfolder of b
-# kinda combines rn and mv
-# 3) regular expression
-flist <- list.files("patha", "^filea.+[.]csv$", full.names = TRUE)
-file.copy(flist, "pathb")
+\dontrun{
+ez.cp('a.txt', 'folder')                # folder/a.txt
+ez.cp('a.txt', 'folder/b.txt')          # folder/b.txt
+ez.cp(c('a.txt','b.txt'), 'folder')
+ez.cp(ez.ls(regex='^a.+[.]csv$'), 'folder')
+}
 }

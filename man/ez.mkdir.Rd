@@ -2,13 +2,16 @@
 % Please edit documentation in R/os-file.R
 \name{ez.mkdir}
 \alias{ez.mkdir}
-\title{mkdir, no warning for exisiting folder}
+\title{mkdir, parent folders are created as well, no warning for an existing folder}
 \usage{
 ez.mkdir(path)
 }
 \arguments{
-\item{path}{path of the folder, parent folders are created as well}
+\item{path}{path of the folder, can be several}
+}
+\value{
+the full paths, invisibly
 }
 \description{
-mkdir, no warning for exisiting folder
+mkdir, parent folders are created as well, no warning for an existing folder
 }

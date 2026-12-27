@@ -2,22 +2,28 @@
 % Please edit documentation in R/os-file.R
 \name{ez.rn}
 \alias{ez.rn}
-\title{rename}
+\title{rename a file or folder}
 \usage{
-ez.rn(from, to)
+ez.rn(src, dest)
 }
 \arguments{
-\item{from}{the current path, can be several}
+\item{src}{the current path, can be several}
 
-\item{to}{the new path}
+\item{dest}{the new path, as many as src}
+}
+\value{
+the full paths of the new names, invisibly
 }
 \description{
-rename
+rename a file or folder
+}
+\note{
+If dest is an existing folder, src moves into it. If it is an existing file, the file is replaced.
+A name that does not exist is an error, and so is a new name in a folder that does not exist.
 }
 \examples{
-# support c('a.txt','b.txt'), c('d.txt','e.txt')
-# to parent folder must exist already; otherwise error
-# in case new name exists
-#       if old and new both folders, move old to new as subfolder
-#       if old and new both files, overwrite the old file with new file without prompt
+\dontrun{
+ez.rn('a.txt', 'b.txt')
+ez.rn(c('a.txt','b.txt'), c('d.txt','e.txt'))
+}
 }

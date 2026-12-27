@@ -2,22 +2,38 @@
 % Please edit documentation in R/os-file.R
 \name{ez.ls}
 \alias{ez.ls}
-\title{ls}
+\title{ls, the files in a folder, without its folders: ez.lsd lists those}
 \usage{
-ez.ls(path = ".", pattern = NULL, full = TRUE, hidden = FALSE)
+ez.ls(pattern = "*", folder = ".", regex = NULL, full = TRUE, hidden = FALSE)
 }
 \arguments{
-\item{path}{the folder}
+\item{pattern}{names to list, with the wildcards * and ?. Can include the folder. A folder alone lists what is in it}
 
-\item{pattern}{a regular expression, only names that match are returned. NULL=all}
+\item{folder}{the folder}
 
-\item{full}{TRUE returns names with the path, FALSE the names only}
+\item{regex}{a regular expression, only names that match are returned. NULL=all}
+
+\item{full}{TRUE returns full paths, FALSE the names only}
 
 \item{hidden}{include names that start with a dot}
 }
 \value{
-a char vector with 0, 1 or more elements
+a char vector with 0, 1 or more elements, sorted by name
 }
 \description{
-ls
+ls, the files in a folder, without its folders: ez.lsd lists those
+}
+\note{
+Nothing found gives an empty vector, also for a misspelled folder: ez.ls("Downlods") looks for a file with that name.
+ez.ls(folder="Downlods") is an error.
+}
+\examples{
+\dontrun{
+ez.ls()                          # all files in the current folder
+ez.ls("*.csv")                   # in the current folder
+ez.ls("*.csv", "~/Downloads")    # in another folder, the same as ez.ls("~/Downloads/*.csv")
+ez.ls("~/Downloads")             # all files in it
+ez.ls(regex="^Class_.*xlsx$")    # names that match a regular expression
+ez.ls("~/Downloads", regex="csv$")   # in another folder, the same as ez.ls(regex="csv$", folder="~/Downloads")
+}
 }

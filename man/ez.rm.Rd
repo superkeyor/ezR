@@ -2,19 +2,26 @@
 % Please edit documentation in R/os-file.R
 \name{ez.rm}
 \alias{ez.rm}
-\title{remove a file, wrapper of \code{\link{unlink}}}
+\title{delete files and folders for good, without asking}
 \usage{
 ez.rm(path)
 }
 \arguments{
-\item{path}{path of the files or folders, wildcards are allowed}
+\item{path}{path of the files or folders, can be several, wildcards are allowed}
+}
+\value{
+the full paths of what was deleted, invisibly
 }
 \description{
-remove a file, wrapper of \code{\link{unlink}}
+delete files and folders for good, without asking
+}
+\note{
+What does not exist is ignored. A name that exists exactly as written comes before a wildcard.
+Of a link, only the link is deleted, not what it points to.
 }
 \examples{
-# support c('a.txt','b.txt')
-# x, a character vector with the names of the file(s) or directories to be deleted.
-# Wildcards (normally ‘*’ and ‘?’) are allowed.
-# 0 for success, 1 for failure.
+\dontrun{
+ez.rm(c('a.txt','b.txt'))
+ez.rm('results/*.csv')
+}
 }

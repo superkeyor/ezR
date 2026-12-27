@@ -2,13 +2,16 @@
 % Please edit documentation in R/os-file.R
 \name{ez.cd}
 \alias{ez.cd}
-\title{alias of \code{\link{setwd}}}
+\title{change the current folder}
 \usage{
-ez.cd(...)
+ez.cd(path = NULL)
 }
 \arguments{
-\item{...}{passed to \code{\link{setwd}}}
+\item{path}{the folder. NULL=the folder of the running script, as ez.cd(ez.csd())}
+}
+\value{
+the folder before, invisibly
 }
 \description{
-alias of \code{\link{setwd}}
+change the current folder
 }

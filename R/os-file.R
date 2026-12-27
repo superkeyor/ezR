@@ -55,20 +55,10 @@ ez.abspath = function(...) normalizePath(...)
 #' ez.fp('%WINAPPS%/RStudio')
 #' @export
 ez.fullpath = function(path) {
-    # resolve $EnvVar (Unix-style) and %WinEnvVar%
-    for (pattern in c('\\$(\\w+)', '%(\\w+)%')) {
-        found = stringr::str_match_all(path, pattern)[[1]]
-        for (i in seq_len(nrow(found))) {
-            path = gsub(found[i,1], Sys.getenv(found[i,2]), path, fixed=TRUE)
-        }
-    }
+    path = .expand(path)
 
-    # resolve ~
-    path = path.expand(path)
-
-    # resolve wildcard
-    has_wildcard = grepl("\\*|\\?", path)
-    if (has_wildcard) {path = Sys.glob(path)}
+    # resolve wildcard, a file with exactly this name comes first
+    if (grepl("[*?]", path) && !file.exists(path)) path = Sys.glob(path)
 
     # the path may be a file about to be written
     return(normalizePath(path, mustWork=FALSE))
@@ -78,17 +68,13 @@ ez.fullpath = function(path) {
 #' @export
 ez.fp = ez.fullpath
 
-#' join path
-#' @param ... parts of the path
-#' @note \code{\link{file.path}} cannot handle/ignore trailing slash,
-#' internally trim double+ and trailing slashes, though some OS treats multiple slashes as one
-#' alternative: paste(..., sep=.Platform$file.sep)
+#' joinpath
+#' @param ... parts of the path, as they are: a relative path stays relative, and a slash at the end stays
+#' @note a slash at the start of a later part is ignored, and double slashes become one
 #' @export
 ez.joinpath = function(...) {
-    sep = .Platform$file.sep
-    result = gsub(paste0(sep,"{2,}"), sep, file.path(...), fixed=FALSE, perl=TRUE)
-    result = gsub(paste0(sep,"$"), '', result, fixed=FALSE, perl=TRUE)
-    return(result)
+    # not at the start: //server/folder on Windows, where file.path also drops the slash at the end
+    gsub("(?<=.)/{2,}", "/", paste(..., sep="/"), perl=TRUE)
 }
 
 #' @rdname ez.joinpath
@@ -96,51 +82,87 @@ ez.joinpath = function(...) {
 ez.jp = ez.joinpath
 
 #' splitpath
-#' @param path path of a file
+#' @param path path of a file, can be several
+#' @return list(dir, file, ext): the folder as a full path, the name without extension, the extension with its dot
 #' @examples
-#' # ez.splitpath(path)
-#' # returns
-#' # $dir
-#' # [1] "/Users/jerry/Downloads"
-#'
-#' # $file
-#' # [1] "026999397379845a"
-#'
-#' # $ext
-#' # '.pdf
+#' ez.splitpath("/Users/jerry/Downloads/report.pdf")   # "/Users/jerry/Downloads", "report", ".pdf"
 #' @export
 ez.splitpath = function(path){
-    dir = dirname(path)
-    file = basename(path)
-    # file = strsplit(file, "\\.")[[1]][1]
-    file = tools::file_path_sans_ext(file)
-    # ext = tools::file_ext(path)  # does not have . i.e., 'pdf' instead of '.pdf'
-    ext = substring(basename(path),nchar(file)+1)  # substring to extract ext, see ?substring
-    return(list(dir=dir, file=file, ext=ext))
+    name = basename(path)
+    ext = .file.ext(name)
+    return(list(dir=ez.parentdir(path), file=substring(name, 1, nchar(name)-nchar(ext)), ext=ext))
 }
 
 #' @rdname ez.splitpath
 #' @export
 ez.sp = ez.splitpath
 
-#' parentdir
-#' @param path a path
+# the extension with its dot, or "". The dot at the start of a hidden file does not count
+.file.ext = function(path) {
+    name = sub("^\\.+", "", basename(path))
+    ifelse(grepl(".", name, fixed=TRUE), sub("^.*\\.", ".", name), "")
+}
+
+#' the folder that contains a file or folder, as a full path
+#' @param path a path, can be several
 #' @export
-ez.parentdir = function(path){dirname(path)}
+ez.parentdir = function(path) dirname(.absolute(path))
 
 #' @rdname ez.parentdir
 #' @export
 ez.pr = ez.parentdir
 
-#' alias of \code{\link{setwd}}
-#' @param ... passed to \code{\link{setwd}}
+#' change the current folder
+#' @param path the folder. NULL=the folder of the running script, as ez.cd(ez.csd())
+#' @return the folder before, invisibly
 #' @export
-ez.cd = function(...) setwd(...)
+ez.cd = function(path=NULL) setwd(if (is.null(path)) ez.csd() else .one.path(path))
+
+# reads the address bar of xplorer2, without keys or the clipboard. No double quotes in here, they would need escaping
+.xplorer2 = "
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$code = '[DllImport(~user32.dll~, CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string kind, string title);
+[DllImport(~user32.dll~, CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr size, System.Text.StringBuilder text);'
+$api = Add-Type -PassThru -Namespace Ez -Name Api -MemberDefinition $code.Replace('~', [string][char]34)
+function Find-Folder($parent) {
+    $child = [IntPtr]::Zero
+    while (($child = $api::FindWindowEx($parent, $child, [NullString]::Value, [NullString]::Value)) -ne [IntPtr]::Zero) {
+        $text = New-Object Text.StringBuilder 32768
+        [void]$api::SendMessage($child, 13, [IntPtr]32768, $text)
+        if ([IO.Path]::IsPathRooted($text) -and [IO.Directory]::Exists($text)) { return [string]$text }
+        $found = Find-Folder $child
+        if ($found) { return $found }
+    }
+}
+$window = Get-Process xplorer2* | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
+if ($window) { Find-Folder $window.MainWindowHandle }
+"
+
+# the folder that the file manager shows, or ""
+.front.folder = function() {
+    found = suppressWarnings(switch(ez.getos(),
+        Darwin = system2("osascript", c("-e", shQuote('tell application "Finder" to return the POSIX path of (target of window 1 as alias)')), stdout=TRUE, stderr=FALSE),
+        Windows = system2("powershell", c("-NoProfile", "-Command", shQuote(.xplorer2)), stdout=TRUE, stderr=FALSE),
+        stop("ez.cf works on macOS and Windows only")))
+    c(enc2native(`Encoding<-`(found, "UTF-8")), "")[1]
+}
+
+#' change the current folder to the one in the front window of Finder, or of xplorer2 on Windows
+#' @return the folder before, invisibly
+#' @export
+ez.cf = function() {
+    folder = .front.folder()
+    if (!dir.exists(folder)) stop("No folder is open in ", if (ez.getos()=="Windows") "xplorer2" else "Finder")
+    old = setwd(folder)
+    cat("Start working in", getwd(), "\n")
+    return(invisible(old))
+}
 
 #' cd(csd); source("shared.R")
 #' @export
-ez.cg = function(){
-    setwd(ez.csd())
+ez.go = function(){
+    ez.cd()
     tryCatch({
         source('shared.R')
         },
@@ -148,10 +170,6 @@ ez.cg = function(){
         warning = function(w) {})
     return(invisible(NULL))
 }
-
-#' @rdname ez.cg
-#' @export
-ez.go = ez.cg
 
 #' alias of \code{\link{getwd}}
 #' @param ... passed to \code{\link{getwd}}
@@ -195,146 +213,357 @@ ez.csd = function() {
     return(dirname(ez.csf()))
 }
 
-#' lsd
-#' @inheritParams ez.ls
-#' @return a char vector with 0, 1 or more elements
-#' @note if hidden=FALSE, not include .folders
-#' @export
-ez.lsd = function(path='.', pattern=NULL, full=FALSE, hidden=FALSE){
-    result = basename(.list.dir(path, pattern, hidden, folders=TRUE))
-    if (full) ez.joinpath(path,result) else result
+# all names in a folder that fit. Shared by ez.ls, ez.lsd and ez.fls
+.search = function(pattern, folder, regex, hidden, folders=FALSE, deep=FALSE) {
+    start = .absolute(folder)
+    if (!dir.exists(start)) stop("The second argument is a folder, and there is no folder ", start, ". For a regular expression, write ez.ls(regex=...)")
+    pattern = .expand(pattern)
+    whole = if (.is.absolute(pattern)) pattern else .in.folder(start, pattern)
+    if (dir.exists(whole)) {
+        start = .absolute(whole); pattern = "*"
+    } else {
+        start = .one.path(dirname(whole)); pattern = basename(whole)
+        if (!dir.exists(start)) stop("There is no folder ", start)
+    }
+    # as in the shell
+    hidden = hidden || startsWith(pattern, ".")
+    walk = function(dir) {
+        names = list.files(dir, all.files=TRUE, no..=TRUE)
+        if (!hidden) names = names[!startsWith(names, ".")]
+        paths = .in.folder(dir, names)
+        inner = dir.exists(paths)
+        here = paths[if (folders) inner else !inner & file.exists(paths)]
+        # a link to a folder could lead back to where we are
+        if (deep) c(here, unlist(lapply(paths[inner & !.is.link(paths)], walk))) else here
+    }
+    found = walk(start)
+    fits = if (.is.there(.in.folder(start, pattern))) basename(found)==pattern else grepl(.wildcard(pattern), basename(found), perl=TRUE)
+    if (!is.null(regex)) fits = fits & grepl(regex, basename(found), perl=TRUE)
+    sort(as.character(found[fits]), method="radix")
 }
 
-# the files, or the folders, in a folder
-.list.dir = function(path, pattern, hidden, folders=FALSE, recursive=FALSE) {
-    # all.files--hidden files, no..--. and .. folders
-    found = list.files(path=path, pattern=pattern, all.files=hidden, full.names=TRUE, recursive=recursive, no..=TRUE)
-    found[dir.exists(found)==folders]
+# a wildcard as a regular expression: * ? [abc] [!abc]
+.wildcard = function(pattern) {
+    pattern = gsub("([\\\\.+^$(){}|])", "\\\\\\1", pattern)
+    pattern = if (grepl("\\[.+\\]", pattern)) gsub("[!", "[^", pattern, fixed=TRUE) else gsub("([][])", "\\\\\\1", pattern)
+    paste0("^", gsub("?", ".", gsub("*", ".*", pattern, fixed=TRUE), fixed=TRUE), "$")
 }
 
-#' ls
-#' @param path the folder
-#' @param pattern a regular expression, only names that match are returned. NULL=all
-#' @param full TRUE returns names with the path, FALSE the names only
+#' ls, the files in a folder, without its folders: ez.lsd lists those
+#' @param pattern names to list, with the wildcards * and ?. Can include the folder. A folder alone lists what is in it
+#' @param folder the folder
+#' @param regex a regular expression, only names that match are returned. NULL=all
+#' @param full TRUE returns full paths, FALSE the names only
 #' @param hidden include names that start with a dot
-#' @return a char vector with 0, 1 or more elements
+#' @return a char vector with 0, 1 or more elements, sorted by name
+#' @note Nothing found gives an empty vector, also for a misspelled folder: ez.ls("Downlods") looks for a file with that name.
+#' ez.ls(folder="Downlods") is an error.
+#' @examples
+#' \dontrun{
+#' ez.ls()                          # all files in the current folder
+#' ez.ls("*.csv")                   # in the current folder
+#' ez.ls("*.csv", "~/Downloads")    # in another folder, the same as ez.ls("~/Downloads/*.csv")
+#' ez.ls("~/Downloads")             # all files in it
+#' ez.ls(regex="^Class_.*xlsx$")    # names that match a regular expression
+#' ez.ls("~/Downloads", regex="csv$")   # in another folder, the same as ez.ls(regex="csv$", folder="~/Downloads")
+#' }
 #' @export
-ez.ls = function(path='.', pattern=NULL, full=TRUE, hidden=FALSE){
-    result = .list.dir(path, pattern, hidden)
+ez.ls = function(pattern="*", folder=".", regex=NULL, full=TRUE, hidden=FALSE){
+    result = .search(pattern, folder, regex, hidden)
     if (full) result else basename(result)
 }
 
-#' fls
+#' lsd, the folders in a folder
 #' @inheritParams ez.ls
-#' @return a char vector with 0, 1 or more elements
+#' @return a char vector with 0, 1 or more elements, sorted by name
+#' @note by default the names only, unlike ez.ls
 #' @export
-ez.fls = function(path='.', pattern=NULL, hidden=FALSE) .list.dir(path, pattern, hidden, recursive=TRUE)
+ez.lsd = function(pattern="*", folder=".", regex=NULL, full=FALSE, hidden=FALSE){
+    result = .search(pattern, folder, regex, hidden, folders=TRUE)
+    if (full) result else basename(result)
+}
 
-#' mkdir, no warning for exisiting folder
-#' @param path path of the folder, parent folders are created as well
+#' fls, the files in a folder and all its subfolders
+#' @inheritParams ez.ls
+#' @return a char vector with 0, 1 or more full paths, sorted by name
+#' @export
+ez.fls = function(pattern="*", folder=".", regex=NULL, hidden=FALSE) .search(pattern, folder, regex, hidden, deep=TRUE)
+
+# $VAR, %VAR% and ~ replaced. An unknown variable stays as it is: "$X/*" must never become "/*"
+.expand = function(path) {
+    for (pattern in c('\\$(\\w+)', '%(\\w+)%')) {
+        found = stringr::str_match_all(path, pattern)[[1]]
+        for (i in seq_len(nrow(found))) {
+            value = Sys.getenv(found[i,2], NA)
+            if (!is.na(value)) path = gsub(found[i,1], value, path, fixed=TRUE)
+        }
+    }
+    path.expand(path)
+}
+
+.is.absolute = function(path) grepl(if (.Platform$OS.type=="windows") "^([A-Za-z]:)?[/\\\\]" else "^/", path)
+
+.in.folder = function(folder, name) if (length(name)) paste0(sub("/$", "", folder), "/", name) else character()
+
+# full paths, without resolving links: normalizePath would give the target, and ez.rm would delete that
+.absolute = function(path) {
+    if (!is.character(path) || anyNA(path)) stop("A path must be text")
+    vapply(path, function(p) {
+        p = .expand(p)
+        if (!.is.absolute(p)) p = .in.folder(getwd(), p)
+        if (.Platform$OS.type=="windows") p = gsub("\\", "/", p, fixed=TRUE)
+        root = regmatches(p, regexpr("^([A-Za-z]:|/)?/", p))
+        parts = character()
+        for (part in strsplit(substring(p, nchar(root)+1), "/+")[[1]]) {
+            if (part=="..") parts = utils::head(parts, -1) else if (!part %in% c("", ".")) parts = c(parts, part)
+        }
+        paste0(root, paste(parts, collapse="/"))
+    }, "", USE.NAMES=FALSE)
+}
+
+.is.link = function(path) {
+    target = Sys.readlink(path)
+    !is.na(target) & nzchar(target)
+}
+
+# also TRUE for a link whose target is gone
+.is.there = function(path) file.exists(path) | .is.link(path)
+
+# the existing items for paths and wildcards, in order and only once. An exact name comes before a wildcard.
+# An empty name, and a wildcard without a match, give nothing. Any other missing name is an error if required
+.existing = function(path, required=TRUE) {
+    found = lapply(path[nzchar(path)], function(p) {
+        full = .absolute(p)
+        if (.is.there(full)) return(full)
+        # brackets alone are no wildcard: "a[1].txt" must never mean a1.txt
+        if (grepl("[*?]", full)) return(gsub("\\", "/", Sys.glob(full), fixed=TRUE))
+        if (required) stop("There is no file or folder ", full, call.=FALSE)
+    })
+    unique(as.character(unlist(found)))
+}
+
+# a path that must mean one item
+.one.path = function(path) {
+    full = .absolute(path)
+    found = if (all(.is.there(full)) || !any(grepl("[*?]", full))) full else .existing(path)
+    if (length(found)!=1) stop("The path must mean one item, not ", length(found))
+    found
+}
+
+#' mkdir, parent folders are created as well, no warning for an existing folder
+#' @param path path of the folder, can be several
+#' @return the full paths, invisibly
 #' @export
 ez.mkdir = function(path){
-    result = dir.create(path, showWarnings = FALSE, recursive = TRUE)
+    path = .absolute(path)
+    for (folder in path[!dir.exists(path)]) {
+        if (.is.there(folder)) stop("A file has this name: ", folder)
+        if (!dir.create(folder, showWarnings=FALSE, recursive=TRUE) && !dir.exists(folder)) stop("Cannot create ", folder)
+    }
+    return(invisible(path))
 }
 
-#' alias of \code{\link{file.exists}}
-#' @param ... passed to \code{\link{file.exists}}
-#' @export
-ez.exists = function(...) file.exists(...)
-
-#' alias of \code{\link{file.symlink}}
-#' @param ... passed to \code{\link{file.symlink}}
-#' @export
-ez.lns = function(...) file.symlink(...)
-
-#' remove a file, wrapper of \code{\link{unlink}}
+#' whether files or folders exist
 #' @param path path of the files or folders, wildcards are allowed
+#' @return TRUE or FALSE for each path
+#' @export
+ez.exists = function(path) vapply(path, function(p) length(.existing(p, required=FALSE)) > 0, NA, USE.NAMES=FALSE)
+
+#' make a symbolic link to a file or folder
+#' @description If dest is a folder, the link goes inside, as with ln -s.
+#' @param src what to link to, must exist. Can be several, if dest is a folder
+#' @param dest the new link, or an existing folder
+#' @return the full paths of the links, invisibly
+#' @note Windows needs a special right for links
+#' @export
+ez.lns = function(src, dest) {
+    src = .existing(src)
+    dest = .absolute(dest)
+    if (dir.exists(dest)) dest = .in.folder(dest, basename(src))
+    else if (length(src) > 1) stop("There is no folder ", dest)
+    if (!length(src)) return(invisible(character()))
+    if (any(there <- .is.there(dest))) stop("This exists already: ", dest[there][1])
+    if (!all(file.symlink(src, dest))) stop("Cannot create the link ", dest[1])
+    return(invisible(dest))
+}
+
+#' delete files and folders for good, without asking
+#' @param path path of the files or folders, can be several, wildcards are allowed
+#' @return the full paths of what was deleted, invisibly
+#' @note What does not exist is ignored. A name that exists exactly as written comes before a wildcard.
+#' Of a link, only the link is deleted, not what it points to.
 #' @examples
-#' # support c('a.txt','b.txt')
-#' # x, a character vector with the names of the file(s) or directories to be deleted.
-#' # Wildcards (normally ‘*’ and ‘?’) are allowed.
-#' # 0 for success, 1 for failure.
+#' \dontrun{
+#' ez.rm(c('a.txt','b.txt'))
+#' ez.rm('results/*.csv')
+#' }
 #' @export
 ez.rm = function(path){
-    result = unlink(path, recursive = TRUE, force = TRUE)
+    path = .existing(path, required=FALSE)
+    for (item in path) if (unlink(item, recursive=TRUE, force=TRUE, expand=FALSE)!=0 || .is.there(item)) stop("Cannot delete ", item)
+    return(invisible(path))
 }
 
-.rn = function(from,to){
-    if (!dir.exists(dirname(to))) stop("Destination parent folder does not exist")
-    # both from and to are exisiting folders
-    if (.is.folder.like(from) && .is.folder.like(to) && dir.exists(from) && dir.exists(to)) ez.mv(from,to) else file.rename(from,to)
-    return(invisible(to))
-}
+.ends.with.slash = function(path) grepl(if (.Platform$OS.type=="windows") "[/\\\\]$" else "/$", path)
 
-.is.folder.like = function(path) nchar(tools::file_ext(path)) == 0
-
-# creates the folder that a file goes to: to itself if folder-like, otherwise its parent
-.make.target = function(to) {
-    folder = if (.is.folder.like(to)) to else dirname(to)
-    if (!dir.exists(folder)) dir.create(folder, recursive=TRUE)
-}
-
-#' rename
-#' @param from the current path, can be several
-#' @param to the new path
-#' @examples
-#' # support c('a.txt','b.txt'), c('d.txt','e.txt')
-#' # to parent folder must exist already; otherwise error
-#' # in case new name exists
-#' #       if old and new both folders, move old to new as subfolder
-#' #       if old and new both files, overwrite the old file with new file without prompt
-#' @export
-ez.rn = Vectorize(.rn, SIMPLIFY = FALSE)
-
-.cp = function(from,to,overwrite=TRUE){
-    if (!dir.exists(from)) {
-        # both works file.copy('a.txt','folder'), file.copy('a.txt','folder/b.txt')
-        # the former copy still has the same name 'a.txt', the latter copy new name 'b.txt'
-        .make.target(to)
-    } else if (!dir.exists(to)) {
-        # if to exist, from becomes a subfolder of to. else copy each individual file
-        dir.create(to, recursive=TRUE)
-        from = list.files(from, all.files=TRUE, full.names=TRUE, no..=TRUE)
+# whether the destination means a folder. The first rule that fits counts:
+# 1. It ends with a slash. 2. It exists as a folder or a file.
+# 3. It is new: a folder for several sources or a folder, and for a name without extension
+.means.folder = function(src, dest) {
+    full = .absolute(dest)
+    several = length(src) > 1
+    if (dir.exists(full)) return(TRUE)
+    if (.is.there(full)) {
+        if (.ends.with.slash(dest) || several || dir.exists(src[1])) stop("This must be a folder, but it is a file: ", full, call.=FALSE)
+        return(FALSE)
     }
-    file.copy(from, to, overwrite=overwrite, recursive=dir.exists(to))
-    return(invisible(to))
+    if (.ends.with.slash(dest)) return(TRUE)
+    ext = nzchar(.file.ext(full))
+    if (several && ext && !all(dir.exists(src)))
+        stop(length(src), " sources need a folder, not one file name: ", full, ". End it with / if it is a folder.", call.=FALSE)
+    several || dir.exists(src[1]) || !ext
 }
 
-#' copy
-#' @param from path of the files or folders, can be several
-#' @param to the new path or the folder to put them in
-#' @param overwrite overwrite existing files
-#' @examples
-#' # support c('a.txt','b.txt')
-#' # to folder does not have to exist already
-#' # e.g.,
-#' # 1) both works ez.cp('a.txt','folder'), ez.cp('a.txt','folder/b.txt')
-#' # the former copy still has the same name 'a.txt', the latter copy new name 'b.txt'
-#' # also ez.cp(c('a.txt','b.txt'),'folder')
-#' # 2) folder: ez.cp('a','b')-->if b not exists, cp contents of a to b; if b exist, a becomes subfolder of b
-#' # kinda combines rn and mv
-#' # 3) regular expression
-#' flist <- list.files("patha", "^filea.+[.]csv$", full.names = TRUE)
-#' file.copy(flist, "pathb")
-#' @export
-ez.cp = Vectorize(.cp, SIMPLIFY = FALSE)
-
-.mv = function(from,to){
-    .make.target(to)
-    if (.is.folder.like(to)) to = ez.joinpath(to, basename(from))
-    file.rename(from = from, to = to)
-    return(invisible(to))
+# every src and dest of ez.cp or ez.mv, after all checks, so that an error changes nothing
+.pairs = function(src, dest, copying) {
+    if (length(dest) > 1) {
+        if (length(src)==1) src = rep(src, length(dest))
+        if (length(src)!=length(dest)) stop("src and dest must have the same length", call.=FALSE)
+        return(do.call(rbind, Map(.pairs, src, dest, copying, USE.NAMES=FALSE)))
+    }
+    items = .existing(src)
+    if (!length(items) || !length(dest) || !nzchar(dest)) return(data.frame(src=character(), dest=character()))
+    full = .absolute(dest)
+    # "*" also matches the destination itself
+    if (length(items) > 1) items = items[items!=full | items %in% .absolute(src)]
+    into = .means.folder(items, dest)
+    # ez.cp("a", "b") makes b a copy of a, and ez.mv("a", "b") renames a to b
+    whole = into && length(items)==1 && dir.exists(items[1]) && !dir.exists(full) && !.ends.with.slash(dest)
+    target = if (into && !whole) .in.folder(full, basename(items)) else rep(full, length(items))
+    if (anyDuplicated(target)) stop("Several sources have the same name: ", paste(items, collapse=", "), call.=FALSE)
+    real = function(path) normalizePath(path, winslash="/", mustWork=FALSE)
+    for (i in seq_along(items)) {
+        folder = dir.exists(items[i]) && !.is.link(items[i])
+        # the target may be new, then the nearest folder that exists counts
+        near = target[i]
+        while (!.is.there(near) && dirname(near)!=near) near = dirname(near)
+        if (folder && startsWith(paste0(sub("/$", "", real(near)), "/"), paste0(real(items[i]), "/"))) stop("A folder cannot go into itself: ", items[i], call.=FALSE)
+        if (into && .is.there(target[i]) && (folder || dir.exists(target[i]) || !copying)) stop("This exists already: ", target[i], call.=FALSE)
+        if (copying && file.exists(target[i]) && real(items[i])==real(target[i])) stop("This is the same file: ", items[i], call.=FALSE)
+    }
+    data.frame(src=items, dest=target)
 }
 
-#' move
-#' @param from path of the files or folders, can be several
-#' @param to the new path or the folder to put them in
+.copy = function(src, dest) {
+    if (dir.exists(src)) {
+        dir.create(dest)
+        inside = list.files(src, all.files=TRUE, full.names=TRUE, no..=TRUE)
+        done = !length(inside) || all(file.copy(inside, dest, recursive=TRUE))
+    } else done = file.copy(src, dest, overwrite=TRUE)
+    if (!done) stop("Cannot copy everything from ", src, " to ", dest, call.=FALSE)
+}
+
+.move = function(src, dest) {
+    if (suppressWarnings(file.rename(src, dest))) return()
+    # to another disk
+    if (.is.link(src)) {
+        if (.is.there(dest)) unlink(dest, expand=FALSE)
+        if (!file.symlink(Sys.readlink(src), dest)) stop("Cannot move ", src, " to ", dest, call.=FALSE)
+    } else .copy(src, dest)
+    ez.rm(src)
+}
+
+#' rename a file or folder
+#' @param src the current path, can be several
+#' @param dest the new path, as many as src
+#' @return the full paths of the new names, invisibly
+#' @note If dest is an existing folder, src moves into it. If it is an existing file, the file is replaced.
+#' A name that does not exist is an error, and so is a new name in a folder that does not exist.
 #' @examples
-#' # support c('a.txt','b.txt')
-#' # to parent folder does not have to exist already
-#' # ez.mv('a.txt','folder'), ez.mv('a.txt','folder/a.txt'), ez.mv('a.txt','folder/b.txt')
-#' ez.mv('a.txt','b.txt') # essentially rename, but recommends ez.rn('a.txt','b.txt') for consistencies
-#' # ez.mv('a','b')-->get b/a, b now has a as subfolder, regardless of b exists or not
-#' #                  use ez.rn('a','b') to change name a->b
+#' \dontrun{
+#' ez.rn('a.txt', 'b.txt')
+#' ez.rn(c('a.txt','b.txt'), c('d.txt','e.txt'))
+#' }
 #' @export
-ez.mv = Vectorize(.mv, SIMPLIFY = FALSE)
+ez.rn = function(src, dest) {
+    if (length(dest) > 1) {
+        if (length(src)!=length(dest)) stop("src and dest must have the same length")
+    } else {
+        src = .existing(src)
+        dest = rep(dest, length(src))
+    }
+    steps = do.call(rbind, Map(function(one, other) {
+        other = .absolute(other)
+        do.call(rbind, lapply(.existing(one), function(item) {
+            if (item==other) stop("This is the same name: ", other, call.=FALSE)
+            # a to A, where upper and lower case are the same
+            if (dir.exists(other) && normalizePath(item)!=normalizePath(other)) return(.pairs(item, other, copying=FALSE))
+            if (!dir.exists(dirname(other))) stop("There is no parent folder ", dirname(other), call.=FALSE)
+            data.frame(src=item, dest=other)
+        }))
+    }, src, dest))
+    if (anyDuplicated(steps$dest)) stop("Cannot rename ", nrow(steps), " items to one name: ", steps$dest[1])
+    for (i in seq_len(NROW(steps))) if (!file.rename(steps$src[i], steps$dest[i])) stop("Cannot rename ", steps$src[i], " to ", steps$dest[i])
+    return(invisible(as.character(steps$dest)))
+}
+
+#' copy files and folders
+#' @details
+#' \tabular{lll}{
+#'   \tab b is new \tab b is a folder \cr
+#'   ez.cp("a.txt","b") \tab b/a.txt \tab b/a.txt \cr
+#'   ez.cp("a.txt","b.txt") \tab b.txt, an existing file is replaced \tab \cr
+#'   ez.cp("a","b"), a is a folder \tab b is a copy of a \tab b/a \cr
+#'   ez.cp("a","b/"), a is a folder \tab b/a \tab b/a \cr
+#' }
+#' Several sources need a folder. Two vectors of the same length pair up.
+#'
+#' Missing folders are made. End the name of a new folder with / if it has a dot, eg, "v1.2/".
+#'
+#' A source that does not exist is an error, and so is a folder that is there already: folders are never merged.
+#' All checks come first, so that such an error changes nothing.
+#' @param src path of the files or folders, can be several, wildcards are allowed
+#' @param dest the new path or the folder to put them in
+#' @param overwrite FALSE leaves out files that exist already
+#' @return the full paths of the copies, invisibly
+#' @examples
+#' \dontrun{
+#' ez.cp('a.txt', 'folder')                # folder/a.txt
+#' ez.cp('a.txt', 'folder/b.txt')          # folder/b.txt
+#' ez.cp(c('a.txt','b.txt'), 'folder')
+#' ez.cp(ez.ls(regex='^a.+[.]csv$'), 'folder')
+#' }
+#' @export
+ez.cp = function(src, dest, overwrite=TRUE) {
+    steps = .pairs(src, dest, copying=TRUE)
+    if (!overwrite) steps = steps[!.is.there(steps$dest), ]
+    ez.mkdir(unique(dirname(steps$dest)))
+    for (i in seq_len(nrow(steps))) .copy(steps$src[i], steps$dest[i])
+    return(invisible(steps$dest))
+}
+
+#' move files and folders
+#' @details
+#' \tabular{lll}{
+#'   \tab b is new \tab b is a folder \cr
+#'   ez.mv("a.txt","b") \tab b/a.txt \tab b/a.txt, an error if it exists \cr
+#'   ez.mv("a.txt","b.txt") \tab b.txt, an existing file is replaced \tab \cr
+#'   ez.mv("a","b"), a is a folder \tab a becomes b \tab b/a \cr
+#'   ez.mv("a","b/"), a is a folder \tab b/a \tab b/a \cr
+#' }
+#' All else is as in \code{\link{ez.cp}}.
+#' @inheritParams ez.cp
+#' @return the full new paths, invisibly
+#' @examples
+#' \dontrun{
+#' ez.mv('a.txt', 'folder')                # folder/a.txt
+#' ez.mv('a.txt', 'folder/b.txt')          # folder/b.txt
+#' ez.mv(c('a.txt','b.txt'), 'folder')
+#' }
+#' @export
+ez.mv = function(src, dest) {
+    steps = .pairs(src, dest, copying=FALSE)
+    ez.mkdir(unique(dirname(steps$dest)))
+    for (i in seq_len(nrow(steps))) .move(steps$src[i], steps$dest[i])
+    return(invisible(steps$dest))
+}

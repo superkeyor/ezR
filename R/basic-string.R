@@ -233,10 +233,10 @@ ez.print = function(x, file = '', append = TRUE, sep='', fill = FALSE, labels = 
 }
 
 #' colorful print
-#' @param x what to print
+#' @param text what to print
 #' @param color string, eg, bold, italic, underline, strikethrough, black, red, green, yellow, blue, magenta, cyan, white, silver, bgWhite, bgGreen, bgCyan etc
 #' @export
-ez.pprint = function(x,color='green') {
+ez.pprint = function(text,color='green') {
     paint = getExportedValue("crayon", color)
-    cat(paint(paste0(x, "\n")), sep="")
+    cat(paint(paste0(text, "\n")), sep="")
 }

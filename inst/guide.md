@@ -69,6 +69,18 @@ png(file.path(folder, "plot.png"), width=1600, height=1200, res=200); print(pp);
 - `ez.outlier` removes values from a vector by default, so it gets shorter. Use `fillout="na"` for a column.
 - `ez.citen` counts citations in PubMed only, and `TitleMatch` 0 means that the article was not found.
 
+## Files
+
+`ez.cp ez.mv ez.rn ez.rm ez.mkdir ez.lns ez.ls ez.lsd ez.fls` follow the same rules as the Python package ez.
+
+- `ez.ls("*.csv", "folder")`: the pattern comes first and uses wildcards. For a regular expression write `regex=`.
+- `ez.cp("a.txt", "new")` makes `new/a.txt`. A new name with an extension is a file. End a new folder's name with `/` if it has a dot.
+- `ez.cp("a", "b")` for a folder makes `b` a copy of `a`, and `ez.mv("a", "b")` renames it. If `b` exists, or with `"b/"`, it becomes `b/a`.
+- A missing source is an error, and folders are never merged. Such an error changes nothing.
+- `ez.cp` and `ez.mv` replace an existing file. Only `ez.mv` into a folder that has a file with this name is an error.
+- `ez.rm` deletes for good, without asking, and ignores what does not exist.
+- `ez.cd()` goes to the folder of the script, `ez.cf()` to the one in Finder, or in xplorer2 on Windows.
+
 ## In scripts and for agents
 
 - `Rscript` has no screen: open a file with `png()` or `pdf()` before a plot, otherwise it goes to `Rplots.pdf`.
