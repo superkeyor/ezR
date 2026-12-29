@@ -22,6 +22,9 @@ that R (Rprofile.site), not to your own .Rprofile.
 
 With any R: the fonts of this computer are imported for plots, which takes about a minute, unless this was done before.
 
+In the console on Debian or Ubuntu, it first asks whether to install the font Times New Roman, unless it is there. Without it,
+plots have Liberation Serif, and pdf files Times, which look almost the same.
+
 In the console, it also asks for the key of the app Bark, for \code{\link{ez.notify}}, unless there is one. Press Enter to
 skip this. The installers cannot ask.
 }

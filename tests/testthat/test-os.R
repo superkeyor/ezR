@@ -153,7 +153,23 @@ test_that("ez.setup imports the fonts once", {
     local_mocked_bindings(fonts=function() have, font_import=function(...) {runs <<- runs+1; have <<- c("Arial","Times")}, .package="extrafont")
     # with the R of uvr it also writes settings, which a test must not do
     local_mocked_bindings(.setup.site=function(...) NULL, .setup.rstudio=function(...) FALSE)
+    there = FALSE; local_mocked_bindings(.times.there=function() there)
     expect_match(printed(ez.setup()), "2 fonts", all=FALSE); expect_match(printed(ez.setup()), "2 fonts"); expect_equal(runs, 1)
+    # Times New Roman was installed later
+    there = TRUE; local_mocked_bindings(ez.getos=function() "Linux"); printed(ez.setup()); expect_equal(runs, 2)
+    have = RMN; printed(ez.setup()); expect_equal(runs, 2)
+})
+
+test_that("ez.setup offers to install Times New Roman on Debian", {
+    ran = character(); there = FALSE; known = "  Candidate: 3.8.1"; works = TRUE
+    run = function(command, intern=FALSE) {if (intern) return(known); ran <<- c(ran, command); there <<- works}
+    setup = function(answer, terminal=TRUE) {ran <<- character(); printed(ezR:::.setup.times(function() there, function(...) answer, run, terminal))}
+    for (answer in c("", "n")) {out = setup(answer); expect_match(out, "pdf files use Times", all=FALSE); expect_match(out, "apt-get install ttf-mscorefonts-installer", all=FALSE); expect_length(ran, 0)}
+    expect_match(setup("y", terminal=FALSE), "in a terminal", all=FALSE); expect_length(ran, 0)
+    known = "  Candidate: (none)"; expect_match(setup("y"), "contrib", all=FALSE); expect_length(ran, 0)
+    known = "  Candidate: 3.8.1"; works = FALSE; expect_match(setup("y"), "was not installed", all=FALSE)
+    works = TRUE; out = setup("Y "); expect_no_match(out, "not installed"); expect_match(ran, "^(sudo )?apt-get install ttf-mscorefonts-installer$")
+    expect_length(setup("y"), 0); expect_length(ran, 0)
 })
 
 test_that("plots find Times New Roman, also when no fonts were imported", {
