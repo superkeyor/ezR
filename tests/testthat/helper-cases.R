@@ -30,7 +30,7 @@ printed = function(expr) {
     trimws(gsub("\033\\[[0-9;]*m", "", out), "right")
 }
 
-# evaluates on a throwaway device, so rendering errors count too (png: pdf has no Times New Roman without extrafont)
+# evaluates on a throwaway device, so rendering errors count too
 on_device = function(expr) {
     f = tempfile(fileext=".png")
     grDevices::png(f, width=1200, height=1200)

@@ -35,7 +35,7 @@ test_that("devices, layout and scaling", {
     expect_match(printed(ez.export(g)), "Image exported", all=FALSE); ez.pdfoff()
     expect_equal(rawToChar(readBin(f,"raw",4)), "%PDF"); expect_equal(rawToChar(readBin(g,"raw",4)), "%PDF"); expect_gt(file.size(g), 1000)
     expect_equal(ez.rescale01(c(-1,0,3,NA)), c(0,.25,1,NA)); expect_equal(ez.rescale01(c(2,4)), c(.5,1)); expect_equal(ez.rescale01("a"), "a")
-    expect_match(unlist(RMN), "Times New Roman|TT")
+    expect_equal(RMN, "Times New Roman")
 })
 
 test_that("coord_radar draws straight lines", {

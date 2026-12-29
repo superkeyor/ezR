@@ -1,11 +1,20 @@
 # themes, fonts, colors, shapes
 
-#' name of the font Times New Roman, in the way that this system needs it
+#' name of the font Times New Roman, which the plots of ezR use
 #' @examples
 #' RMN
 #' @export
-# from https://github.com/trinker/plotflow/
-RMN = ifelse(Sys.info()["sysname"]=="Windows", windowsFont("Times New Roman"), "Times New Roman")
+RMN = "Times New Roman"
+
+# R finds a font for a pdf file, and on Windows for any plot, only if it is registered in each session.
+# First the fonts that ez.setup imported: extrafont does not replace a font that is registered already.
+.onLoad = function(libname, pkgname) {
+    # a problem with the imported fonts must not keep ezR from loading
+    try(suppressMessages(extrafont::loadfonts(quiet=TRUE)), silent=TRUE)
+    # Times is part of R and of every pdf reader, and looks almost the same
+    if (!RMN %in% names(pdfFonts())) do.call(pdfFonts, stats::setNames(list(pdfFonts()$Times), RMN))
+    if (.Platform$OS.type=="windows" && !RMN %in% names(windowsFonts())) do.call(windowsFonts, stats::setNames(list(windowsFont(RMN)), RMN))
+}
 
 #' draw all point shapes with their numbers, for point.shape or pch
 #' @seealso \code{\link{show.line}}, \code{\link{show.color}}
@@ -319,7 +328,7 @@ ggcook = function() {
 #' @param title.size font size of the title
 #' @param lab.size font size of the axis titles
 #' @param text.size font size of the axis texts
-#' @note R needs the fonts of the computer for Times New Roman, which \code{\link{ez.setup}} imports
+#' @note Before \code{\link{ez.setup}} imported the fonts of the computer, a pdf file has Times, which looks almost the same
 #' @examples
 #' library(ggplot2)
 #' p = ggplot(mtcars, aes(factor(cyl))) + geom_bar()
@@ -333,7 +342,7 @@ theme_apa = function(plot.box = FALSE, title.size = 20, lab.size = 18, text.size
 
 #' APA style for ggplot2 as \code{\link{theme_apa}}, but without a change of the font sizes
 #' @param plot.box TRUE draws a box around the plot, FALSE only the x and y axis
-#' @note R needs the fonts of the computer for Times New Roman, which \code{\link{ez.setup}} imports
+#' @note Before \code{\link{ez.setup}} imported the fonts of the computer, a pdf file has Times, which looks almost the same
 #' @examples
 #' library(ggplot2)
 #' p = ggplot(mtcars, aes(factor(cyl))) + geom_bar()

@@ -2,12 +2,12 @@
 % Please edit documentation in R/plot-theme.R
 \name{RMN}
 \alias{RMN}
-\title{name of the font Times New Roman, in the way that this system needs it}
+\title{name of the font Times New Roman, which the plots of ezR use}
 \usage{
 RMN
 }
 \description{
-name of the font Times New Roman, in the way that this system needs it
+name of the font Times New Roman, which the plots of ezR use
 }
 \examples{
 RMN

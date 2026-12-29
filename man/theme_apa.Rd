@@ -22,7 +22,7 @@ APA style for ggplot2: no background or grid, Times New Roman, and larger text
 The plots of ezR have it by default (theme.apa=TRUE). The size of the legend does not change.
 }
 \note{
-R needs the fonts of the computer for Times New Roman, which \code{\link{ez.setup}} imports
+Before \code{\link{ez.setup}} imported the fonts of the computer, a pdf file has Times, which looks almost the same
 }
 \examples{
 library(ggplot2)

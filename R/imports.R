@@ -10,5 +10,5 @@
 #' @importFrom rlang expr sym syms
 NULL
 
-# column names used in dplyr/ggplot2 calls, and variables set by evaluated code or with(). shell.exec is only on Windows
-utils::globalVariables(c(".", "avgAverage", "id...", "id....", "count", "gradient", "Hessian", "key", "missing_rate", "n", "n.pos", "nonmissing", "orindex", "p", "PC1", "pct", "pct.pos", "pmcrefcount", "se", "shell.exec", "theKey", "theValue", "value", "variable", "zzaa"))
+# column names used in dplyr/ggplot2 calls, and variables set by evaluated code or with(). shell.exec and windowsFont(s) are only on Windows
+utils::globalVariables(c(".", "avgAverage", "id...", "id....", "count", "gradient", "Hessian", "key", "missing_rate", "n", "n.pos", "nonmissing", "orindex", "p", "PC1", "pct", "pct.pos", "pmcrefcount", "se", "shell.exec", "theKey", "theValue", "value", "variable", "windowsFont", "windowsFonts", "zzaa"))

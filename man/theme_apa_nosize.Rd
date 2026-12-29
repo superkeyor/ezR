@@ -13,7 +13,7 @@ theme_apa_nosize(plot.box = FALSE)
 APA style for ggplot2 as \code{\link{theme_apa}}, but without a change of the font sizes
 }
 \note{
-R needs the fonts of the computer for Times New Roman, which \code{\link{ez.setup}} imports
+Before \code{\link{ez.setup}} imported the fonts of the computer, a pdf file has Times, which looks almost the same
 }
 \examples{
 library(ggplot2)

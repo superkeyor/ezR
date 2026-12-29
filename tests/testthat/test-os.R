@@ -156,6 +156,15 @@ test_that("ez.setup imports the fonts once", {
     expect_match(printed(ez.setup()), "2 fonts", all=FALSE); expect_match(printed(ez.setup()), "2 fonts"); expect_equal(runs, 1)
 })
 
+test_that("plots find Times New Roman, also when no fonts were imported", {
+    f = tempfile(); on.exit(unlink(f)); draw = function(device) {device(f); on.exit(dev.off()); print(ez.barplot(iris, "Sepal.Length|Species")); plot(1, main="a", family=RMN)}
+    expect_no_warning(draw(png)); expect_no_warning(draw(pdf))
+    # not readLines, which on Windows stops at a byte 1A
+    bytes = readBin(f, "raw", file.size(f)); expect_true(grepl("/BaseFont /Times", rawToChar(bytes[bytes!=0]), useBytes=TRUE))
+    # a font that is registered already stays
+    was = pdfFonts()[[RMN]]; expect_silent(ezR:::.onLoad()); expect_identical(pdfFonts()[[RMN]], was)
+})
+
 test_that("ez.setup changes only its own lines in the startup file of R", {
     f = tempfile(); on.exit(unlink(f)); mine = c("# mine", "x = 1")
     expect_true(ezR:::.setup.site(f)); block = readLines(f); expect_silent(parse(f)); expect_false(ezR:::.setup.site(f)); expect_equal(readLines(f), block)
