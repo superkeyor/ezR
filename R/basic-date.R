@@ -48,7 +48,7 @@ ez.moment = function(format='%Y-%m-%d_%H-%M-%S') {
 #' ez.date("10/11/2012")                     # "2012-10-11", month first
 #' ez.date("11.10.12", format="%d.%m.%y")    # %y for a year with two digits
 #' # other formats: "%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d", "%Y-%m-%d"
-#' @seealso \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}, \code{\link{ez.time}}
+#' @seealso \code{\link{is.date}}, \code{\link{is.datelike}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 #' @export
 ez.date = function(x,origin="Excel",format="%m/%d/%Y",...) {
     # from R help as.Date()
@@ -98,7 +98,7 @@ ez.date = function(x,origin="Excel",format="%m/%d/%Y",...) {
 #' ez.time(0.7416667, origin="Excel", out.type="time")                  # 17:48:00
 #' ez.time("15:32", out.type="time")                                 # 15:32:00
 #' ez.time("5:20:31 am", format="%I:%M:%S %p", out.type="time")      # 05:20:31. %I is 12 hours, 05 or 5, am or AM are fine
-#' @seealso \code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}
+#' @seealso \code{\link{ez.date}}, \code{\link{is.date}}, \code{\link{is.datelike}}, \code{\link{ez.age}}
 #' @export
 ez.time = function(x,origin='SPSS',format="%H:%M",out.type='numeric',...) {
     if (is.numeric(x)) {
@@ -138,11 +138,11 @@ ez.time = function(x,origin='SPSS',format="%H:%M",out.type='numeric',...) {
 #' @return a single TRUE or FALSE for the whole vector
 #' @examples
 #' x = c("10/11/2012","10/12/2012")
-#' ez.is.date(x)             # FALSE, it is text
-#' ez.is.date(ez.date(x))    # TRUE
-#' @seealso \code{\link{ez.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}, \code{\link{ez.time}}
+#' is.date(x)             # FALSE, it is text
+#' is.date(ez.date(x))    # TRUE
+#' @seealso \code{\link{ez.date}}, \code{\link{is.datelike}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 #' @export
-ez.is.date = function(x) {
+is.date = function(x) {
     # https://stackoverflow.com/a/37062951/2292993
     return( inherits(x, 'Date') )
 }
@@ -153,10 +153,10 @@ ez.is.date = function(x) {
 #' @param ... passed to \code{\link{as.Date}}
 #' @return TRUE or FALSE for each element
 #' @examples
-#' ez.is.date.like(c("10/11/2012","10-12-2012",345), format="%m/%d/%Y")    # TRUE FALSE FALSE
-#' @seealso \code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.age}}, \code{\link{ez.time}}
+#' is.datelike(c("10/11/2012","10-12-2012",345), format="%m/%d/%Y")    # TRUE FALSE FALSE
+#' @seealso \code{\link{ez.date}}, \code{\link{is.date}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 #' @export
-ez.is.date.like = function(x,format="%m/%d/%Y",...) {
+is.datelike = function(x,format="%m/%d/%Y",...) {
     # https://stackoverflow.com/a/37062951/2292993
     result = !is.na( as.Date(as.character(x), format = format, ...) )
     return( result )
@@ -209,7 +209,7 @@ age_calc = function(dob, end.date=Sys.Date(), units='years', precise=TRUE) {
 #' ez.age(x, as.Date("2014-11-22"), precise=FALSE)       # 3 18
 #' ez.age(x, as.Date("2014-11-22"), units='months')
 #' ez.age(x)                                             # until today
-#' @seealso \code{\link{difftime}}, \code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}.
+#' @seealso \code{\link{difftime}}, \code{\link{ez.date}}, \code{\link{is.date}}, \code{\link{is.datelike}}.
 #' In Excel, YEARFRAC is similar
 #' @source This function was developed in part from this response on the R-Help mailing list.
 #' @author Jason P. Becker from package eeptools (slightly modified by Jerry)

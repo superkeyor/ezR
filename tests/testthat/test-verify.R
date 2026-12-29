@@ -49,9 +49,9 @@ test_that("ez.anovas1b: F, p, eta squared, means and Tukey", {
         }
         expect_equal(strsplit(r$means,"\t")[[1]], c(rbind(levels(used$g), sprintf("%.2f",avg))))
     }
-    d = random_data(6); r = quiet(ez.anovas1b(d,"y","g",prefix=9,pe=TRUE)); p = as.numeric(regmatches(r$posthoc_tukey, gregexpr("(?<=\\) )[-.0-9e]+", r$posthoc_tukey, perl=TRUE))[[1]])
+    d = random_data(6); r = quiet(ez.anovas1b(d,"y","g",p.style="raw",pe=TRUE)); p = as.numeric(regmatches(r$posthoc_tukey, gregexpr("(?<=\\) )[-.0-9e]+", r$posthoc_tukey, perl=TRUE))[[1]])
     expect_equal(p, unname(TukeyHSD(aov(y~factor(g),d))[[1]][,4]), tolerance=.02)
-    expect_identical(quiet(ez.anovas1b(d,"y","g",prefix=9)), quiet(ez.anovas1b(d,"y","g",prefix=9)))
+    expect_identical(quiet(ez.anovas1b(d,"y","g",p.style="raw")), quiet(ez.anovas1b(d,"y","g",p.style="raw")))
     # means that differ only after the second digit
     d$y = d$y/1000; m = strsplit(quiet(ez.anovas1b(d,"y","g"))$means,"\t")[[1]][c(FALSE,TRUE)]; expect_false(anyDuplicated(m)>0)
     p = quiet(ez.barplot(d,"y|g",reorder=TRUE,print2scr=FALSE)); expect_equal(levels(p$data$g), names(sort(tapply(d$y,d$g,mean,na.rm=TRUE))))
@@ -87,7 +87,7 @@ test_that("signal detection: Hautus (1995) correction, no sensitivity at chance"
 })
 
 test_that("effect sizes follow from t tests of raw data", {
-    set.seed(1); a = rnorm(20,1); b = rnorm(26,0,2); s = sqrt((19*var(a)+25*var(b))/44); d = (mean(a)-mean(b))/s; es = function(...) quiet(ez.es.t(...))
+    set.seed(1); a = rnorm(20,1); b = rnorm(26,0,2); s = sqrt((19*var(a)+25*var(b))/44); d = (mean(a)-mean(b))/s; es = function(...) quiet(ez.esd(...))
     expect_equal(es(m1=mean(a),s1=sd(a),n1=20,m2=mean(b),s2=sd(b),n2=26), d); expect_equal(es(t=t.test(a,b,var.equal=TRUE)$statistic[[1]],n1=20,n2=26), d)
     # paired, with different standard deviations: d_rm as in Lakens (2013), d_z * sqrt(2(1-r))
     b = .5*a+rnorm(20,0,2); r = cor(a,b); d = mean(a-b)/sd(a-b)*sqrt(2*(1-r))
@@ -97,7 +97,7 @@ test_that("effect sizes follow from t tests of raw data", {
     # equal standard deviations: the same d as for independent groups
     z = as.vector(scale(a)); y = as.vector(scale(b))-.7; expect_equal(es(m1=mean(z),s1=1,m2=mean(y),s2=1,r=cor(z,y)), es(m1=mean(z),s1=1,n1=20,m2=mean(y),s2=1,n2=20))
     expect_equal(round(c(es(t=2.5,n1=20,n2=20), es(m1=10,s1=2,n1=20,m2=8,s2=2.5,n2=22), es(t=2.5,n=20,r=.5), es(m12=1.5,s12=3,r=.5), es(m1=10,s1=2,m2=8,s2=2.5,r=.5)),2), c(.79,.88,.56,.5,.87))
-    expect_error(ez.es.t(t=2,n=20), "from t, n. Give one"); expect_error(ez.es.t(), "from nothing"); expect_error(ez.es.t(t=2,n1=20,n2=20,r=.5), "cannot calculate"); expect_error(ez.es.t(t=2,n=20,r=5), "from -1 to 1")
+    expect_error(ez.esd(t=2,n=20), "from t, n. Give one"); expect_error(ez.esd(), "from nothing"); expect_error(ez.esd(t=2,n1=20,n2=20,r=.5), "cannot calculate"); expect_error(ez.esd(t=2,n=20,r=5), "from -1 to 1")
 })
 
 test_that("ez.2na: text, numbers, own codes, and whole data frames", {
@@ -107,7 +107,7 @@ test_that("ez.2na: text, numbers, own codes, and whole data frames", {
     out = printed(r <- ez.2na(d,"score",na.values=999)); expect_equal(r$score, c(5,NA,NA,NA)); expect_equal(r[-2], d[-2]); expect_match(out, "3 values", all=FALSE)
     r = ez.2na(d,na.values=c(-99,999),print2scr=FALSE); expect_equal(levels(r$f), c("a","b")); expect_equal(r$code, c(NA,"a","b","c")); expect_equal(printed(r2 <- ez.2na(r)), character()); expect_equal(r2, r)
     expect_type(ez.2na(1:3), "integer"); expect_equal(ez.2na(c(TRUE,NA)), c(TRUE,NA)); expect_equal(ez.2na(matrix(c("a","","b","."),2),print2scr=FALSE), matrix(c("a",NA,"b",NA),2)); expect_equal(ez.2na(matrix(c(0,Inf),1),print2scr=FALSE), matrix(c(0,NA),1))
-    x = ez.label.var(ez.label.val(c(1,2,9), c(no=1,yes=2,refused=9)), "Answer"); r = ez.2na(x,na.values=9,print2scr=FALSE); expect_equal(unname(ez.label.val(r)), c("no","yes")); expect_equal(ez.label.var(r), "Answer"); expect_equal(as.vector(r), c(1,2,NA))
+    x = ez.labelvar(ez.labelval(c(1,2,9), c(no=1,yes=2,refused=9)), "Answer"); r = ez.2na(x,na.values=9,print2scr=FALSE); expect_equal(unname(ez.labelval(r)), c("no","yes")); expect_equal(ez.labelvar(r), "Answer"); expect_equal(as.vector(r), c(1,2,NA))
 })
 
 test_that("random numbers of the user go on after a test", {
@@ -224,7 +224,7 @@ test_that("ages, dates and small helpers", {
     days = seq(as.Date("2010-01-31"),as.Date("2012-03-05"),1); expect_true(all(diff(ez.age(rep(days[1],length(days)),days))>-1e-9)); expect_true(all(ez.age(rep(days[1],length(days)),days,units="months")>=0))
     expect_equal(ez.strrev(c("abc","de",NA)), c("cba","ed",NA)); expect_equal(ez.num(c(".5","-.25","1")), c(.5,-.25,1)); expect_equal(ez.colvalues(c("0","007","00")), c("0","7","0"), ignore_attr=TRUE)
     expect_equal(ez.date(1.7e12,"JavaScript"), as.Date("2023-11-14")); expect_equal(ez.date(43831), as.Date("2020-01-01")); expect_equal(ez.date(737791,"Matlab"), as.Date("2020-01-01")); expect_null(attributes(ez.coalesce(c(NA,"a"))))
-    expect_equal(unname(ez.p.apa(c(.05,.01,.001,.0001),prefix=-1)), c("ns","*","**","***"))
+    expect_equal(unname(ez.p(c(.05,.01,.001,.0001),"star")), c("ns","*","**","***"))
 })
 
 test_that("ez.recode equals base R", {

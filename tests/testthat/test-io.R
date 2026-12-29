@@ -10,7 +10,7 @@ test_cases(list(
     spss = function() {
         f = tempfile(fileext=".sav"); on.exit(unlink(f)); file.create(f)
         ez.saves(labelled_df(), f)
-        lapply(list(a2=ez.reads(f), a1=ez.reads(f,atm2fac=1), a3=ez.reads(f,atm2fac=3)), function(d) list(d=as.data.frame(lapply(d,as.character)), attr=lapply(d,function(v) attributes(v)[c("label","labels","levels")])))
+        lapply(list(a2=ez.reads(f), a1=ez.reads(f,labels="number"), a3=ez.reads(f,labels="text")), function(d) list(d=as.data.frame(lapply(d,as.character)), attr=lapply(d,function(v) attributes(v)[c("label","labels","levels")])))
     },
     spss2 = function() {
         f = tempfile(fileext=".sav"); on.exit(unlink(f)); file.create(f)
@@ -21,12 +21,12 @@ test_cases(list(
     spss_codes = function() {
         f = tempfile(fileext=".sav"); on.exit(unlink(f)); file.create(f)
         d = data.frame(id=1:3, empty=NA_real_, when=as.Date("2026-01-01")+0:2)
-        d$sex = ez.label.val(c(0,1,1), c(girl=0,boy=1)); d$rate = ez.label.var(ez.label.val(c(1,5,9), c(low=1,high=5,refused=9)), "Rating")
-        d$fac = factor(c(0,2,2)); d$grp = factor(c("lo","hi","hi")); d$txt = ez.label.val(c("f","m","f"), c(Female="f",Male="m"))
+        d$sex = ez.labelval(c(0,1,1), c(girl=0,boy=1)); d$rate = ez.labelvar(ez.labelval(c(1,5,9), c(low=1,high=5,refused=9)), "Rating")
+        d$fac = factor(c(0,2,2)); d$grp = factor(c("lo","hi","hi")); d$txt = ez.labelval(c("f","m","f"), c(Female="f",Male="m"))
         d$miss = haven::labelled_spss(c(1,2,9), c(yes=1,no=2,refused=9), na_values=9)
         ez.saves(d, f)
         one = function(...) lapply(ez.reads(f, ...), function(v) list(class(v), as.character(v), attr(v,"labels",exact=TRUE), attr(v,"label",exact=TRUE)))
-        list(one(atm2fac=1), one(), one(atm2fac=3), one(atm2fac=1,usrna=FALSE)$miss)
+        list(one(labels="number"), one(), one(labels="text"), one(labels="number",usrna=FALSE)$miss)
     },
     parquet_rds = function() {
         f = tempfile(); g = tempfile(); on.exit(unlink(c(f,g))); d = data.frame(a=1:2,b=c("x","y"))
@@ -56,11 +56,11 @@ test_that("ez.type, ez.edit and ez.resavex pass the file on", {
 
 test_that("options for reading SPSS files", {
     f = tempfile(fileext=".sav"); on.exit(unlink(f)); file.create(f)
-    d = data.frame(ID=1:3, Txt=c("a",""," c")); d$Sex = ez.label.val(c(0,1,1), c(girl=0,boy=1)); d$Long = strrep("x", c(300,2,2)); d$ID = ez.label.var(d$ID, "Number")
+    d = data.frame(ID=1:3, Txt=c("a",""," c")); d$Sex = ez.labelval(c(0,1,1), c(girl=0,boy=1)); d$Long = strrep("x", c(300,2,2)); d$ID = ez.labelvar(d$ID, "Number")
     ez.saves(d,f)
     for (read in list(ez.reads, ez.reads2)) {
-        r = read(f,tolower=TRUE); expect_named(r[1:4], c("id","txt","sex","long")); expect_equal(as.character(r$txt), c("a",NA,"c")); expect_equal(as.character(r$sex), c("0","1","1")); expect_equal(ez.label.val(r$sex), c("0"="girl","1"="boy")); expect_equal(ez.label.var(r)[["id"]], "Number")
-        expect_s3_class(read(f,stringsAsFactors=TRUE)$Txt, "factor"); expect_equal(as.character(read(f,blanks.as.na=FALSE)$Txt), c("a","","c")); expect_type(read(f,atm2fac=1)$Sex, "double"); expect_equal(as.character(read(f,atm2fac=3)$Sex), c("girl","boy","boy"))
+        r = read(f,tolower=TRUE); expect_named(r[1:4], c("id","txt","sex","long")); expect_equal(as.character(r$txt), c("a",NA,"c")); expect_equal(as.character(r$sex), c("0","1","1")); expect_equal(ez.labelval(r$sex), c("0"="girl","1"="boy")); expect_equal(ez.labelvar(r)[["id"]], "Number")
+        expect_s3_class(read(f,stringsAsFactors=TRUE)$Txt, "factor"); expect_equal(as.character(read(f,blanks.as.na=FALSE)$Txt), c("a","","c")); expect_type(read(f,labels="number")$Sex, "double"); expect_equal(as.character(read(f,labels="text")$Sex), c("girl","boy","boy"))
     }
     # read, save, read: nothing changes
     a = ez.reads(f); g = tempfile(fileext=".sav"); on.exit(unlink(g), add=TRUE); ez.saves(a,g); expect_equal(ez.reads(g), a)
@@ -116,13 +116,13 @@ test_that("labels of an SPSS file are right for every way to read it", {
         codes = as.numeric(sort(sample(0:12, sample(3:6,1)))); labs = stats::setNames(codes, paste0("L",codes %% 10))[sample(length(codes), length(codes)-i%%2)]
         x = sample(rep(sample(codes, length(codes)-i%%3), length.out=12)); haven::write_sav(data.frame(v=haven::labelled(x,labs,"V")), f)
         truth = as.character(haven::as_factor(haven::read_sav(f)$v, levels="default"))
-        for (d in list(ez.reads(f), ez.reads(f,atm2fac=1), ez.reads(f,atm2fac=3), ez.reads2(f), ez.reads2(f,atm2fac=1), ez.reads2(f,atm2fac=3), ez.2factor(ez.reads(f)), ez.factorder(ez.reads(f),"v","za")))
-            {r = ez.2label(d)$v; expect_equal(as.character(r), truth); expect_equal(ez.label.var(r), "V")}
+        for (d in list(ez.reads(f), ez.reads(f,labels="number"), ez.reads(f,labels="text"), ez.reads2(f), ez.reads2(f,labels="number"), ez.reads2(f,labels="text"), ez.2factor(ez.reads(f)), ez.factorder(ez.reads(f),"v","za")))
+            {r = ez.2label(d)$v; expect_equal(as.character(r), truth); expect_equal(ez.labelvar(r), "V")}
         # and after it was saved again
         d = ez.reads(f); ez.saves(d,f); expect_equal(ez.reads(f), d)
     }
     # the levels are in the order of the codes, not of the alphabet
-    haven::write_sav(data.frame(v=haven::labelled(c(10,2,1,3),c(never=1,rare=2,some=3,always=10))), f); expect_equal(levels(ez.reads(f,atm2fac=3)$v), c("never","rare","some","always"))
+    haven::write_sav(data.frame(v=haven::labelled(c(10,2,1,3),c(never=1,rare=2,some=3,always=10))), f); expect_equal(levels(ez.reads(f,labels="text")$v), c("never","rare","some","always"))
     # text that is numbers
     haven::write_sav(data.frame(v=haven::labelled(c("1","2","10"),c(one="1",two="2",ten="10"))), f)
     d = ez.reads(f); expect_equal(as.character(ez.2label(d)$v), c("one","two","ten")); ez.saves(d,f); expect_equal(as.character(ez.2label(ez.reads(f))$v), c("one","two","ten"))

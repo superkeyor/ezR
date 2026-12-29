@@ -15,7 +15,7 @@ ez.colsel(df, col = NULL, ...)
 
 ez.colorder(df, ord, col = NULL)
 
-ez.colrn(df, new = NULL, sep = ".", col = NULL)
+ez.colrn(df, new = NULL, sep = "_", col = NULL)
 
 ez.colrm(df, col = NULL, print2scr = TRUE)
 }
@@ -47,9 +47,9 @@ Columns are separated by commas or spaces, several moves by ;
 \cr a function that changes names, such as tolower
 \cr NULL only cleans the names
 \cr After that the names are always cleaned, also those of the columns that are not renamed (with col, only these columns): spaces and punctuation
-become sep, but not at the start and the end, and every name is made unique (a.b, a.b_2). A name that is then empty or starts with a number gets an X before it}
+become sep, but not at the start and the end, and every name is made unique (a_b, a_b_2). A name that is then empty or starts with a number gets an X before it}
 
-\item{sep}{what cleaning writes instead of spaces and punctuation, including . and _: "." makes age.years of age_years, "_" the reverse}
+\item{sep}{what cleaning writes instead of spaces and punctuation, including . and _: "_" makes Sepal_Length of Sepal.Length, "." the reverse}
 
 \item{print2scr}{print what is deleted, and which names do not exist}
 }
@@ -92,11 +92,12 @@ names(ez.colorder(iris, "za", col=1:2))    # Petal.Length Petal.Width Species Se
 names(ez.colrn(mtcars, c(wt="weight", cyl="cylinders")))
 names(ez.colrn(data.frame(a=1, b=2), c("x","y")))
 names(ez.colrn(iris, tolower))
-names(ez.colrn(iris, function(name) gsub("Sepal", "S", name)))
+names(ez.colrn(iris, function(name) gsub("Sepal", "S", name)))    # "S_Length" "S_Width" etc
 d = data.frame("Age (Years)"=1, "a b"=2, "a-b"=3, check.names=FALSE)
-names(ez.colrn(d))                         # "Age.Years" "a.b" "a.b_2"
-names(ez.colrn(d, tolower, sep="_"))       # "age_years" "a_b" "a_b_2"
-names(ez.colrn(d, c("a b"="my text")))     # "Age.Years" "my.text" "a.b"
+names(ez.colrn(d))                         # "Age_Years" "a_b" "a_b_2"
+names(ez.colrn(d, tolower))                # "age_years" "a_b" "a_b_2"
+names(ez.colrn(d, c("a b"="my text")))     # "Age_Years" "my_text" "a_b"
+names(ez.colrn(d, sep="."))                # "Age.Years" "a.b" "a.b_2"
 
 names(ez.colrm(airquality, c("Month","Day")))
 names(ez.colrm(airquality, "Ozone:Wind"))
@@ -117,7 +118,7 @@ Other data transformation functions:
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.label.var]{ez.label.var()}},
+\code{\link[=ez.labelvar]{ez.labelvar()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
 \code{\link[=ez.replace]{ez.replace()}},

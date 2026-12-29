@@ -4,12 +4,12 @@
 \alias{ez.notify}
 \title{send a notification to your iPhone, eg, when a long job is done}
 \usage{
-ez.notify(message, title = NULL)
+ez.notify(title, body = NULL)
 }
 \arguments{
-\item{message}{text}
+\item{title}{text}
 
-\item{title}{default NULL, shown above the message}
+\item{body}{default NULL, more text below the title}
 }
 \value{
 TRUE if it was sent, invisibly. If not, there is a warning instead of an error, to not lose the job that is done
@@ -18,6 +18,8 @@ TRUE if it was sent, invisibly. If not, there is a warning instead of an error, 
 send a notification to your iPhone, eg, when a long job is done
 }
 \details{
+If the author's program notify is installed, it sends the message, encrypted and with its own keys. Otherwise:
+
 It uses the free app Bark (<https://bark.day.app>), without an account. The app shows an address like
 https://api.day.app/KEY/..., where KEY is the key of your phone.
 
@@ -31,6 +33,6 @@ The message goes through the servers of Bark and Apple, so do not send data or n
 \examples{
 \dontrun{
 ez.notify('Job done')
-ez.notify('Model 3 failed', title='Simulation')
+ez.notify('Simulation', 'Model 3 failed')
 }
 }

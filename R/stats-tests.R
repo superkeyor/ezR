@@ -47,7 +47,7 @@
     result[] = lapply(result,unlist)
     # p.adjust corrects only for the tests with a non-NA p
     for (method in pmethods) result[[method]] = stats::p.adjust(result[['p']],method=method)
-    labels = ez.label.var(df); ylbl = labels[result$y]; xlbl = labels[result$x]
+    labels = ez.labelvar(df); ylbl = labels[result$y]; xlbl = labels[result$x]
     result$ylbl = rep(if (is.null(ylbl)) '' else ylbl, length.out=nrow(result))
     result$xlbl = rep(if (is.null(xlbl)) '' else xlbl, length.out=nrow(result))
     result$orindex = seq_len(nrow(result))
@@ -188,7 +188,7 @@
 #' @param covar covariates, evaluated by \code{\link{ez.colsel}}. NULL=none
 #' @param reportF include F in the printed list of means
 #' @param pmethods methods to correct p for the number of tests in this call, see \code{\link{p.adjust.methods}}. Each one gives a column
-#' @param prefix format of p, passed to \code{\link{ez.p.apa}}
+#' @param p.style how p is written, see \code{\link{ez.p}}
 #' @param ... passed to \code{\link[stats]{aov}}
 #' @inheritParams ez.lms
 #' @return a data frame with a row for each test, sorted by p, invisibly. A list of data frames if there are several y and several x
@@ -208,7 +208,8 @@
 #' r[c("y","x","p","petasq2","bonferroni")]
 #' @seealso \code{\link{ez.lms}} for a numeric x, \code{\link{ez.fishers}} for a categorical y, \code{\link{ez.barplot}}
 #' @export
-ez.anovas1b = function(df,y,x=NULL,covar=NULL,report=TRUE,reportF=FALSE,view=FALSE,plot=FALSE,cols=3,pmethods=c('bonferroni','fdr'),point.size=10,point.shape=16,lab.size=18,text.size=16,error=TRUE,prefix=2,pe=FALSE,...) {
+ez.anovas1b = function(df,y,x=NULL,covar=NULL,report=TRUE,reportF=FALSE,view=FALSE,plot=FALSE,cols=3,pmethods=c('bonferroni','fdr'),point.size=10,point.shape=16,lab.size=18,text.size=16,error=TRUE,p.style='p',pe=FALSE,...) {
+    .choice(p.style, c('value','sign','p','star','raw'))
     v = .test.vars(df, y, x, covar, forms=c("y|x","y|x+a+b"))
     y = v$y; x = v$x; covar = v$covar
     args = .args(ez.anovas1b, environment(), ...)
@@ -255,7 +256,7 @@ ez.anovas1b = function(df,y,x=NULL,covar=NULL,report=TRUE,reportF=FALSE,view=FAL
                 total=sum(n),
                 counts=paste0(sprintf('%s, %d',names(n),n),collapse='; '),
                 raw.adj.mean.sd=paste0(sprintf('%.2f \u00b1 %.2f',avg,dev),collapse='\t'),
-                posthoc_tukey=paste0('(',names(ph$test$tstat),') ', ez.p.apa(ph$test$pvalues,prefix=prefix,pe=pe),'; ',collapse=''),
+                posthoc_tukey=paste0('(',names(ph$test$tstat),') ', ez.p(ph$test$pvalues,p.style=p.style,pe=pe),'; ',collapse=''),
                 uniques_drop_na.x=length(unique(original[[x]])),
                 nlevels.x=nlevels(original[[x]])),
                 .describe(original[[y]],'y'))
@@ -264,12 +265,12 @@ ez.anovas1b = function(df,y,x=NULL,covar=NULL,report=TRUE,reportF=FALSE,view=FAL
 
     report.anova = function(r) {
         show = function(...) ez.pprint(sprintf(...),color='cyan')
-        p0 = ez.p.apa(r$p,prefix=0,pe=pe)
+        p0 = ez.p(r$p,p.style='value',pe=pe)
         show(paste0('levels: %s\n','aov(%s): %s\t%s'), r$lvls, r$model, r$raw.adj.mean.sd, if (reportF) sprintf('%.2f\t%s',r$F,p0) else p0)
         show('Tukey: %s', r$posthoc_tukey)
         show(' Data available for %d participants (%s).', r$total, r$counts)
         # https://stackoverflow.com/a/13353595/2292993
-        show('aov(%s): F(%s) = %.2f, MSE = %.2f, %s, %s = %s', r$model, r$dof, r$F, r$MSE, ez.p.apa(r$p,prefix=prefix,pe=pe),
+        show('aov(%s): F(%s) = %.2f, MSE = %.2f, %s, %s = %s', r$model, r$dof, r$F, r$MSE, ez.p(r$p,p.style=p.style,pe=pe),
             if (is.null(covar)) 'etasq2' else 'partial etasq2', sub('^0','',sprintf("%.2f", r$petasq2)))
     }
 
@@ -429,8 +430,8 @@ ez.lms = function(df,y,x=NULL,covar=NULL,by=NULL,report=TRUE,model=c('lm', 'lmro
     report.lm = function(r) {
         # p of lm, followed by those of the robust models
         ps = function(value) {
-            robust = lapply(paste0(value,c('.lmrob','.lmRob','.rlm')), function(col) if (col %in% names(r)) ez.p.apa(r[[col]],prefix=0,pe=pe))
-            do.call(paste, c(list(ez.p.apa(r[[value]],prefix=2,pe=pe)), .compact(robust), sep=', '))
+            robust = lapply(paste0(value,c('.lmrob','.lmRob','.rlm')), function(col) if (col %in% names(r)) ez.p(r[[col]],p.style='value',pe=pe))
+            do.call(paste, c(list(ez.p(r[[value]],p.style='p',pe=pe)), .compact(robust), sep=', '))
         }
         ez.pprint(sprintf('lm(%s): n = %d, P r = %.2f, %s; SP r = %.2f, %s', r$model, r$n, r$r.partial, ps('p.partial'), r$r.spartial, ps('p.spartial')),color='cyan')
     }
@@ -490,7 +491,7 @@ ez.logistics = function(df,y,x=NULL,covar=NULL,report=TRUE,view=FALSE,plot=FALSE
     }
 
     # todo: format as APA
-    report.glm = function(r) ez.pprint(sprintf('glm(%s): OR = %.2f, %s', r$model, r$odds_ratio, ez.p.apa(r$p,prefix=2,pe=pe)),color='cyan')
+    report.glm = function(r) ez.pprint(sprintf('glm(%s): OR = %.2f, %s', r$model, r$odds_ratio, ez.p(r$p,p.style='p',pe=pe)),color='cyan')
 
     .run.tests(ez.logistics, args, 'y', getStats, report.glm, function(r) log2(r$odds_ratio), "log2(Odds Ratio)")
 }
@@ -541,7 +542,7 @@ ez.fishers = function(df,y,x=NULL,report=TRUE,view=FALSE,plot=FALSE,pmethods=c('
                 # OR only exist for 2x2 table
                 odds_ratio=if (is.null(m$estimate)) NA else m$estimate,
                 counts=toString(text,width=width), total=sum(counts),
-                posthoc_fisher=paste0('(',ph$Comparison,') ', ez.p.apa(ph$p.adj.Fisher,prefix=2,pe=pe), ', ', ez.p.apa(ph$p.adj.Chisq,prefix=0,pe=pe), collapse='; '))
+                posthoc_fisher=paste0('(',ph$Comparison,') ', ez.p(ph$p.adj.Fisher,p.style='p',pe=pe), ', ', ez.p(ph$p.adj.Chisq,p.style='value',pe=pe), collapse='; '))
         })
     }
 
@@ -549,7 +550,7 @@ ez.fishers = function(df,y,x=NULL,report=TRUE,view=FALSE,plot=FALSE,pmethods=c('
     report.fisher = function(r) {
         show = function(...) ez.pprint(sprintf(...),color='cyan')
         # sprintf('%.2e',NA) OK
-        show('fisher.test(%s,%s): OR = %.2e\t%s\t\tX2 = %.2f\t%s', r$y, r$x, r$odds_ratio, ez.p.apa(r$p,prefix=2,pe=pe), r$chisq, ez.p.apa(r$p.chisq,prefix=0,pe=pe))
+        show('fisher.test(%s,%s): OR = %.2e\t%s\t\tX2 = %.2f\t%s', r$y, r$x, r$odds_ratio, ez.p(r$p,p.style='p',pe=pe), r$chisq, ez.p(r$p.chisq,p.style='value',pe=pe))
         show('FDR (fisher,chisq): %s', r$posthoc_fisher)
         show(' Data available for %d participants %s', r$total, r$counts)
     }

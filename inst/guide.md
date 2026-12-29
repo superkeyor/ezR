@@ -47,18 +47,18 @@ A variable label describes a column ("Age in years"), value labels describe its 
 ```r
 # an example file, yours comes from SPSS
 s = data.frame(sex=c(1,2,2,1,2,1,1,2), mood=c(1,2,3,3,2,1,2,3), age=c(19,25,31,42,28,37,33,24))
-s = ez.label.var(s, c("Age in years"="age", "Mood today"="mood"))
-s$sex = ez.label.val(s$sex, c(male=1, female=2)); s$mood = ez.label.val(s$mood, c(bad=1, ok=2, good=3))
+s = ez.labelvar(s, c("Age in years"="age", "Mood today"="mood"))
+s$sex = ez.labelval(s$sex, c(male=1, female=2)); s$mood = ez.labelval(s$mood, c(bad=1, ok=2, good=3))
 ez.saves(s, file.path(folder, "survey.sav"))
 
 # 1. read: columns with value labels become factors of codes (1, 2), with the labels attached
 s = ez.reads(file.path(folder, "survey.sav"))
-ez.label.var(s); ez.label.val(s$sex)                      # show the labels
+ez.labelvar(s); ez.labelval(s$sex)                      # show the labels
 
 # 2. clean, with functions that keep the labels
 s = ez.select(s, age>20)
 s = ez.recode(s, "mood", "1=0; 2:3=1")                    # new codes: the old value labels are removed
-s$mood = ez.label.val(s$mood, c(bad=0, fine=1))           # so set new ones
+s$mood = ez.labelval(s$mood, c(bad=0, fine=1))           # so set new ones
 
 # 3. test with the codes, convert where it is needed
 r = ez.anovas1b(s, "age|sex")
@@ -69,9 +69,9 @@ pp = ez.barplot(ez.2label(s), "age|sex")                  # male, female instead
 ez.saves(s, file.path(folder, "clean.sav"))
 ```
 
-- **Do not lose labels**: `d[rows,]`, `subset`, `merge` and `na.omit` drop them without a message. `ez.select(d, age>20)`, `ez.sort(d, age)`, `dplyr::left_join` and `ez.dropna(d)` keep them. `ez.guide("ez.label.var")` has the whole list.
-- **Put them back**: after `rbind` or `dplyr::bind_rows`, use `d2 = ez.label.copy(d2, d)` directly after that step. Not later from the original data: after `ez.recode` the old labels are wrong for the new codes.
-- **After your own calculation** with codes, such as `d$mood = d$mood + 1`, the old value labels stay but no longer fit. Set them again with `ez.label.val`.
+- **Do not lose labels**: `d[rows,]`, `subset`, `merge` and `na.omit` drop them without a message. `ez.select(d, age>20)`, `ez.sort(d, age)`, `dplyr::left_join` and `ez.dropna(d)` keep them. `ez.guide("ez.labelvar")` has the whole list.
+- **Put them back**: after `rbind` or `dplyr::bind_rows`, use `d2 = ez.labelcp(d2, d)` directly after that step. Not later from the original data: after `ez.recode` the old labels are wrong for the new codes.
+- **After your own calculation** with codes, such as `d$mood = d$mood + 1`, the old value labels stay but no longer fit. Set them again with `ez.labelval`.
 - **Convert**: `ez.2label` gives male, female, for plots and tables. `ez.2value` gives numbers, for means and sums: name the columns, `ez.2value(d, c("mood","sex"))`, otherwise it changes all, also text. `ez.2factor` gives a factor of codes, for groups in your own `lm` or ggplot.
 - Excel and csv files cannot hold labels. Use `ez.saves` (SPSS) or `ez.saver` (R).
 

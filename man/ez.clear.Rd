@@ -2,21 +2,22 @@
 % Please edit documentation in R/os.R
 \name{ez.clear}
 \alias{ez.clear}
-\title{clear the console, delete all variables and close the plot, or only one of these}
+\title{clear the console, delete all variables and close the plot, or only some of these}
 \usage{
-ez.clear(area = 0)
+ez.clear(area = "all", var = NULL)
 }
 \arguments{
-\item{area}{0 (default)=all three, 1=console, 2=all variables of the workspace, except those that start with a dot, 3=plot,
-\cr or the names of variables to delete: 'var', c('var1','var2')}
+\item{area}{"all" three, or one or two of "console", "vars" and "plot". "vars" are all variables of the workspace, except those that start with a dot}
+
+\item{var}{the names of variables: deletes only these, and area is ignored}
 }
 \description{
-clear the console, delete all variables and close the plot, or only one of these
+clear the console, delete all variables and close the plot, or only some of these
 }
 \examples{
 \dontrun{
 ez.clear()               # also deletes all variables
-ez.clear(1)
-ez.clear(c('x','y'))
+ez.clear("console")
+ez.clear(var=c("x","y"))
 }
 }

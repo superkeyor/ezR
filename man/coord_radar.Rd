@@ -17,5 +17,5 @@ coord_radar(theta = "x", start = 0, direction = 1)
 coordinate system of a radar plot, for ggplot2, with straight lines between the points
 }
 \seealso{
-\code{\link{ez.radarmap}}, \code{\link[ggplot2]{coord_polar}}
+\code{\link{ez.radarplot}}, \code{\link[ggplot2]{coord_polar}}
 }

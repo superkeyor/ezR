@@ -61,5 +61,5 @@ test_that("correlations, z scores, effect sizes and d'", {
     # hits 10 of 15, false alarms 3 of 15
     same(ez.dprime(10,3,5,12,adjusted=FALSE)$dprime, qnorm(10/15)-qnorm(3/15))
     t = t.test(mpg~am, mtcars, var.equal=TRUE); s = split(mtcars$mpg, mtcars$am)
-    d = quiet(ez.es.t(m1=mean(s[[1]]),s1=sd(s[[1]]),n1=19,m2=mean(s[[2]]),s2=sd(s[[2]]),n2=13)); same(d, quiet(ez.es.t(t=t$statistic,n1=19,n2=13)))
+    d = quiet(ez.esd(m1=mean(s[[1]]),s1=sd(s[[1]]),n1=19,m2=mean(s[[2]]),s2=sd(s[[2]]),n2=13)); same(d, quiet(ez.esd(t=t$statistic,n1=19,n2=13)))
 })

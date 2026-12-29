@@ -111,7 +111,7 @@ ez.scale = function(x, col=NULL, center = TRUE, scale = TRUE) {
     .each.col(x, col, function(e) {
         if (!is.numeric(e)) stop("input x must be numeric")
         # not codes any more
-        .put.labels(as.vector(base::scale(e,center=center,scale=scale)), NULL, ez.label.var(e))
+        .put.labels(as.vector(base::scale(e,center=center,scale=scale)), NULL, ez.labelvar(e))
     })
 }
 
@@ -121,18 +121,18 @@ ez.z = ez.scale
 
 #' residuals of a fitted model, as z scores by default
 #' @param model a fitted model, eg, from lm()
-#' @param method 1=z scores of the residuals, 2=residuals as they are, 3=\code{\link[stats]{rstandard}}
+#' @param method "z"=z scores of the residuals, "raw"=residuals as they are, "standard"=\code{\link[stats]{rstandard}}
 #' @return a vector
 #' @note The names in SPSS (linear regression, save, residuals):
-#' \cr method 2 = unstandardized residual, and method 1 = its z score
-#' \cr method 3 = studentized residual, the same as \code{\link[MASS]{stdres}}. It is very close to method 1
+#' \cr "raw" = unstandardized residual, and "z" = its z score
+#' \cr "standard" = studentized residual, the same as \code{\link[MASS]{stdres}}. It is very close to "z"
 #' \cr see \href{https://stackoverflow.com/q/40062482/2292993}{https://stackoverflow.com/q/40062482/2292993}
 #' @examples
 #' ez.zresid(lm(mpg~wt, mtcars))
 #' @seealso \code{\link{ez.zresidize}}
 #' @export
-ez.zresid = function(model,method=1) {
-    switch(method, as.vector(scale(resid(model),center=TRUE,scale=TRUE)), resid(model), stats::rstandard(model))
+ez.zresid = function(model,method='z') {
+    switch(.choice(method, c('z','raw','standard')), z=as.vector(scale(resid(model),center=TRUE,scale=TRUE)), raw=resid(model), standard=stats::rstandard(model))
 }
 
 #' remove the effect of covariates from variables: each becomes its residuals, under the same name
@@ -157,7 +157,7 @@ ez.zresidize = function(df,col,covar,model='lm',scale=TRUE,...){
         if (scale) tmp = as.vector(scale(tmp,center=TRUE,scale=TRUE))
         lost = sum(is.na(tmp)) - sum(is.na(df[[col]]))
         if (lost>0) ez.pprint(sprintf('%d cases of column %s lost due to missing covariates', lost, col))
-        df[[col]] = ez.label.var(tmp, ez.label.var(df[[col]]))
+        df[[col]] = ez.labelvar(tmp, ez.labelvar(df[[col]]))
     } # end for
     return(df)
 }
@@ -222,7 +222,7 @@ ez.boxcox = function (x, col=NULL, na.rm = FALSE, plot = TRUE, print2scr = TRUE,
         done = sprintf(if (lambda<0) 'Modified Tukey transformation (-1*car::basicPower), lambda %f' else 'Tukey transformation (car::basicPower), lambda %f',lambda)
     }
     # not codes any more
-    out = .put.labels(out, NULL, ez.label.var(x))
+    out = .put.labels(out, NULL, ez.labelvar(x))
     if (print2scr) cat(bc$text, 'Done! ', done, '\n', sep='')
 
     if (plot) {

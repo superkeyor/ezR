@@ -14,7 +14,7 @@ ez.countplot(
   title.size = 20,
   n.size = 5.5,
   n.angle = 0,
-  n.type = 3,
+  n.type = NULL,
   width = 0.7,
   ylab = NULL,
   xlab = NULL,
@@ -50,7 +50,7 @@ ez.countplot(
 
 \item{n.angle}{angle of this text}
 
-\item{n.type}{what this text shows for stack (and for fill): 1 = n (pct); 2 = pct (n); 3 = n and pct in parentheses (pct and n); 4 = pct and n in parentheses (n and pct)}
+\item{n.type}{what this text shows: "n" as (5), "pct" as 20\%, "n.pct" as 5 (20\%), "pct.n" as 20\% (5). NULL="n.pct" for stack and "pct.n" for fill}
 
 \item{width}{width of the bars}
 

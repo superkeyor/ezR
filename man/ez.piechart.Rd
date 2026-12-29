@@ -13,7 +13,7 @@ ez.piechart(
   colors = ez.palette("Zhu"),
   alpha = 1,
   n.size = 5.5,
-  n.type = 3,
+  n.type = "pct.n",
   n.angle = 0,
   ylab = "",
   xlab = "",
@@ -43,7 +43,7 @@ ez.piechart(
 
 \item{n.size}{font size of the counts and percentages, 0 to hide}
 
-\item{n.type}{what this text shows: 1 = pct; 2 = n; 3 = pct (n); 4 = n (pct)}
+\item{n.type}{what this text shows: "n" as (5), "pct" as 20\%, "n.pct" as 5 (20\%), "pct.n" as 20\% (5)}
 
 \item{n.angle}{angle of this text}
 

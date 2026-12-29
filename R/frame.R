@@ -156,7 +156,7 @@ ez.2long = function(df, id, indexname, measure, index=NULL, drop=NULL, sep='_', 
     if (print2scr) ez.pprint(paste0(sprintf('%s = %s', names(found), vapply(found, toString, '')), collapse='\n'))
 
     n = nrow(df)
-    result = ez.label.copy(df[rep(seq_len(n),length(index)),keep,drop=FALSE], df)
+    result = ez.labelcp(df[rep(seq_len(n),length(index)),keep,drop=FALSE], df)
     row.names(result) = NULL
     result[[indexname]] = rep(if (is.numeric(index)) index else factor(index,unique(index)), each=n)
     for (m in names(found)) {
@@ -170,7 +170,7 @@ ez.2long = function(df, id, indexname, measure, index=NULL, drop=NULL, sep='_', 
             ez.pprint(sprintf('%s: the value labels are removed, because %s have different ones for the same value', m, toString(cols)), 'red')
             labs = NULL
         }
-        result[[m]] = .put.labels(value, labs, ez.label.var(df[[cols[1]]]))
+        result[[m]] = .put.labels(value, labs, ez.labelvar(df[[cols[1]]]))
     }
     result
 }
@@ -206,7 +206,7 @@ ez.2wide = function(df, id, indexname, measure=NULL, drop=NULL, sep='_'){
     varying = setdiff(names(result), id)
     varying = varying[!vapply(varying, function(col) identical(as.character(df[[col]]), as.character(result[[col]])[match(key,key[first])]), TRUE)]
     if (length(varying)) warning(sprintf('%s differs within %s, the first value is used. Add it to measure to keep all, or to drop', toString(varying), paste(id,collapse=' + ')))
-    result = ez.label.copy(result, df)
+    result = ez.labelcp(result, df)
     row.names(result) = NULL
 
     index = df[[indexname]]
@@ -215,7 +215,7 @@ ez.2wide = function(df, id, indexname, measure=NULL, drop=NULL, sep='_'){
         for (m in measure) {
             name = paste0(m,sep,i)
             if (name %in% names(result)) stop(sprintf('there is already a column %s', name))
-            result[[name]] = ez.label.copy(df[[m]][rows], df[[m]])
+            result[[name]] = ez.labelcp(df[[m]][rows], df[[m]])
         }
     }
     result
@@ -377,7 +377,7 @@ ez.duplicated = function(x, col=NULL, vec=TRUE, vecgroup=FALSE, dim=1, incompara
 # [ loses the labels
 .pick = function(x, keep, dim) {
     if (is.data.frame(x) && dim==2) return(x[which(keep)])
-    ez.label.copy(if (is.data.frame(x)) x[which(keep),,drop=FALSE] else x[which(keep)], x)
+    ez.labelcp(if (is.data.frame(x)) x[which(keep),,drop=FALSE] else x[which(keep)], x)
 }
 
 #' @rdname ez.duplicated
@@ -594,5 +594,5 @@ ez.match = function(df, col, values, nomatch=0, all=FALSE, print2scr=TRUE) {
         if (print2scr && left.out>0) ez.pprint(sprintf('%d more rows have one of these values. all=TRUE gives all rows', left.out))
     }
     # selecting rows loses the labels
-    ez.label.copy(df[rows,,drop=FALSE], df)
+    ez.labelcp(df[rows,,drop=FALSE], df)
 }

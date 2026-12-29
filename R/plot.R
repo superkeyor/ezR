@@ -70,7 +70,7 @@ ggpass = function(pp){
 #' @param reorder whether to sort x by the means shown
 #' @param reorder.direction 'az' from the smallest to the largest mean, 'za' the reverse
 #' @param signif  add brackets with the posthoc tests, only for "y|x" with or without covariates
-#' @param prefix how p is written at the brackets: -1 as stars (****,***,**,*,ns), 0 as .003, 1 as = .003, 2 as p = .003, see \code{\link{ez.p.apa}}
+#' @param p.style how p is written at the brackets: "star" (****,***,**,*,ns), "value" (.003), "sign" (= .003), "p" (p = .003), "raw" (not rounded), see \code{\link{ez.p}}
 #' @param pe how p < .001 is written: TRUE like 3.14e-04, FALSE as < .001 or < .0001
 #' @param showns TRUE shows all brackets, FALSE only those with p <= .05
 #' @param comparisons which pairs of groups get a bracket: a list of vectors with two names or two numbers of groups.
@@ -78,7 +78,7 @@ ggpass = function(pp){
 #'   e.g., comparisons = list(c("compact", "pickup"), c("subcompact", "suv"))
 #' @param annotations text at each bracket. NULL=p values or stars of the posthoc tests, eg,
 #'   annotations = c("First", "Second"), formatC(0.92, digits=1)
-#' @param map_signif_level has no effect, because the text is already in annotations. Use prefix=-1 for stars
+#' @param map_signif_level has no effect, because the text is already in annotations. Use p.style="star" for stars
 #' @param y_position y positions of the brackets. NULL=automatic
 #' @param xmin,xmax positions of the left and right ends of the brackets. NULL=automatic
 #' @param margin_top distance between the highest value and the first bracket, as a fraction of the total height
@@ -98,14 +98,14 @@ ggpass = function(pp){
 #' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
 #' @examples
 #' ez.barplot(iris, "Sepal.Length|Species")
-#' ez.barplot(iris, "Sepal.Length|Species+Petal.Width", prefix=2)    # adjusted means, p as text
+#' ez.barplot(iris, "Sepal.Length|Species+Petal.Width", p.style="p")    # adjusted means, p as text
 #' ez.barplot(mtcars, "mpg|cyl am", zlab="Transmission", ylimits=c(0,35))
 #' @seealso \code{\link{ez.lineplot}}, \code{\link{ez.violinplot}}, \code{\link{ez.anovas1b}}, \code{\link{ez.palette}}, \code{\link{ez.gallery}}
 #' @export
 ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,bar.width=0.7,error.size=0.7,error.gap=0.7,error.width=0.3,error.direction='both',ylimits=NULL,ybreaks=NULL,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,print2scr=TRUE,
     point=FALSE,point.jitter=0.15,point.size=1.5,point.alpha=1,point.color='grey55',theme.apa=TRUE,
     reorder=FALSE,reorder.direction='az',
-    signif=TRUE,prefix=-1,pe=TRUE,showns=FALSE,comparisons=NULL,annotations=NULL,map_signif_level=FALSE,y_position=NULL,xmin=NULL,xmax=NULL,margin_top=0.1,step_increase=0.5,extend_line=0,tip_length=0.15,size=0.5,textsize=3.88,family="",vjust2=0.4,parse=FALSE,manual=FALSE,orientation=NA,na.rm=TRUE,...) {
+    signif=TRUE,p.style='star',pe=TRUE,showns=FALSE,comparisons=NULL,annotations=NULL,map_signif_level=FALSE,y_position=NULL,xmin=NULL,xmax=NULL,margin_top=0.1,step_increase=0.5,extend_line=0,tip_length=0.15,size=0.5,textsize=3.88,family="",vjust2=0.4,parse=FALSE,manual=FALSE,orientation=NA,na.rm=TRUE,...) {
     data = substitute(df)    # before df is changed
     v = .cmd(cmd, c("y|x","y|x z","y|x z a","y|x+a+b"), df)
     several = !is.null(v$z)
@@ -125,7 +125,7 @@ ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,
 
     brackets = NULL
     if (signif) {
-        res = ez.anovas1b(df,v$y,v$x,v$covar,report=FALSE,view=FALSE,plot=FALSE,error=TRUE,prefix=prefix,pe=pe)
+        res = ez.anovas1b(df,v$y,v$x,v$covar,report=FALSE,view=FALSE,plot=FALSE,error=TRUE,p.style=p.style,pe=pe)
         ## "(L2 - L1) p = .95; (L3 - L1) p < .001; (L3 - L2) p = 1.00; "
         # if (is.null(annotations)) {annotations = stringr::str_extract_all(res$posthoc_tukey,'p [=\\<] \\d*\\.\\d+')[[1]]}
         # (Join website/promote organization - Promiting an even) 8.90e-04; (Selling a product - Donation appeal) .78;
@@ -133,12 +133,12 @@ ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,
         pairs = lapply(seq_len(nrow(lvls)), function(r) lvls[r,])
         if (is.null(comparisons)) comparisons = pairs
         if (is.null(annotations)) {
-            # with any prefix: .011, < .001, = .011, p = .011, 3.22e-04, ***, ns
+            # with any p.style: .011, < .001, = .011, p = .011, 3.22e-04, ***, ns
             ptext = '\\) ((?:p )?(?:[=<] )?[\\w.*+-]+);'
             annotations = stringr::str_match_all(res$posthoc_tukey,ptext)[[1]][,2]
             if (!showns) {
                 # re-calculate p values to remove non-siginificant ones
-                res = ez.anovas1b(df,v$y,v$x,v$covar,report=FALSE,view=FALSE,plot=FALSE,error=TRUE,prefix=9,pe=TRUE)
+                res = ez.anovas1b(df,v$y,v$x,v$covar,report=FALSE,view=FALSE,plot=FALSE,error=TRUE,p.style='raw',pe=TRUE)
                 # should have only p values in numbers or scientific notations (+ for 0.00e+00)
                 annotations2 = stringr::str_match_all(res$posthoc_tukey,ptext)[[1]][,2]
                 annotations2 = ez.num(annotations2,force=TRUE)
@@ -419,7 +419,7 @@ ez.rescale01 = function (x) {
         # scale all postive to max of 1
         if (max(x, na.rm=TRUE)!=0) {x = x/max(x, na.rm=TRUE)}
         # not codes any more
-        result = .put.labels(x, NULL, ez.label.var(x))
+        result = .put.labels(x, NULL, ez.labelvar(x))
     } else {
         result = x
     }
@@ -430,7 +430,7 @@ ez.rescale01 = function (x) {
 #' @param theta variable mapped to the angle, "x" or "y"
 #' @param start where the first variable starts, in radians from 12 o'clock
 #' @param direction 1, clockwise; -1, anticlockwise
-#' @seealso \code{\link{ez.radarmap}}, \code{\link[ggplot2]{coord_polar}}
+#' @seealso \code{\link{ez.radarplot}}, \code{\link[ggplot2]{coord_polar}}
 #' @export
 coord_radar = function (theta = "x", start = 0, direction = 1)
 {
@@ -457,10 +457,10 @@ coord_radar = function (theta = "x", start = 0, direction = 1)
 #' @param line.style NULL makes all lines solid, any other value gives each group its line type
 #' @return a ggplot object
 #' @examples
-#' ez.radarmap(iris, "Species")
+#' ez.radarplot(iris, "Species")
 #' @references \href{http://www.cmap.polytechnique.fr/~lepennec/R/Radar/RadarAndParallelPlots.html}{Erwan Le Pennec - CMAP}
 #' @export
-ez.radarmap = function(df, id, stats="mean", line.width=1, xangle=0, text.size=0.8, facet=FALSE, facet.text.size=1, color=id, line.style=NULL){
+ez.radarplot = function(df, id, stats="mean", line.width=1, xangle=0, text.size=0.8, facet=FALSE, facet.text.size=1, color=id, line.style=NULL){
     by = sym(id)
     # geom_polygon connects together, no fill
     # geom_line draw legend (the legend by polygon is hallow)
@@ -559,7 +559,7 @@ ez.wherena = function(df,id=NULL,color="red",xangle=270,basesize=9,xsize=1,ysize
 #' @param title.size font size of the title
 #' @param n.size font size of the counts and percentages, 0 to hide
 #' @param n.angle angle of this text
-#' @param n.type what this text shows for stack (and for fill): 1 = n (pct); 2 = pct (n); 3 = n and pct in parentheses (pct and n); 4 = pct and n in parentheses (n and pct)
+#' @param n.type what this text shows: "n" as (5), "pct" as 20\%, "n.pct" as 5 (20\%), "pct.n" as 20\% (5). NULL="n.pct" for stack and "pct.n" for fill
 #' @param width  width of the bars
 #' @param facet  arrangement of the panels, one of 'cols', 'rows', 'wrap'
 #' @param ylab title of the axis of the counts. NULL=Count or Percentage
@@ -575,7 +575,7 @@ ez.wherena = function(df,id=NULL,color="red",xangle=270,basesize=9,xsize=1,ysize
 #' ez.countplot(MASS::survey, 'Smoke', position='stack')
 #' @seealso \code{\link{ez.piechart}}, \code{\link{ez.hist}}, \code{\link{ez.fishers}}
 #' @export
-ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("Zhu"),alpha=1,title.size=20,n.size=5.5,n.angle=0,n.type=3,width=0.7,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),facet='cols',theme.apa=TRUE) {
+ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("Zhu"),alpha=1,title.size=20,n.size=5.5,n.angle=0,n.type=NULL,width=0.7,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),facet='cols',theme.apa=TRUE) {
     if (position=='both') {
         args = .args(ez.countplot, environment())
         plots = lapply(c('stack','fill'), function(position) .again(ez.countplot, args, position=position))
@@ -617,7 +617,8 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
     }
     stack = position=='stack'
     if (is.null(ylab)) ylab = if (stack) 'Count' else 'Percentage'
-    text = sym((if (stack) c('n.str','pct.str','n.pct.str','pct.n.str') else c('pct.str','n.str','pct.n.str','n.pct.str'))[n.type])
+    if (is.null(n.type)) n.type = if (stack) 'n.pct' else 'pct.n'
+    text = sym(paste0(.choice(n.type, c('n','pct','n.pct','pct.n')),'.str'))
 
     .plot(substitute(df), df, {
         df = ez.dropna(df, !!vars)
@@ -645,7 +646,7 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
 #' @param direction   1, clockwise; -1, anticlockwise
 #' @param alpha transparency of the pie, 0-1
 #' @param n.size font size of the counts and percentages, 0 to hide
-#' @param n.type what this text shows: 1 = pct; 2 = n; 3 = pct (n); 4 = n (pct)
+#' @param n.type what this text shows: "n" as (5), "pct" as 20\%, "n.pct" as 5 (20\%), "pct.n" as 20\% (5)
 #' @param n.angle angle of this text
 #' @param ylab  title below the pie. ''=name of the variable
 #' @param xlab  title at the left of the pie
@@ -658,9 +659,9 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
 #' ez.piechart(MASS::survey, 'Exer')
 #' @seealso \code{\link{ez.countplot}}
 #' @export
-ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palette("Zhu"),alpha=1,n.size=5.5,n.type=3,n.angle=0,ylab='',xlab='',zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),theme.apa=TRUE) {
+ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palette("Zhu"),alpha=1,n.size=5.5,n.type='pct.n',n.angle=0,ylab='',xlab='',zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),theme.apa=TRUE) {
     x = .cmd(cmd, "x", df)$x
-    text = sym(c('pct.str','n.str','pct.n.str','n.pct.str')[n.type])
+    text = sym(paste0(.choice(n.type, c('n','pct','n.pct','pct.n')),'.str'))
 
     .plot(substitute(df), df, {
         df = ez.dropna(df, !!x)

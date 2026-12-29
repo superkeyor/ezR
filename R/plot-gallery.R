@@ -35,7 +35,7 @@
     'ez.scatterplots(iris,"Species",lm=TRUE,ci=TRUE)',
     'ez.corrmap(mtcars)',
     'ez.heatmap(data.frame(id=rownames(r),r),"id",show.values=TRUE)',
-    'ez.radarmap(iris,"Species")',
+    'ez.radarplot(iris,"Species")',
     'ez.wherena(d)',
     'ez.maxnp(d)',
     'ez.vi(d$Pulse)',

@@ -7,7 +7,7 @@
 ez.debug(on = NULL)
 }
 \arguments{
-\item{on}{1/TRUE=on, 0/FALSE=off, NULL=show the current mode}
+\item{on}{TRUE or 1=on, FALSE or 0=off, NULL=show the current mode}
 }
 \value{
 for on=NULL, TRUE or FALSE, invisibly. Otherwise nothing
@@ -19,6 +19,6 @@ switch debug mode on or off, or show it: whether \code{\link{ez.vx}} opens Excel
 Sets the option 'debug' until R is closed. If it was never set, debug mode is on in an interactive session and off in a script.
 }
 \examples{
-ez.debug(0)    # Excel does not open any more
+ez.debug(FALSE)    # Excel does not open any more
 ez.debug()
 }

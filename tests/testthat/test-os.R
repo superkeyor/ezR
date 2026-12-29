@@ -39,7 +39,7 @@ test_that("the folder of the running script", {
 
 test_that("exit, ez.clear, ez.unload and ez.pause", {
     expect_equal(run_r("cat('before\\n'); exit(); cat('after\\n')"), "before")
-    expect_equal(tail(run_r("a = 1; b = 2; ez.clear('a'); cat(ls(),'\\n'); ez.clear(2); cat(length(ls()),'\\n')"), 2), c("b","0"))
+    expect_equal(tail(run_r("a = 1; b = 2; ez.clear(var='a'); cat(ls(),'\\n'); ez.clear('vars'); cat(length(ls()),'\\n')"), 2), c("b","0"))
     expect_equal(tail(run_r("library(tools); ez.unload('tools'); cat('\\n', 'package:tools' %in% search(), '\\n')"), 1), "FALSE")
     f = tempfile(fileext=".R"); on.exit(unlink(f)); writeLines("suppressPackageStartupMessages(library(ezR)); ez.pause(); cat('\\ngoes on\\n')", f)
     expect_match(system2(file.path(R.home("bin"),"Rscript"), shQuote(f), input="", stdout=TRUE), "goes on", all=FALSE)
@@ -62,7 +62,8 @@ test_that("ez.install, ez.require and ez.remove, with a small package in a folde
 test_that("ez.github and ez.updateself install from GitHub", {
     calls = record("install_github", "remotes"); ez.github("a/b", force=TRUE); expect_equal(calls$list, list(list("install_github","a/b",force=TRUE)))
     # force: also where the source of ezR is on this computer, which would publish it
-    out = run_r("testthat::with_mocked_bindings(ez.updateself(force=TRUE), install_github=function(repo, ...) cat('RES', repo, '\\n'), .package='remotes')")
+    # the test runs on the user's computer too: in the library of uvr it would really upgrade
+    out = run_r("stopifnot(is.null(ezR:::.uvr.project()))", "testthat::with_mocked_bindings(ez.updateself(force=TRUE), install_github=function(repo, ...) cat('RES', repo, '\\n'), .package='remotes')")
     expect_match(out, "RES superkeyor/ezR", all=FALSE); expect_match(out, "Please restart", all=FALSE)
 })
 
@@ -94,29 +95,50 @@ test_that("in a library of uvr, packages are installed and removed by uvr", {
     ez.uninstall("aa", lib="l"); expect_equal(other[[2]], list("remove","aa",lib="l"))
 })
 
-test_that("ez.find.bin finds the first date of a package", {
+test_that("ez.findbin finds the first date of a package", {
     if (.Platform$pkgType=="source") skip("no binary packages on this system")
     local_mocked_bindings(available.packages=function(contriburl, ...) {
         have = as.Date(regmatches(contriburl, regexpr("\\d{4}-\\d\\d-\\d\\d", contriburl))) >= as.Date("2024-03-10")
         matrix(if (have) "2.0" else character(), ncol=1, dimnames=list(if (have) "pkg", "Version"))
     }, .package="utils")
-    out = printed(r <- ez.find.bin("pkg", start="2024-01-01", end="2024-06-01"))
+    out = printed(r <- ez.findbin("pkg", start="2024-01-01", end="2024-06-01"))
     expect_equal(r$date, "2024-03-10"); expect_equal(r$version, "2.0"); expect_match(out, "2024-03-10", all=FALSE)
-    printed(expect_message(expect_null(ez.find.bin("pkg", start="2024-01-01", end="2024-02-01")), "no binary of pkg"))
+    printed(expect_message(expect_null(ez.findbin("pkg", start="2024-01-01", end="2024-02-01")), "no binary of pkg"))
 })
 
 test_that("ez.notify sends the message, and only warns when that fails", {
     was = Sys.getenv("BARK_KEY", NA); old = options(ez.bark.command=NULL); on.exit({options(old); if (is.na(was)) Sys.unsetenv("BARK_KEY") else Sys.setenv(BARK_KEY=was)}); Sys.setenv(BARK_KEY="my key")
+    local_mocked_bindings(.notify.program=function() NULL)
     sent = NULL; answer = 200
     local_mocked_bindings(new_handle=function(...) {sent <<- list(...); NULL}, handle_setheaders=function(...) NULL, curl_fetch_memory=function(url, handle) {
         force(handle); if (answer==0) stop("no network"); sent$url <<- url; list(status_code=answer, content=charToRaw("no device [my key]"))}, .package="curl")
-    expect_true(ez.notify("done \u00fc \"x\"", title="Job")); expect_equal(sent$url, "https://api.day.app/push")
+    expect_true(ez.notify("Job", "done \u00fc \"x\"")); expect_equal(sent$url, "https://api.day.app/push")
     expect_equal(jsonlite::fromJSON(sent$postfields), list(device_key="my key", body="done \u00fc \"x\"", group="R", title="Job"))
     ez.notify("done"); expect_equal(names(jsonlite::fromJSON(sent$postfields)), c("device_key","body","group"))
     answer = 400; expect_warning(expect_false(ez.notify("done")), "Bark answered 400 no device [KEY]", fixed=TRUE)
     answer = 0; expect_warning(expect_false(ez.notify("done")), "no network")
     Sys.unsetenv("BARK_KEY"); expect_warning(expect_false(ez.notify("done")), "no Bark key")
     options(ez.bark.command="echo fromcommand"); expect_equal(ezR:::.bark.key(), "fromcommand"); options(ez.bark.command="nosuchprogram_x"); expect_equal(ezR:::.bark.key(), "")
+})
+
+test_that("ez.notify uses the program notify, if it is that of the author", {
+    if (ez.getos()=="Windows") skip("no program notify on Windows")
+    d = tempfile("bin"); dir.create(d); f = file.path(d,"notify"); out = file.path(d,"out"); was = Sys.getenv("PATH"); on.exit({Sys.setenv(PATH=was); unlink(d,recursive=TRUE)}); Sys.setenv(PATH=paste0(d,":",was))
+    program = function(help, status) {writeLines(c("#!/bin/sh",sprintf("[ \"$1\" = --help ] && { echo '%s'; exit 0; }",help),sprintf("printf '%%s|' \"$@\" > '%s'",out),sprintf("[ \"$3\" = - ] && cat >> '%s'",out),sprintf("[ %d = 0 ] || echo 'no key' >&2",status),sprintf("exit %d",status)), f); Sys.chmod(f,"755")}
+    program("a push (Bark)", 0); expect_equal(ezR:::.notify.program(), f, ignore_attr=TRUE); sent = function() paste(readLines(out,encoding="UTF-8",warn=FALSE),collapse=" ")
+    expect_true(ez.notify("it's $HOME \"done\"")); expect_equal(sent(), "--|it's $HOME \"done\"|"); expect_true(ez.notify("-t","b\u00fc `x`")); expect_equal(sent(), "--|-t|-|b\u00fc `x`")
+    program("a push (Bark)", 1); expect_warning(expect_false(ez.notify("done")), "not sent: no key")
+    program("another program", 0); expect_null(ezR:::.notify.program())
+})
+
+test_that("ez.updateself restarts R only after publishing worked", {
+    # publishes only on macOS
+    if (ez.getos()!="Windows") {f = tempfile(fileext=".sh"); on.exit(unlink(f)); writeLines("exit 1",f); expect_error(ezR:::.publish(f), "not published"); writeLines("exit 0",f); expect_no_error(ezR:::.publish(f))}
+    calls = record("restartSession","rstudioapi"); there = TRUE; local_mocked_bindings(isAvailable=function(...) there, .package="rstudioapi")
+    project = NULL; local_mocked_bindings(.uvr.project=function() project); ezR:::.restart.r(); expect_equal(calls$list, list(list("restartSession")))
+    project = tempfile(); dir.create(project); toml = function(v) writeLines(c('name = "rho"',sprintf('r_version = "%s"',v)), file.path(project,"uvr.toml"))
+    toml(getRversion()); ezR:::.restart.r(); expect_length(calls$list, 2); toml("99.1.0"); expect_match(printed(ezR:::.restart.r()), "R 99.1.0 is installed now"); expect_length(calls$list, 2); unlink(project, recursive=TRUE)
+    project = NULL; there = FALSE; expect_match(printed(ezR:::.restart.r()), "Please restart R")
 })
 
 test_that("ez.notify saves the key next to the other settings", {
@@ -165,7 +187,7 @@ test_that("files are opened with the right program", {
 
 test_that("ez.warn reports R's default as off", {
     old = options(warn=0); on.exit(options(old)); expect_match(printed(ez.warn()), "Off")
-    for (w in 0:2) {options(warn=w); expect_equal(ez.warn(print2scr=FALSE), if (w==2) 1 else 0)}
+    for (w in 0:2) {options(warn=w); expect_equal(ez.warn(print2scr=FALSE), w==2)}
 })
 
 test_that("profile with a model is the function of stats", {
@@ -253,7 +275,9 @@ test_that("ez.cf goes to the folder of the file manager", {
 test_that("settings report and change", {
     old = options(debug=NULL, warn=1, repos=c(CRAN="x")); on.exit(options(old))
     expect_match(printed(ez.debug()), "Unset"); ez.debug(1) |> printed(); expect_true(getOption("debug")); expect_match(printed(ez.debug()), "ON"); printed(ez.debug(0)); expect_match(printed(ez.debug()), "OFF")
-    printed(ez.warn(1)); expect_equal(getOption("warn"), 2); expect_match(printed(ez.warn()), "On"); printed(ez.warn(0)); expect_equal(getOption("warn"), 1); options(warn=0)
+    printed(ez.warn(1)); expect_equal(getOption("warn"), 2); expect_match(printed(ez.warn()), "On"); printed(ez.warn(0)); expect_equal(getOption("warn"), 1)
+    printed(ez.warn(TRUE)); expect_equal(getOption("warn"), 2); printed(ez.warn(FALSE)); expect_equal(getOption("warn"), 1); options(warn=0)
+    printed(ez.debug(TRUE)); expect_true(getOption("debug")); printed(ez.debug(FALSE)); expect_false(getOption("debug")); expect_error(ez.debug("on"), "TRUE or FALSE"); expect_error(ez.warn(2), "TRUE or FALSE")
     printed(ez.repo("default")); expect_match(getOption("repos"), "cloud.r-project"); expect_message(ez.repo(), "cloud.r-project")
     printed(ez.repo("pinned")); expect_match(getOption("repos"), "/cran/\\d{4}-\\d\\d-\\d\\d$")
 })

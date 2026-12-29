@@ -19,17 +19,18 @@ round2 = function(x,digits) {
   (z)*posneg
 }
 
-p.apa = function(p,prefix=0,pe=FALSE,digits=3){
+.p = function(p,p.style='value',pe=FALSE,digits=3){
+    .choice(p.style, c('value','sign','p','star','raw'))
     if (is.na(p)) {return(NA_character_)}
     # drop the leading 0: 0.05 -> .05
     no0 = function(x) gsub("^(\\s*[+|-]?)0\\.", "\\1.", x)
     fixed = function(d) no0(sprintf('%.*f',d,round2(p,d)))
     exponential = sprintf('%.*e',digits,p)
 
-    if (prefix==-1) {
+    if (p.style=='star') {
         return(as.character(cut(p, c(-Inf,.0001,.001,.01,.05,Inf), c('****','***','**','*','ns'), right=FALSE)))
     }
-    if (prefix==9) {
+    if (p.style=='raw') {
         return(if (p<.001) exponential else no0(as.character(p)))
     }
 
@@ -46,27 +47,28 @@ p.apa = function(p,prefix=0,pe=FALSE,digits=3){
         value = fixed(digits)
     }
 
-    if (prefix==2) return(paste('p',sign,value))
-    if (prefix==1 | sign=='<') return(paste(sign,value))
+    if (p.style=='p') return(paste('p',sign,value))
+    if (p.style=='sign' | sign=='<') return(paste(sign,value))
     return(value)
 }
 
 #' format p values for a report in APA style
 #' @param p a vector of p values
-#' @param prefix how to write them, eg, for .00001, .0005, .003, .2:
-#' \cr 0: < .0001, < .001, .003, .200
-#' \cr 1: < .0001, < .001, = .003, = .200
-#' \cr 2: p < .0001, p < .001, p = .003, p = .200
-#' \cr -1: ****, ***, **, ns (and * for p < .05)
-#' \cr 9: 1.000e-05, 5.000e-04, .003, .2, the numbers as they are. pe is ignored
+#' @param p.style how to write them, eg, for .00001, .0005, .003, .2:
+#' \cr "value": < .0001, < .001, .003, .200
+#' \cr "sign": < .0001, < .001, = .003, = .200
+#' \cr "p": p < .0001, p < .001, p = .003, p = .200
+#' \cr "star": ****, ***, **, ns (and * for p < .05)
+#' \cr "raw": 1.000e-05, 5.000e-04, .003, .2, not rounded. pe is ignored
 #' @param pe how to write p < .001: FALSE as < .001 or < .0001, TRUE as a number like 5.00e-04
 #' @param digits 3 or 2 decimal places. p < .005 and p close to .05 always get 3
 #' @return a vector of text
 #' @examples
-#' ez.p.apa(c(.00001,.003,.2), prefix=2)              # "p < .0001" "p = .003" "p = .200"
-#' ez.p.apa(c(.00001,.003,.2), prefix=2, digits=2)    # "p < .0001" "p = .003" "p = .20"
+#' ez.p(c(.00001,.003,.2))                   # "< .0001" ".003" ".200"
+#' ez.p(c(.00001,.003,.2), "p")              # "p < .0001" "p = .003" "p = .200"
+#' ez.p(c(.00001,.003,.2), "p", digits=2)    # "p < .0001" "p = .003" "p = .20"
 #' @export
-ez.p.apa = Vectorize(p.apa)
+ez.p = Vectorize(.p)
 
 #' compare two vectors or data frames: how many values or rows are in both, or only in one
 #' @details Prints the size of the union (Union) and the intersection (Inter), the number of all and of different values in x (LH) and y (RH),
@@ -476,19 +478,19 @@ ez.dprime = function(hit, fa, miss, cr, adjusted=TRUE){
 #' With t or m12, r=0 would give a d that is too large if r is positive. If s1, s2 and s12 are known, r=(s1^2+s2^2-s12^2)/(2*s1*s2).
 #' @examples
 #' # two independent groups
-#' ez.es.t(t=2.5, n1=20, n2=20)                       # 0.79
-#' ez.es.t(m1=10, s1=2, n1=20, m2=8, s2=2.5, n2=22)   # 0.88
+#' ez.esd(t=2.5, n1=20, n2=20)                       # 0.79
+#' ez.esd(m1=10, s1=2, n1=20, m2=8, s2=2.5, n2=22)   # 0.88
 #' # paired data
-#' ez.es.t(t=2.5, n=20, r=.5)                         # 0.56
-#' ez.es.t(m12=1.5, s12=3, r=.5)                      # 0.50
-#' ez.es.t(m1=10, s1=2, m2=8, s2=2.5, r=.5)           # 0.87
+#' ez.esd(t=2.5, n=20, r=.5)                         # 0.56
+#' ez.esd(m12=1.5, s12=3, r=.5)                      # 0.50
+#' ez.esd(m1=10, s1=2, m2=8, s2=2.5, r=.5)           # 0.87
 #' @references Dunlap et al. (1996). Meta-analysis of experiments with matched groups or repeated measures designs. Psychological Methods, 1, 170-177.
 #' \cr Lakens (2013) compares the kinds of d: https://doi.org/10.3389/fpsyg.2013.00863
 #' \cr Calculator with the same formula for paired data: https://www.psychometrica.de/effect_size.html
 #' @export
 # internal note: in the case of ancova, use adjusted means??
-ez.es.t = function(t=NULL, n1=NULL, n2=NULL, m1=NULL, s1=NULL, m2=NULL, s2=NULL, n=NULL, m12=NULL, s12=NULL, r=NULL) {
-    given = mget(names(formals(ez.es.t)), envir=environment()); given = names(.compact(given))
+ez.esd = function(t=NULL, n1=NULL, n2=NULL, m1=NULL, s1=NULL, m2=NULL, s2=NULL, n=NULL, m12=NULL, s12=NULL, r=NULL) {
+    given = mget(names(formals(ez.esd)), envir=environment()); given = names(.compact(given))
     has = function(...) setequal(given, c(...))
     if (!is.null(r) && any(abs(r)>1, na.rm=TRUE)) stop('r must be from -1 to 1')
     paired = function(m12, s12) m12/s12*sqrt(2*(1-r))
@@ -505,6 +507,10 @@ ez.es.t = function(t=NULL, n1=NULL, n2=NULL, m1=NULL, s1=NULL, m2=NULL, s2=NULL,
     cat('d [0.20 0.50) = small, [0.50 0.80) = medium, [0.80 ) = large. The sign of d is arbitrary.\n')
     return(invisible(d))
 }
+
+#' @rdname ez.esd
+#' @export
+ez.cohend = ez.esd
 
 #' count how often articles are cited in PubMed, for a list of titles from EndNote
 #' @param path xml file exported from EndNote, with correct titles of the articles

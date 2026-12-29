@@ -8,7 +8,7 @@ test_cases(list(
         l = ez.2long(w, "id", "time", "t")
         list(l, ez.2wide(l, "id", "time"))
     },
-    labels = function() {df = labelled_df(); list(ez.label.var(df$sex), ez.label.val(df$sex), ez.2label(df$sex), ez.2factor(df$sex), ez.2value(factor(c("x","y","x"))), ez.2char(df$grp), ez.2label(df,"sex"), ez.label.var(df))},
+    labels = function() {df = labelled_df(); list(ez.labelvar(df$sex), ez.labelval(df$sex), ez.2label(df$sex), ez.2factor(df$sex), ez.2value(factor(c("x","y","x"))), ez.2char(df$grp), ez.2label(df,"sex"), ez.labelvar(df))},
     factorder = function() {df = labelled_df(); list(levels(ez.factorder(df,"grp","za")$grp), levels(ez.factorder(df,"grp","score:za")$grp), levels(ez.factorder(df,"grp",c("c","a","b"))$grp), levels(ez.factorder(df$grp,"as")), levels(ez.factorlevel_safe(df$grp[1:2])))},
     factorname = function() printed(print(ez.factorname(factor(c("a","b","a")), c("X","Y")))),
     recode = function() {df = data.frame(a=c(1,5,9,NA), b=c("x","y","x","z")); list(ez.recode(df,"a","min thru 4=0; 5 thru max=1"), ez.recode(df,"b","'x'='1';else='2'"), ez.recode(df,"a","5=50",keep.old=TRUE), ez.recode(data.frame(f=factor(c("p","q"))),"f","'p'='r'"))},
@@ -22,7 +22,7 @@ test_cases(list(
     left_join = function() {out = printed(z <- ezR::left_join(data.frame(k=1:3,a=1:3), data.frame(k=2:3,b=2:3), by="k")); list(out,z)},
     colrm_dropna = function() {df = data.frame(a=1:3, b=NA, c=c("","",""), d=c(1,NA,3)); list(printed(r <- ez.colrm(df)), r, ez.colrm(df,0.9,print2scr=FALSE), ez.colrm(df,"a",print2scr=FALSE), ez.colrm(df,c("a","nope"),print2scr=FALSE), ez.dropna(df,"d",print2scr=FALSE), ez.dropna(df,n=1,print2scr=FALSE), ez.dropna(df,n=c(1,2),print2scr=FALSE), ez.dropna(c(1,NA,2)), ez.dropna(factor(c("a",NA))))},
     header_append = function() list(ez.header(a=character(),b=numeric()), dim(ez.header(col=c("x","y"))), ez.append(data.frame(a=1,b="x"), list(2,"y"), print2scr=FALSE), ez.ppq(1:3,c("a","b")), ez.coalesce(c(NA,3,3)), ez.coalesce(c(NA_character_,NA)), ez.transpose(list(1:2,3:4))),
-    clean = function() list(names(ez.colrn(data.frame(`a b`=1,`_c`=2,check.names=FALSE))), names(ez.colrn(data.frame(`a b`=1,`c d`=2,check.names=FALSE),col=1)), ez.colvalues(c("01a","b")), ez.colvalues(data.frame(x=c("0a","b"),n=1:2)), attributes(ez.label.val(ez.label.var(labelled_df(),""),"")$sex)),
+    clean = function() list(names(ez.colrn(data.frame(`a b`=1,`_c`=2,check.names=FALSE))), names(ez.colrn(data.frame(`a b`=1,`c d`=2,check.names=FALSE),col=1)), ez.colvalues(c("01a","b")), ez.colvalues(data.frame(x=c("0a","b"),n=1:2)), attributes(ez.labelval(ez.labelvar(labelled_df(),""),"")$sex)),
     match = function() {df = data.frame(k=c("b","a","c","a"),v=1:4); list(ez.match(df,"k",c("a","c")), ez.match(df,"k",c("a","b"),all=TRUE))}
 ))
 
@@ -33,8 +33,8 @@ test_that("size and names", {
 })
 
 test_that("ez.2char keeps the labels", {
-    d = labelled_df(); d$grp = ez.label.var(d$grp, "Group")
-    expect_type(ez.2char(d)$grp, "character"); expect_equal(ez.label.var(ez.2char(d)$grp), "Group"); expect_equal(ez.2char(d,"grp"), ez.2char(d)); expect_equal(ez.2char(1:2), 1:2)
+    d = labelled_df(); d$grp = ez.labelvar(d$grp, "Group")
+    expect_type(ez.2char(d)$grp, "character"); expect_equal(ez.labelvar(ez.2char(d)$grp), "Group"); expect_equal(ez.2char(d,"grp"), ez.2char(d)); expect_equal(ez.2char(1:2), 1:2)
 })
 
 test_that("ez.2factor with drop.na makes declared missing codes NA", {
@@ -95,11 +95,11 @@ test_that("ez.colrn renames one, several or all columns, and never makes two wit
 
 test_that("ez.colrn cleans names, valid and unique", {
     clean = function(names, ...) names(ez.colrn(stats::setNames(data.frame(as.list(seq_along(names))),names),...))
-    expect_equal(clean(c("a b","a-b","a.b")), c("a.b_2","a.b_3","a.b")); expect_equal(clean(c("Age (Years)","_id"," x "),sep="_"), c("Age_Years","id","x")); expect_equal(clean(c("1st","%","a")), c("X1st","X","a"))
-    expect_equal(clean(c("a b","a.b"),col=1), c("a.b_2","a.b")); expect_equal(clean(c("a","a")), c("a","a_2")); expect_equal(clean("Sepal.Length",sep="_"), "Sepal_Length"); expect_named(ez.colrn(iris), names(iris))
+    expect_equal(clean(c("a b","a-b","a_b")), c("a_b_2","a_b_3","a_b")); expect_equal(clean(c("Age (Years)","_id"," x ")), c("Age_Years","id","x")); expect_equal(clean(c("1st","%","a")), c("X1st","X","a"))
+    expect_equal(clean(c("a b","a_b"),col=1), c("a_b_2","a_b")); expect_equal(clean(c("a","a")), c("a","a_2")); expect_equal(clean("Sepal.Length"), "Sepal_Length"); expect_named(ez.colrn(iris,sep="."), names(iris)); expect_equal(clean(c("a b","a_b"),sep="."), c("a.b","a.b_2"))
     # whatever is passed, also the columns that are not renamed
-    expect_equal(clean(c("Age (Y)","a b"),tolower), c("age.y","a.b")); expect_equal(clean(c("Age (Y)","a b"),tolower,sep="_"), c("age_y","a_b")); expect_equal(clean(c("x","a b"),c(x="my text")), c("my.text","a.b")); expect_equal(clean(c("x","y"),c("a_b","a b")), c("a.b","a.b_2"))
-    expect_equal(clean(c("x","a_b"),c(x="z w"),col="x"), c("z.w","a_b")); expect_equal(clean(c("x","a_b"),c(x="b_c"),sep="_"), c("b_c","a_b"))
+    expect_equal(clean(c("Age (Y)","a b"),tolower), c("age_y","a_b")); expect_equal(clean(c("Age (Y)","a b"),tolower,sep="."), c("age.y","a.b")); expect_equal(clean(c("x","a b"),c(x="my text")), c("my_text","a_b")); expect_equal(clean(c("x","y"),c("a.b","a b")), c("a_b","a_b_2"))
+    expect_equal(clean(c("x","a.b"),c(x="z w"),col="x"), c("z_w","a.b")); expect_equal(clean(c("x","a_b"),c(x="b_c")), c("b_c","a_b"))
 })
 
 test_that("ez.colrm deletes one or more columns, or those with few data", {
@@ -126,7 +126,7 @@ test_that("ez.factorname renames some levels by their old name", {
     f = factor(c("a","b","c")); lv = function(...) levels(ez.factorname(...,print2scr=FALSE))
     expect_equal(lv(f,c(b="B")), c("a","B","c")); expect_equal(lv(f,c(c="C",a="A")), c("A","b","C")); expect_equal(lv(f,c(a="x",b="x")), c("x","c"))
     expect_equal(levels(ez.factorname(data.frame(f=f),"f",c(b="B"),print2scr=FALSE)$f), c("a","B","c")); expect_error(ez.factorname(f,c(d="D")), 'not a level: "d"'); expect_equal(lv(f[1:2],c(c="C",a="A")), c("A","b"))
-    expect_match(printed(ez.factorname(f,c(b="B"))), "^b +--> B", all=FALSE); expect_match(printed(ez.factorname(ez.label.val(f,c(low="a",mid="b",high="c")),c(b="B"))), "^b\\[mid\\] +--> B", all=FALSE)
+    expect_match(printed(ez.factorname(f,c(b="B"))), "^b +--> B", all=FALSE); expect_match(printed(ez.factorname(ez.labelval(f,c(low="a",mid="b",high="c")),c(b="B"))), "^b\\[mid\\] +--> B", all=FALSE)
 })
 
 test_that("ez.notduplicated and ez.duplicated by row, column and as a data frame", {

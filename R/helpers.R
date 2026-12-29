@@ -21,6 +21,13 @@
     x
 }
 
+# checks an argument that is one of these words, or several of them, and lists the words if it is not
+.choice = function(x, words, several=FALSE) {
+    name = deparse(substitute(x))
+    if (is.character(x) && length(x)>0 && (several || length(x)==1) && all(x %in% words)) return(x)
+    stop(sprintf('%s is %s"%s", not %s', name, if (several) 'one or more of ' else 'one of ', paste(words,collapse='", "'), paste(deparse(x),collapse=' ')), call.=FALSE)
+}
+
 # makes the trimmed values of the factor old a factor again. Levels without data are removed.
 # An order that is not the alphabet is kept, eg, that of the codes
 .trimmed.factor = function(values, old) {

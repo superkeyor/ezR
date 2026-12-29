@@ -19,16 +19,17 @@ R package: convenience functions to read, recode, test and plot data.
 2. Change it, and add a case to `tests/testthat/test-<area>.R`.
 3. `tools/ezr.sh test -f <area>`: one area on one machine.
 4. After changing `#'` comments or exports: `tools/ezr.sh document`.
-5. At the end `tools/ezr.sh test`: everything on macOS, and `test-os.R` on Windows and Linux, about 3 minutes. Put tests that depend on the system into `test-os.R`. Before publishing `tools/ezr.sh test --all`: everything on all three, about 9 minutes (a reset machine first needs `tools/ezr.sh setup`). The last lines list the failed cases, the details are in `tools/results/MACHINE.log`.
+5. At the end `tools/ezr.sh test`: everything on macOS, and `test-os.R` on Windows and Linux, about 3 minutes. Put tests that depend on the system into `test-os.R`. After a large change `tools/ezr.sh test --all`: everything on all three, about 9 minutes (a reset machine first needs `tools/ezr.sh setup`). The last lines list the failed cases, the details are in `tools/results/MACHINE.log`.
 6. Review every difference before `tools/ezr.sh baseline NAME...`; accept only what is intended.
 
-The R of this computer may be older than the pinned one: run ezR on the test machines, not here.
+`tools/ezr.sh test local` runs all tests on this computer, in half a minute and without its `.Rprofile`. Do not run ezR here in another way: the installed one is loaded first and may be older.
 
 ## Rules
 Style (enforced by `test-package.R`):
 - `=` to assign, `TRUE`/`FALSE`, 4 spaces, `fun = function(...)`.
 - Help: title in lower case without a period, `@description` only if it says more than the title, every argument with `@param`. Order: title, description, details, param, inheritParams, return, note, examples, seealso, family, rdname, export. Arguments with the same meaning as in another function: `@inheritParams`. Second names of a function: `@rdname`. Examples are R code, everything else in them is a comment.
-- Argument names, the same everywhere: `df` data frame, `x` vector (or either), `col` columns of the data, `cols` number of plot columns, `ord` new order, `path` file or folder, `data` what a save function writes, `package`, `pattern`/`replacement`/`ignore.case`, `fun`, `code`, `cor.method`, `digits`, `xangle`, `text.size`, `line.width`, `print2scr`. New names: lower case with dots.
+- Argument names, the same everywhere: `df` data frame, `x` vector (or either), `col` columns of the data, `cols` number of plot columns, `ord` new order, `path` file or folder, `data` what a save function writes, `package`, `pattern`/`replacement`/`ignore.case`, `fun`, `code`, `cor.method`, `digits`, `xangle`, `text.size`, `line.width`, `print2scr`, `p.style`. An argument that chooses between ways takes words, not numbers, and is checked with `.choice`. On and off are `TRUE`/`FALSE`. New names: lower case with dots.
+- Function names: `ez.` and one word without more dots, starting with what it is about, so that Tab lists them together: `ez.colrn`, `ez.factorname`, `ez.labelvar`. Exception: checks that return TRUE or FALSE are named as in base R: `is.empty`, `is.datelike`.
 
 Packages:
 - Call other packages as `pkg::fun()`. Names used without `pkg::` are imported in `R/imports.R` only.
@@ -43,5 +44,5 @@ Code:
 - Labels (`R/label.R`) are plain attributes, without the class of haven, which ggplot2 cannot use for colors. Read value labels with `.value.labels` and match them by code (`.code2label`), never by position. SPSS files (`R/io.R`) use haven. Test with `is.null(dim(x))`, not `is.vector(x)`, which is FALSE with labels. A function that takes data goes into one of the lists of `test-label-all.R`.
 
 Publishing:
-- `publish.sh` and `Publish.app/Contents/Resources/script` are copies of each other. publish.sh commits and pushes: do not run it unasked. `ez.updateself()` can run it too.
+- `publish.sh` and `Publish.app/Contents/Resources/script` are copies of each other. publish.sh tests here, commits and pushes: do not run it unasked. `ez.updateself()` can run it too. GitHub then runs all tests on three systems (`.github/workflows/push.yml`).
 - What updates an installed ezR, with uvr or in a normal library: README.md, Publish.

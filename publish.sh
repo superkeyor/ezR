@@ -1,4 +1,34 @@
 #!/usr/bin/env bash
+# Test ezR on this computer, commit and push it, and update the ezR installed here. See -h.
+
+usage() {
+    cat <<'HELP'
+publish.sh - test ezR on this computer, commit everything as "update", push, and update the ezR installed here.
+
+Usage:
+    bash publish.sh [--no-test]
+    --no-test     publish without the tests, for an urgent fix
+    -h, --help    show this help
+
+Notes:
+    1. If the package does not load or a test fails, nothing is committed, pushed or installed.
+    2. After the push, GitHub runs all tests on macOS, Windows and Linux, and mails if one fails.
+    3. It stops without doing anything if nothing is uncommitted.
+
+See also:
+    tools/ezr.sh test --all
+HELP
+}
+
+test=1
+case "${1:-}" in
+    -h|--help) usage; exit ;;
+    --no-test) test= ;;
+    # macOS may start an app with an argument of its own, -psn_...
+    ''|-psn_*) ;;
+    *) usage >&2; exit 2 ;;
+esac
+
 source ~/.bash_profile
 
 csd=$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )
@@ -20,16 +50,19 @@ then
     echo "Tree is clean, no need to do anything, exiting..."
     exit
 else
-# stop here if the package does not load, before anything is published
+# stop here if the package does not load or a test fails, before anything is published
 tools/ezr.sh document local || exit 1
+if [[ -n $test ]]; then
+    tools/ezr.sh test local || { echo "Not published: a test failed, see tools/results/local.log. To publish anyway: bash publish.sh --no-test"; exit 1; }
+fi
 
 # cd ..
 # R --vanilla CMD INSTALL --no-multiarch --with-keep.source $package
 
 cd $csd
 git add -A 
-git commit -m 'update' 
-git push origin master 
+git commit -m 'update' || exit 1
+git push origin master || { echo "Committed, but not pushed. Run git push, then inst/install.sh --upgrade"; exit 1; }
 
 # install directly from github
 if [[ -f ~/uvr/rho/uvr.toml ]]; then

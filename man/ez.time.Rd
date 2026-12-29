@@ -33,5 +33,5 @@ ez.time("15:32", out.type="time")                                 # 15:32:00
 ez.time("5:20:31 am", format="\%I:\%M:\%S \%p", out.type="time")      # 05:20:31. \%I is 12 hours, 05 or 5, am or AM are fine
 }
 \seealso{
-\code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}
+\code{\link{ez.date}}, \code{\link{is.date}}, \code{\link{is.datelike}}, \code{\link{ez.age}}
 }

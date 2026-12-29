@@ -4,15 +4,15 @@
 \alias{ez.warn}
 \title{turn warnings into errors, or back, to find where a warning comes from}
 \usage{
-ez.warn(mode = NULL, print2scr = TRUE)
+ez.warn(on = NULL, print2scr = TRUE)
 }
 \arguments{
-\item{mode}{1=on, 0=off, NULL=show the current mode}
+\item{on}{TRUE or 1=on, FALSE or 0=off, NULL=show the current mode}
 
 \item{print2scr}{print the mode}
 }
 \value{
-the mode before the change, or the current one for mode=NULL, invisibly: 1=on, 0=off
+the mode before the change, or the current one for on=NULL, invisibly: TRUE=on, FALSE=off
 }
 \description{
 turn warnings into errors, or back, to find where a warning comes from
@@ -21,6 +21,6 @@ turn warnings into errors, or back, to find where a warning comes from
 Sets the option 'warn': 2 (each warning is an error) for on, and 1 (warnings are shown at once) for off.
 }
 \examples{
-ez.warn(1)
-ez.warn(0)
+ez.warn(TRUE)
+ez.warn(FALSE)
 }

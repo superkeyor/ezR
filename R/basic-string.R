@@ -9,17 +9,6 @@
 #' @export
 ez.sprintf = function(..., .envir=parent.frame()) glue::glue(..., .envir=.envir)
 
-#' turn text into valid names for variables, with _ instead of . and other characters
-#' @param ... passed to \code{\link{make.names}}
-#' @examples
-#' ez.make.names(c("a b", "1c"))    # "a_b" "X1c"
-#' @export
-ez.make.names = function(...){
-    r = make.names(...)
-    r = gsub(pattern = "[[:space:][:punct:]]", replacement = "_", r)
-    return(r)
-}
-
 #' put double quotes around each element of a vector
 #' @param x a vector
 #' @return a vector of text
@@ -144,24 +133,25 @@ ez.regexpi = function (x, pattern, ignore.case = TRUE, once = FALSE, split = FAL
 
 #' remove spaces at both ends of text, and make several spaces within it one
 #' @param x a string, a vector of strings or a data frame. A space is also a tab or a line break
-#' @param how 1=left only, 2=right only, 3=left and right, 4=left and right, and several spaces in the middle become one.
+#' @param how "left" or "right" trims only this end, "both" trims both ends, "all" also makes several spaces in the middle one.
 #' Ignored for a data frame: text and factors are always trimmed left and right only. Factors keep the order of their levels, without those that are not in the data
 #' @examples
 #' ez.trim("  Hi    buddy   what's up    Bro ")    # "Hi buddy what's up Bro"
 #' @seealso \code{\link{trimws}}
 #' @export
-ez.trim = function (x, how=4){
+ez.trim = function (x, how='all'){
+    .choice(how, c('all','both','left','right'))
     if (is.data.frame(x)) {
         return(.each.col(x, NULL, function(e) {
             if (!is.factor(e) && !is.character(e)) return(e)
             e = .haven.labels(e); labs = .value.labels(e)
             if (is.character(labs)) labs[] = trimws(labs)
-            .put.labels(if (is.factor(e)) .trimmed.factor(trimws(e), e) else trimws(e), labs, ez.label.var(e))
+            .put.labels(if (is.factor(e)) .trimmed.factor(trimws(e), e) else trimws(e), labs, ez.labelvar(e))
         }))
     }
     # http://stackoverflow.com/a/25734388/2292993
-    if (how==4) return(gsub("(?<=[\\s])\\s*|^\\s+|\\s+$", "", x, perl=TRUE))
-    trimws(x, c("left","right","both")[how])
+    if (how=='all') return(gsub("(?<=[\\s])\\s*|^\\s+|\\s+$", "", x, perl=TRUE))
+    trimws(x, how)
 }
 
 #' replace text as it is written, without regular expressions (case sensitive)

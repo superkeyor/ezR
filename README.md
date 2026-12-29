@@ -54,12 +54,12 @@ pkgload::load_all("path/to/ezR")          # the functions of this folder instead
 ```
 
 ## Test
-`tools/ezr.sh` does everything below; `tools/ezr.sh -h` lists its commands. It runs on the macOS, Windows and Linux test machines of `testkit`, or on this computer with `test local`.
+`tools/ezr.sh` does everything below; `tools/ezr.sh -h` lists its commands. It runs on the macOS, Windows and Linux test machines of `testkit`, or on this computer with `test local`, in a temporary folder and library (about half a minute).
 
 ```bash
 tools/ezr.sh setup                # a new or reset machine: install the pinned R where it is missing
 tools/ezr.sh test                 # after a change: all tests on macOS, and on Windows and Linux those that depend on the system
-tools/ezr.sh test --all           # before publishing: all tests on all three
+tools/ezr.sh test --all           # all tests on all three
 tools/ezr.sh test -f stats        # only the test files with this in their name, on one machine
 tools/ezr.sh baseline scatter     # accept the new result of the case "scatter"
 ```
@@ -88,10 +88,17 @@ A package that left CRAN stops the upgrade with `NOT IN SNAPSHOT`: replace it in
 2. Run `tools/ezr.sh setup`, which installs it on the test machines. If the macOS installer is not found, look up its folder on <https://cran.r-project.org/bin/macosx/> and change it in `setup_on`.
 3. Run `tools/ezr.sh upgrade`. A new R minor version (4.6 to 4.7) starts with an empty library, so all packages are installed. Continue as in "Upgrade the packages".
 
-## Monthly test
+## Tests on GitHub
+[![Test](https://github.com/superkeyor/ezR/actions/workflows/push.yml/badge.svg)](https://github.com/superkeyor/ezR/actions/workflows/push.yml)
 [![Monthly test](https://github.com/superkeyor/ezR/actions/workflows/monthly.yml/badge.svg)](https://github.com/superkeyor/ezR/actions/workflows/monthly.yml)
 
-On the 1st of each month, GitHub runs all tests on macOS, Windows and Linux with the pinned versions, with the pinned R and the newest packages, and with every newer R and the newest packages. To run it at any time: Actions, Monthly test, Run workflow.
+GitHub mails you when a run fails, never when it passes. To run a test at any time: Actions, the name of the test, Run workflow.
+
+### After every push
+"Test" runs all tests on macOS, Windows and Linux with the pinned versions, so it also covers what `publish.sh` does not test here. ezR is already published then: if it fails, fix the code and publish again. A summary of what failed is on the page of the run and in its log. A new push stops the test of the one before.
+
+### Monthly
+On the 1st of each month, "Monthly test" runs all tests on macOS, Windows and Linux with the pinned versions, with the pinned R and the newest packages, and with every newer R and the newest packages.
 
 - **Skipped:** no mail, only a warning on the page of the run. uvr does not have a newer R for this system yet.
 - **Passed:** no mail. ezR can move to the newest versions, see "Upgrade R" and "Upgrade the packages".
@@ -104,12 +111,20 @@ On the 1st of each month, GitHub runs all tests on macOS, Windows and Linux with
 | only with a newer R | R changed |
 | `NOT IN SNAPSHOT` | a package is missing for this R: wait, or replace the package |
 
-The test changes nothing in `master`, so there is nothing to pull. It keeps a list of its results in the branch `monthly-log`. `tools/monthly.sh test R DATE` runs the same test on this computer.
+The test changes nothing in `master`, so there is nothing to pull. It keeps a list of its results in the branch `monthly-log`. `tools/monthly.sh test R DATE` runs the same test on this computer, without R and DATE the one after a push.
 
 GitHub sends the mail to the account that created the schedule, last changed its `cron` line, or [turned the workflow on again](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) after it was off. If you ever turn it off, turn it on again from your own account, not with a bot.
 
 ## Publish
-Run `tools/ezr.sh test --all` first, then `publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It regenerates the documentation, commits everything in this folder as "update", pushes, and updates the ezR installed on this computer. It does not run the tests. It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
+Run `bash publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It
+1. regenerates the documentation,
+2. runs all tests on this computer. If one fails, it stops: nothing is committed, pushed or installed,
+3. commits everything in this folder as "update" and pushes, which starts the test on GitHub,
+4. updates the ezR installed on this computer.
+
+For an urgent fix, `bash publish.sh --no-test` skips step 2. After a large change, or one that depends on the system, run `tools/ezr.sh test --all` first: Windows and Linux are otherwise tested only after the push.
+
+It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
 
 If nothing is uncommitted, `publish.sh` stops without doing anything. After a commit by hand: `git push`, then update as below.
 
@@ -119,7 +134,7 @@ The version number does not have to change: the newest commit counts.
 | Command | Installed with uvr (`~/uvr/rho`) | In a normal R library |
 |---|---|---|
 | `publish.sh`, after the push | ezR, and R and the packages if their pins changed | ezR only |
-| `ez.updateself()` where the source is in `~/Dropbox/Apps/RStudio/ezR` (macOS) | runs `publish.sh`, then restarts RStudio | the same |
+| `ez.updateself()` where the source is in `~/Dropbox/Apps/RStudio/ezR` (macOS) | runs `publish.sh`, then restarts R in RStudio (variables stay) | the same |
 | `ez.updateself()` elsewhere, or with `force=TRUE` | as `publish.sh`, without publishing; on Windows it prints the command to run | ezR only |
 | `inst/install.sh --upgrade`, `inst/install.ps1 -Upgrade` | as `publish.sh`, without publishing | - |
 

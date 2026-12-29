@@ -55,7 +55,7 @@ ez.2factor(x)    # 0 0 1 1, a factor
 ez.2value(ez.2label(x))
 }
 \seealso{
-\code{\link{ez.label.val}} to set the labels, \code{\link{ez.2factor}}, \code{\link{ez.2value}}, \code{\link{ez.factorname}}
+\code{\link{ez.labelval}} to set the labels, \code{\link{ez.2factor}}, \code{\link{ez.2value}}, \code{\link{ez.factorname}}
 
 Other data transformation functions:
 \code{\link[=ez.2char]{ez.2char()}},
@@ -66,7 +66,7 @@ Other data transformation functions:
 \code{\link[=ez.2wide]{ez.2wide()}},
 \code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.label.var]{ez.label.var()}},
+\code{\link[=ez.labelvar]{ez.labelvar()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
 \code{\link[=ez.replace]{ez.replace()}},

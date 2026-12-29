@@ -54,9 +54,9 @@ test_cases(list(
         ez.colrm(d,"a"),
         ez.colrm(d,c("a","num")),
         ez.colvalues(d,c("a","ch")),
-        ez.label.val(ez.label.var(l,""),""),
-        ez.label.val(l$g,""),
-        ez.label.copy(d,l)
+        ez.labelval(ez.labelvar(l,""),""),
+        ez.labelval(l$g,""),
+        ez.labelcp(d,l)
     ),
     calls_factor = calls(
         ez.factorder(d,"f","za"),
@@ -90,7 +90,7 @@ test_cases(list(
         ez.str(d,NA),
         ez.str(d,"k"),
         ez.trim(d),
-        ez.trim("  a   b ",2),
+        ez.trim("  a   b ","right"),
         ez.trim(c("  a   b ",NA)),
         age_calc(as.Date("1981-03-31"),as.Date("2021-02-15"),"months"),
         ez.age(as.Date(c("1981-03-31","1996-02-29","1999-12-31",NA)),as.Date(rep("2021-02-15",4))),

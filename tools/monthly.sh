@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Test ezR with its pinned versions, the newest packages and newer R versions. GitHub runs it: .github/workflows/monthly.yml
+# Test ezR with its pinned versions, the newest packages and newer R versions.
+# GitHub runs it: .github/workflows/monthly.yml, and push.yml with the pinned versions only
 set -euo pipefail
 
 usage() {
@@ -9,7 +10,8 @@ monthly.sh - test ezR with its pinned versions, the newest packages and newer R 
 Usage:
     tools/monthly.sh COMMAND [ARGS]
     versions         what to test, as JSON: "R DATE" of the pins, the pinned R and every newer one with yesterday's packages
-    test R DATE      run all tests on this computer with R and the CRAN snapshot of DATE; the log goes to tools/results/monthly
+    test [R DATE]    run all tests on this computer with R and the CRAN snapshot of DATE (default: the pins);
+                     the log goes to tools/results/monthly
     report FOLDER    what failed, from the logs in FOLDER
     -h, --help       show this help
 
@@ -91,6 +93,7 @@ run_tests() {
 }
 
 cmd_test() {
+    [[ $# -gt 0 ]] || set -- "$(pin r-version)" "$(pin cran-snapshot)"
     [[ ${1:-} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && ${2:-} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die "test needs R and DATE, eg, 4.6.2 2026-12-23"
     mkdir -p tools/results/monthly
     tmp=$(mktemp -d)

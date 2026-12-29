@@ -13,7 +13,7 @@ test_cases(list(
     heatmap = function() {d = data.frame(id=c("a","b"),p=c(.1,-.5),q=c(0,1)); list(gg(ez.heatmap(d,"id")), gg(ez.heatmap(d,"id",show.values=TRUE)))},
     corrmap = function() on_device(list(ez.corrmap(mtcars[1:5])$p, ez.corrmap(mtcars,c("mpg","wt"),c("hp","qsec"),type="full")$p)),
     scatterplots = function() on_device({ez.scatterplots(iris,"Species"); ez.scatterplots(mtcars[1:3],ellipses=TRUE,ci=TRUE,lm=TRUE); TRUE}),
-    radar = function() list(gg(ez.radarmap(iris,"Species")), gg(ez.radarmap(iris,"Species",facet=TRUE,stats="median")), gg(ez.radarmap(iris,"Species",color=NULL))),
+    radar = function() list(gg(ez.radarplot(iris,"Species")), gg(ez.radarplot(iris,"Species",facet=TRUE,stats="median")), gg(ez.radarplot(iris,"Species",color=NULL))),
     wherena = function() {out = printed(p <- on_device(ez.wherena(airquality[1:20,]))); list(out[length(out)-2:0], gg(p))},
     scatter = function() list(lat(ez.scatterplot(mtcars,"mpg~wt",print2scr=FALSE)), lat(ez.scatterplot(mtcars,"mpg~wt+hp",print2scr=FALSE,loess=TRUE,type="partial",title="T",xlimits=c(-3,3)))),
     scatter_group = function() lapply(c("mpg~wt|am","mpg~wt||am","mpg~wt|||am","mpg~wt||||am","mpg~wt+hp||am"), function(cmd) lat(ez.scatterplot(cars2(),cmd,print2scr=FALSE))),
@@ -65,7 +65,7 @@ test_that("colour helpers and gghistory", {
 test_that("the code in gghistory draws the same plot again", {
     cars = cars2()
     plots = list(ez.barplot(cars,"mpg~cyl",print2scr=FALSE), ez.lineplot(cars,"mpg~cyl am"), ez.countplot(cars,"cyl|am",position="stack"), ez.piechart(cars,"cyl"), ez.hist(cars,"mpg|am",bins=9), ez.scatterplot2(cars,"mpg~wt|am"), ez.violinplot(cars,"mpg~cyl"))
-    plots = c(plots, list(ez.barplot(cars,"mpg~cyl",reorder=TRUE,colors=c("red","blue","green"),print2scr=FALSE), ez.hist(cars$mpg,bins=9), ez.hist(cars,"mpg",density=TRUE,adjust=2), ez.radarmap(iris,"Species"), ez.heatmap(data.frame(id=c("a","b"),p=1:2),"id"), ez.xyplot(cars,"mpg|wt,cyl")))
+    plots = c(plots, list(ez.barplot(cars,"mpg~cyl",reorder=TRUE,colors=c("red","blue","green"),print2scr=FALSE), ez.hist(cars$mpg,bins=9), ez.hist(cars,"mpg",density=TRUE,adjust=2), ez.radarplot(iris,"Species"), ez.heatmap(data.frame(id=c("a","b"),p=1:2),"id"), ez.xyplot(cars,"mpg|wt,cyl")))
     # as for a user: only the data, ezR and ggplot2, nothing from inside the functions
     user = list2env(mget(getNamespaceExports("ggplot2"), asNamespace("ggplot2"), inherits=TRUE), parent=globalenv()); user$cars = cars
     for (p in plots) {
@@ -105,7 +105,7 @@ test_that("options of the plots", {
         expect_false(ggplot2::is_theme_element(ggplot2::calc_element(paste0("axis.text.",axis), ggplot2::theme_grey()+p$theme), "blank"))
     }
     expect_no_error(drawn(ez.piechart(cars,"cyl",zlab="Z"))); p = ez.hist(cars,"mpg|am vs",bins=5,zlab="Z"); expect_no_error(drawn(p)); expect_equal(sum(suppressMessages(ggplot2::layer_data(p,1))$count), 32)
-    d = aggregate(.~Species, iris, mean); expect_equal(ez.radarmap(d,"Species",stats="none")$df, d); expect_no_error(on_device(ez.corrmap(mtcars[1:4],tl.pos="n")))
+    d = aggregate(.~Species, iris, mean); expect_equal(ez.radarplot(d,"Species",stats="none")$df, d); expect_no_error(on_device(ez.corrmap(mtcars[1:4],tl.pos="n")))
 })
 
 test_that("ez.scatterplot with several models, limits and a legend title", {
@@ -130,7 +130,7 @@ test_that("the type of a group column does not matter: numbers, text and factors
     same(function(d) gg(ez.barplot(d,"mpg|cyl",print2scr=FALSE))); same(function(d) gg(ez.barplot(d,"mpg|cyl am"))); same(function(d) gg(ez.barplot(d,"mpg|cyl am vs")))
     same(function(d) gg(ez.countplot(d,"cyl|am",position="stack"))); same(function(d) gg(ez.countplot(d,"cyl|am vs",position="fill"))); same(function(d) gg(ez.countplot(d,"am/vs",position="stack")))
     same(function(d) gg(ez.piechart(d,"cyl"))); same(function(d) gg(ez.hist(d,"mpg|am"))); same(function(d) gg(ez.hist(d,"mpg|am vs")))
-    same(function(d) gg(ez.radarmap(d[1:2],"cyl")))
+    same(function(d) gg(ez.radarplot(d[1:2],"cyl")))
     # x of a line stays a number, 4 to 6 is as far as 6 to 8
     p = gg(ez.lineplot(transform(d,cyl=ifelse(cyl==8,20,cyl)),"mpg|cyl am")); expect_equal(sort(unique(p$layers[[1]]$x)), c(4,6,20)); expect_length(unique(p$layers[[1]]$colour), 2)
 })
@@ -138,8 +138,8 @@ test_that("the type of a group column does not matter: numbers, text and factors
 test_that("brackets of ez.barplot have the p of their own pair, however p is written", {
     d = transform(mtcars, cyl=factor(cyl)); m = TukeyHSD(aov(mpg~cyl,d))$cyl[,"p adj"]    # 6-4, 8-4, 8-6
     brackets = function(...) {b = ez.barplot(d,"mpg|cyl",print2scr=FALSE,...); b = suppressMessages(on_device(ggplot2::layer_data(b,3))); b = unique(b[b$x!=b$xend,c("x","xend","annotation")]); stats::setNames(as.character(b$annotation), paste(b$x,b$xend))}
-    third = sub("^0","",sprintf("%.3f",m[["8-6"]])); expect_equal(brackets(prefix=1,pe=FALSE), c("1 2"="< .001","1 3"="< .0001","2 3"=paste("=",third)))
-    expect_equal(brackets(prefix=2,pe=FALSE), c("1 2"="p < .001","1 3"="p < .0001","2 3"=paste("p =",third))); expect_equal(brackets(), c("1 2"="***","1 3"="****","2 3"="*"))
+    third = sub("^0","",sprintf("%.3f",m[["8-6"]])); expect_equal(brackets(p.style="sign",pe=FALSE), c("1 2"="< .001","1 3"="< .0001","2 3"=paste("=",third)))
+    expect_equal(brackets(p.style="p",pe=FALSE), c("1 2"="p < .001","1 3"="p < .0001","2 3"=paste("p =",third))); expect_equal(brackets(), c("1 2"="***","1 3"="****","2 3"="*"))
     expect_equal(brackets(comparisons=list(c("8","6"))), c("2 3"="*")); expect_equal(brackets(comparisons=list(c(1,3),c(1,2))), c("1 3"="****","1 2"="***"))
     expect_error(ez.barplot(d,"mpg|cyl",print2scr=FALSE,comparisons=list(c("4","5"))), "4, 6, 8")
 })
@@ -168,5 +168,13 @@ test_that("ez.violinplot writes n and M next to their own group", {
 })
 
 test_that("ez.barplot with a covariate accepts any names of columns", {
-    d = transform(mtcars, my_group=factor(cyl)); expect_s3_class(pp <- ez.barplot(d,"mpg|my_group+wt",print2scr=FALSE), "ggplot"); expect_length(gg(pp)$layers[[1]]$x, 3)
+    d = transform(mtcars, my.group=factor(cyl), my_group=factor(cyl))
+    for (cmd in c("mpg|my.group+wt","mpg|my_group+wt")) {expect_s3_class(pp <- ez.barplot(d,cmd,print2scr=FALSE), "ggplot"); expect_length(gg(pp)$layers[[1]]$x, 3)}
+})
+
+test_that("n.type means the same in all plots of counts", {
+    text = function(p) unique(ggplot2::layer_data(p, 2)$label); d = data.frame(x=c("a","a","a","b"), z="k")
+    plots = list(function(t) ez.piechart(d,"x",n.type=t), function(t) ez.countplot(d,"z|x",position="stack",n.type=t), function(t) ez.countplot(d,"z|x",position="fill",n.type=t))
+    for (p in plots) {expect_setequal(as.character(text(p("n"))), c("(3)","(1)")); expect_match(text(p("pct")), "^[0-9.]+ ?%$"); expect_match(text(p("n.pct")), "^[31] \\([0-9.]+ ?%\\)$"); expect_match(text(p("pct.n")), "^[0-9.]+ ?% \\([31]\\)$")}
+    expect_equal(text(ez.countplot(d,"z|x",position="stack")), text(plots[[2]]("n.pct"))); expect_equal(text(ez.countplot(d,"z|x",position="fill")), text(plots[[3]]("pct.n")))
 })

@@ -68,16 +68,16 @@ lat = function(p) {
 
 labelled_df = function() {
     df = data.frame(sex=c(1,2,2,1,NA), score=c(10.5,20,30,40,50), grp=factor(c("a","b","b","c","a")))
-    df$sex = ez.label.val(df$sex, c("male"=1,"female"=2))
-    df$sex = ez.label.var(df$sex, "Sex of person")
+    df$sex = ez.labelval(df$sex, c("male"=1,"female"=2))
+    df$sex = ez.labelvar(df$sex, "Sex of person")
     df
 }
 cars2 = function() {df = mtcars; df$cyl = factor(df$cyl); df$am = factor(df$am, labels=c("auto","manual")); df$gear = factor(df$gear); df}
 
 p_apa_grid = function(pe) {
     ps = c(.00001,.0005,.003,.007,.0499,.05,.2,.999,NA)
-    g = expand.grid(prefix=c(2,1,0,-1,9), digits=2:3)
-    lapply(seq_len(nrow(g)), function(i) unname(ez.p.apa(ps, prefix=g$prefix[i], pe=pe, digits=g$digits[i])))
+    g = expand.grid(p.style=c('p','sign','value','star','raw'), digits=2:3, stringsAsFactors=FALSE)
+    lapply(seq_len(nrow(g)), function(i) unname(ez.p(ps, g$p.style[i], pe=pe, digits=g$digits[i])))
 }
 # not exported helpers used above under a safe name
 ez.factorlevel_safe = function(x) ez.factordrop(x)

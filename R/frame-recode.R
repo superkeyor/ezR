@@ -14,7 +14,7 @@
 ez.2char = function(x, col=NULL){
     .each.col(x, col, function(e) {
         if (!is.factor(e)) return(e)
-        .put.labels(as.character(e), .value.labels(e), ez.label.var(e))
+        .put.labels(as.character(e), .value.labels(e), ez.labelvar(e))
     })
 }
 
@@ -45,7 +45,7 @@ ez.2char = function(x, col=NULL){
 #' ez.2label(x)     # girl girl boy boy
 #' ez.2factor(x)    # 0 0 1 1, a factor
 #' ez.2value(ez.2label(x))
-#' @seealso \code{\link{ez.label.val}} to set the labels, \code{\link{ez.2factor}}, \code{\link{ez.2value}}, \code{\link{ez.factorname}}
+#' @seealso \code{\link{ez.labelval}} to set the labels, \code{\link{ez.2factor}}, \code{\link{ez.2value}}, \code{\link{ez.factorname}}
 #' @family data transformation functions
 #' @export
 ez.2label = function(x, col=NULL, add.non.labelled=TRUE, drop.na=FALSE, prefix=FALSE, print2scr=TRUE){
@@ -62,10 +62,10 @@ ez.2label = function(x, col=NULL, add.non.labelled=TRUE, drop.na=FALSE, prefix=F
         text = .code2label(codes, labs)
         if (prefix) text = paste0('[',codes,'] ',text)
         # two codes can have the same label
-        .put.labels(factor(text[match(as.character(e),codes)], unique(text), ordered=is.ordered(e)), NULL, ez.label.var(e))
+        .put.labels(factor(text[match(as.character(e),codes)], unique(text), ordered=is.ordered(e)), NULL, ez.labelvar(e))
     })
     # where they were lost cannot be known here, only that there are none
-    if (print2scr && !found) ez.pprint('ez.2label: no value labels found, nothing changed. If there were some before, see ?ez.label.copy')
+    if (print2scr && !found) ez.pprint('ez.2label: no value labels found, nothing changed. If there were some before, see ?ez.labelcp')
     result
 }
 
@@ -92,7 +92,7 @@ ez.2factor = function(x, col=NULL, add.non.labelled=TRUE, drop.na=FALSE, ref.lvl
         e = .haven.labels(ez.factordrop(e))
         if (drop.na) e = haven::zap_missing(e)
         if (!is.factor(e)) {
-            labs = .value.labels(e); lab = ez.label.var(e)
+            labs = .value.labels(e); lab = ez.labelvar(e)
             if (add.non.labelled && !is.null(labs)) {codes = .codes(e,labs); labs = stats::setNames(codes, .code2label(codes,labs))}
             e = .put.labels(factor(e,exclude=c(NA,"NaN")), labs, lab)
         }
@@ -136,7 +136,7 @@ ez.2value = function(x, col=NULL, start.at=NULL, keep.labels=TRUE){
         shift = function(numbers) if (is.null(start.at) || all(is.na(numbers))) numbers else numbers - min(numbers,na.rm=TRUE) + start.at
         # TRUE/FALSE, dates
         if (!is.factor(e) && !is.character(e)) return(shift(as.numeric(e)))
-        labs = .value.labels(e); lab = ez.label.var(e)
+        labs = .value.labels(e); lab = ez.labelvar(e)
         e = as.factor(e)
         values = suppressWarnings(as.numeric(levels(e)))
         values = shift(if (anyNA(values)) seq_along(values)-1 else values)
@@ -221,7 +221,7 @@ ez.factorname = function(x, col, orn=NULL, print2scr=TRUE){
     }
 
     if (is.null(orn)) orn = col
-    varlab = attr(x,'label',exact=TRUE); labs=ez.label.val(x); firstTwo=x[1:2]
+    varlab = attr(x,'label',exact=TRUE); labs=ez.labelval(x); firstTwo=x[1:2]
     if (!is.factor(x)){
         if (print2scr) cat(sprintf('converting %s to factor via factor()...\n',class(x)))
         x = factor(x)
@@ -437,7 +437,7 @@ ez.replace = function(df, col, old, new=NULL, print2scr=TRUE){
 
 # puts newval in these rows of a column, keeps its type, labels and the order of the levels (new ones last)
 .set.values = function(v, rows, newval, lvls=levels(v)) {
-    lab = ez.label.var(v); labs = .value.labels(v)
+    lab = ez.labelvar(v); labs = .value.labels(v)
     # for factor, you cannot directly assign if the new val is not alredy in the levels, otherwise get "invalid factor level, NA generated"
     new = if (is.factor(v)) as.character(v) else v
     new[rows] = newval

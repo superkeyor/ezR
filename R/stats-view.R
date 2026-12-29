@@ -25,7 +25,7 @@ ez.describe = function(x){
 # counts of each unique value (incl NA) in a data frame: value, n
 .freqtable = function(v) {
     result = dplyr::count(data.frame(value=v), value)
-    # ez.2label trick here, do not use the results from ez.label.val. would be in the same order to freqtable
+    # ez.2label trick here, do not use the results from ez.labelval. would be in the same order to freqtable
     labels = if (is.null(.value.labels(v))) '' else paste0('[',ez.2label(result$value),']')
     result$text = paste0(result$value, rep(labels,length.out=nrow(result)))
     result
@@ -117,7 +117,7 @@ ez.vx = function(df, temp=NULL, id=NULL, path=NULL, width=300, incomparables=FAL
             counts_levels_view1=text('(',paste(freq$text,collapse=', '),') : (',paste(freq$n,collapse=', '),')'),
             counts_levels_view2=text(paste0('(',freq$text,': ',freq$n,')',collapse=', ')),
             class=text(toString(class(v))),  # could have multiple classes
-            is_all_numeric_like=all(ez.is.numeric.like(v)),
+            is_all_numeric_like=all(is.numericlike(v)),
             nrow=length(v), missing=sum(is.na(v)), unique_including_na=length(unique(v)),
             .number.summary(v))
     }))
@@ -128,7 +128,7 @@ ez.vx = function(df, temp=NULL, id=NULL, path=NULL, width=300, incomparables=FAL
     # in case of 'variable.labels', it contains all varialbes' labels,
     # even some of them are not in the current df due to variable selection, eg, select()
     # if no labels at all, NULL; otherwise a string vector
-    labels = ez.label.var(df)
+    labels = ez.labelvar(df)
     if (length(labels)==nrow(cols)) cols$varlbl = unname(labels)
     # add col number in excel style
     cols$excelcol = unname(ez.xlcolconv(seq_len(nrow(cols))))
@@ -235,7 +235,7 @@ ez.vi = function(x,printn=35,plot=TRUE,...) {
     attrs = attributes(v)
     attrs[skip] = NULL
     result = paste(names(attrs),lengths(attrs),sep=' @ ',collapse=', ')
-    label = if (!is.data.frame(v)) ez.label.var(v)
+    label = if (!is.data.frame(v)) ez.labelvar(v)
     if (!is.null(label)) result = paste(result,label,sep='\n')
     if (result=='') '@' else result
 }

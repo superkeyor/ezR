@@ -36,8 +36,8 @@
 #' \cr a function that changes names, such as tolower
 #' \cr NULL only cleans the names
 #' \cr After that the names are always cleaned, also those of the columns that are not renamed (with col, only these columns): spaces and punctuation
-#' become sep, but not at the start and the end, and every name is made unique (a.b, a.b_2). A name that is then empty or starts with a number gets an X before it
-#' @param sep what cleaning writes instead of spaces and punctuation, including . and _: "." makes age.years of age_years, "_" the reverse
+#' become sep, but not at the start and the end, and every name is made unique (a_b, a_b_2). A name that is then empty or starts with a number gets an X before it
+#' @param sep what cleaning writes instead of spaces and punctuation, including . and _: "_" makes Sepal_Length of Sepal.Length, "." the reverse
 #' @param print2scr print what is deleted, and which names do not exist
 #' @return ez.colnames and ez.colsel: names. ez.colsel gives NULL if nothing fits a pattern, but an error for a name that does not exist.
 #' \cr The others: a new data frame, the old one does not change
@@ -59,11 +59,12 @@
 #' names(ez.colrn(mtcars, c(wt="weight", cyl="cylinders")))
 #' names(ez.colrn(data.frame(a=1, b=2), c("x","y")))
 #' names(ez.colrn(iris, tolower))
-#' names(ez.colrn(iris, function(name) gsub("Sepal", "S", name)))
+#' names(ez.colrn(iris, function(name) gsub("Sepal", "S", name)))    # "S_Length" "S_Width" etc
 #' d = data.frame("Age (Years)"=1, "a b"=2, "a-b"=3, check.names=FALSE)
-#' names(ez.colrn(d))                         # "Age.Years" "a.b" "a.b_2"
-#' names(ez.colrn(d, tolower, sep="_"))       # "age_years" "a_b" "a_b_2"
-#' names(ez.colrn(d, c("a b"="my text")))     # "Age.Years" "my.text" "a.b"
+#' names(ez.colrn(d))                         # "Age_Years" "a_b" "a_b_2"
+#' names(ez.colrn(d, tolower))                # "age_years" "a_b" "a_b_2"
+#' names(ez.colrn(d, c("a b"="my text")))     # "Age_Years" "my_text" "a_b"
+#' names(ez.colrn(d, sep="."))                # "Age.Years" "a.b" "a.b_2"
 #'
 #' names(ez.colrm(airquality, c("Month","Day")))
 #' names(ez.colrm(airquality, "Ozone:Wind"))
@@ -136,7 +137,7 @@ ez.colorder = function(df, ord, col=NULL) {
 
 #' @rdname ez.col
 #' @export
-ez.colrn = function(df, new=NULL, sep='.', col=NULL) {
+ez.colrn = function(df, new=NULL, sep='_', col=NULL) {
     old = colnames(df); at = which(old %in% ez.colsel(df, col))
     result = old
     if (!is.null(new)) {
@@ -213,7 +214,7 @@ ez.colrm = function(df, col=NULL, print2scr=TRUE) {
 #' @export
 ez.colvalues = function(x, col=NULL, procedures=c('toupper','removeleading0')) {
     .each.col(x, col, function(e) {
-        if (is.numeric(e) || is.logical(e) || ez.is.date(e)) return(e)
+        if (is.numeric(e) || is.logical(e) || is.date(e)) return(e)
         factored = is.factor(e)
         if (factored) {e=as.character(e)}
 
@@ -222,6 +223,6 @@ ez.colvalues = function(x, col=NULL, procedures=c('toupper','removeleading0')) {
         if ('removeleading0' %in% procedures) e = sub('^0+(?=[^.])','',e,perl=TRUE)  # not the only 0, nor that of 0.5
 
         if (factored) {e=as.factor(e)}
-        ez.label.val(e,"")
+        ez.labelval(e,"")
     })
 }

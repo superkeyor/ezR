@@ -30,5 +30,5 @@ ez.date("11.10.12", format="\%d.\%m.\%y")    # \%y for a year with two digits
 # other formats: "\%d/\%m/\%Y", "\%d-\%m-\%Y", "\%Y/\%m/\%d", "\%Y-\%m-\%d"
 }
 \seealso{
-\code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}, \code{\link{ez.time}}
+\code{\link{is.date}}, \code{\link{is.datelike}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 }

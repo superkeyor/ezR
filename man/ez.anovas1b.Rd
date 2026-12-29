@@ -20,7 +20,7 @@ ez.anovas1b(
   lab.size = 18,
   text.size = 16,
   error = TRUE,
-  prefix = 2,
+  p.style = "p",
   pe = FALSE,
   ...
 )
@@ -56,7 +56,7 @@ ez.anovas1b(
 
 \item{error}{whether to show a message if a test fails. Its row in the result is NA in any case}
 
-\item{prefix}{format of p, passed to \code{\link{ez.p.apa}}}
+\item{p.style}{how p is written, see \code{\link{ez.p}}}
 
 \item{pe}{print the exact p in scientific notation when it is very small, eg, 3.14e-04 instead of < .001}
 

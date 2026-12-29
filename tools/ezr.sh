@@ -12,7 +12,7 @@ Usage:
     test                  install the pinned dependencies and ezR, run all tests on vmm (macOS), and on vmw and orb only
                           those that depend on the system (test-os.R). After every change, about 3 minutes
     test --all            all tests on vmm, vmw and orb. Before publishing, about 9 minutes
-    test MACHINE...       all tests on these machines
+    test MACHINE...       all tests on these machines; "test local" takes about half a minute, publish.sh runs it
     test -f AREA [--all | MACHINE...]
                           only the test files with AREA in their name, eg, stats (default: vmm)
     baseline NAME...      accept the new results of these cases from the last test on vmm (--all for all)
@@ -25,7 +25,7 @@ Usage:
 Notes:
     1. The pin is in DESCRIPTION only: Config/ezR/r-version and Config/ezR/cran-snapshot.
     2. MACHINE is a testkit machine, started if needed (testkit list), or "local" for this computer.
-       "local" installs the pinned packages into this computer's own R library.
+       "local" installs the pinned packages into this computer's own R library, and tests in a temporary folder and library.
     3. A new or reset machine needs only: setup, then test. setup uses the installers of CRAN on macOS (arm64, needs sudo
        without password) and Windows, and on Linux the portable build of Posit in the testkit folder, without admin rights.
     4. test leaves the results of each machine in tools/results/MACHINE.
@@ -53,11 +53,14 @@ machine_os() {
     testkit list | awk -v m="$1" 'NR==1 {for (i=1; i<=NF; i++) if ($i=="OS") os=i} $1==m {print $os}'
 }
 
+# what a test needs of this folder, as a tar file
+pack() { COPYFILE_DISABLE=1 tar --no-xattrs --exclude .DS_Store --exclude "$results" -cf "$1" DESCRIPTION NAMESPACE LICENSE R man inst tests tools; }
+
 # copy the package to the testkit folder of a machine, as ezR/
 push() {
     local m=$1 tmp
     tmp=$(mktemp -d)
-    COPYFILE_DISABLE=1 tar --no-xattrs --exclude .DS_Store --exclude "$results" -cf "$tmp/ezR.tar" DESCRIPTION NAMESPACE LICENSE R man inst tests tools
+    pack "$tmp/ezR.tar"
     testkit put "$m" "$tmp/ezR.tar" >/dev/null
     rm -r "$tmp"
     if [[ $(machine_os "$m") == windows ]]; then
@@ -86,11 +89,20 @@ Rscript $*"
     fi
 }
 
+# Rscript of this computer, without the user's .Rprofile: it can load the installed ezR, which would be tested instead of this one
+rscript_local() { R_PROFILE_USER="$root/$results/none" Rscript "$@"; }
+
 test_on() {
-    local m=$1 filter=$2 status=0
+    local m=$1 filter=$2 status=0 tmp
     if [[ $m == local ]]; then
-        Rscript tools/deps.R && EZR_RESULTS="$root/$results/local" Rscript tools/test.R $filter
-        return
+        # in a copy, as on the other machines: tests may leave files, eg, Rplots.pdf
+        tmp=$(mktemp -d)
+        mkdir "$tmp/ezR"
+        pack "$tmp/ezR.tar"
+        tar -xf "$tmp/ezR.tar" -C "$tmp/ezR"
+        rscript_local "$tmp/ezR/tools/deps.R" && EZR_RESULTS="$root/$results/local" rscript_local "$tmp/ezR/tools/test.R" $filter || status=1
+        rm -r "$tmp"
+        return $status
     fi
     push "$m"
     rscript "$m" ezR/tools/deps.R || return 1
@@ -207,7 +219,7 @@ cmd_baseline() {
 cmd_document() {
     local m=${1:-vmm} tmp
     if [[ $m == local ]]; then
-        Rscript tools/deps.R && Rscript -e "roxygen2::roxygenise('.')"
+        rscript_local tools/deps.R && rscript_local -e "roxygen2::roxygenise('.')"
         return
     fi
     start "$m"

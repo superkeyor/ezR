@@ -4,12 +4,12 @@
 \alias{ez.zresid}
 \title{residuals of a fitted model, as z scores by default}
 \usage{
-ez.zresid(model, method = 1)
+ez.zresid(model, method = "z")
 }
 \arguments{
 \item{model}{a fitted model, eg, from lm()}
 
-\item{method}{1=z scores of the residuals, 2=residuals as they are, 3=\code{\link[stats]{rstandard}}}
+\item{method}{"z"=z scores of the residuals, "raw"=residuals as they are, "standard"=\code{\link[stats]{rstandard}}}
 }
 \value{
 a vector
@@ -19,8 +19,8 @@ residuals of a fitted model, as z scores by default
 }
 \note{
 The names in SPSS (linear regression, save, residuals):
-\cr method 2 = unstandardized residual, and method 1 = its z score
-\cr method 3 = studentized residual, the same as \code{\link[MASS]{stdres}}. It is very close to method 1
+\cr "raw" = unstandardized residual, and "z" = its z score
+\cr "standard" = studentized residual, the same as \code{\link[MASS]{stdres}}. It is very close to "z"
 \cr see \href{https://stackoverflow.com/q/40062482/2292993}{https://stackoverflow.com/q/40062482/2292993}
 }
 \examples{

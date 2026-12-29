@@ -1,5 +1,5 @@
 # Tests ezR with its pinned versions, the newest packages and newer R versions. GitHub mails a failed run
-# by itself, so nothing here sends mail or opens an issue. Nothing in the code is changed: see README.md, Monthly test.
+# by itself, so nothing here sends mail or opens an issue. Nothing in the code is changed: see README.md, Tests on GitHub.
 name: Monthly test
 on:
   schedule:
@@ -65,7 +65,7 @@ jobs:
           {
               tools/monthly.sh report logs
               echo
-              echo "Jobs without a log are only in the list of jobs. What to do: README.md, Monthly test."
+              echo "Jobs without a log are only in the list of jobs. What to do: README.md, Tests on GitHub."
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # GitHub turns the schedule off after 60 days without activity in the repository, and does not say what counts as activity.

@@ -6,7 +6,7 @@
 \usage{
 ez.reads(
   path,
-  atm2fac = 2,
+  labels = "factor",
   usrna = TRUE,
   tolower = FALSE,
   stringsAsFactors = FALSE,
@@ -19,10 +19,10 @@ ez.reads(
 \arguments{
 \item{path}{path of the file}
 
-\item{atm2fac}{what to do with a variable that has value labels, eg, gender 1/2 with the labels Male/Female:
-\cr 1: numbers 1/2, the labels are kept as an attribute
-\cr 2: factor 1/2, the labels are kept as an attribute. Best most of the time
-\cr 3: factor Male/Female, without the attribute. Useful for plots}
+\item{labels}{what to do with a variable that has value labels, eg, gender 1/2 with the labels Male/Female:
+\cr "number": numbers 1/2, the labels are kept as an attribute
+\cr "factor": factor 1/2, the labels are kept as an attribute. Best most of the time
+\cr "text": factor Male/Female, without the attribute. Useful for plots}
 
 \item{usrna}{TRUE turns the values that are defined as missing in SPSS into NA, FALSE keeps their codes}
 
@@ -40,7 +40,7 @@ FALSE keeps them as they are}
 \item{...}{passed to \code{\link[haven]{read_sav}}}
 }
 \value{
-a data frame. See \code{\link{ez.label.var}} and \code{\link{ez.label.val}} for the labels
+a data frame. See \code{\link{ez.labelvar}} and \code{\link{ez.labelval}} for the labels
 }
 \description{
 read an SPSS file (sav), with its variable labels and value labels
@@ -57,8 +57,8 @@ Wrapper of \code{\link[haven]{read_sav}}. Spaces at the start and end of text ar
 \examples{
 \dontrun{
 d = ez.reads("data.sav")
-ez.label.var(d)              # variable labels
-d = ez.reads("data.sav", atm2fac=3)
+ez.labelvar(d)              # variable labels
+d = ez.reads("data.sav", labels="text")
 }
 }
 \seealso{

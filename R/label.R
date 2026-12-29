@@ -13,7 +13,7 @@
         x[] = lapply(x, .haven.labels)
         for (i in which(names(x) %in% names(foreign))) {
             lab = foreign[[names(x)[i]]]
-            if (!ez.is.empty(lab)) attr(x[[i]], 'label') = lab
+            if (!is.empty(lab)) attr(x[[i]], 'label') = lab
         }
         return(x)
     }
@@ -58,14 +58,14 @@
     attr(x, 'labels') = labels
     # in order, and as numbers if the values are
     attr(x, 'labels') = .value.labels(x)
-    attr(x, 'label') = if (!ez.is.empty(label)) label
+    attr(x, 'label') = if (!is.empty(label)) label
     x
 }
 
 #' get, set or copy variable labels and value labels, as in SPSS
 #' @description A variable label describes a variable: age is "Age in years". Value labels describe its values: 1 is male, 2 is female.
-#' \cr ez.label.var gets or sets the variable label, ez.label.val the value labels. With only x they get, with a second argument they set.
-#' \cr ez.label.copy puts labels back after a function that lost them.
+#' \cr ez.labelvar gets or sets the variable label, ez.labelval the value labels. With only x they get, with a second argument they set.
+#' \cr ez.labelcp puts labels back after a function that lost them.
 #' @details The labels are stored as the attributes "label" and "labels" of each column, as in the haven package.
 #' Labels of the foreign package, which are stored in another way, are found too, and are changed to these attributes when labels are set or copied.
 #' \cr
@@ -79,8 +79,8 @@
 #'   merge \tab dplyr::left_join \cr
 #'   na.omit \tab ez.dropna(d) \cr
 #'   factor, as.numeric, as.character \tab ez.2factor, ez.num, ez.2value, ez.2char \cr
-#'   rbind (only of factors), dplyr::bind_rows \tab no other function: d2 = ez.label.copy(d2, d) directly after it \cr
-#'   ifelse, dplyr::case_when, ez.recode \tab the values are new: set their labels with ez.label.val \cr
+#'   rbind (only of factors), dplyr::bind_rows \tab no other function: d2 = ez.labelcp(d2, d) directly after it \cr
+#'   ifelse, dplyr::case_when, ez.recode \tab the values are new: set their labels with ez.labelval \cr
 #' }
 #' Copy directly after the function that lost them. After codes were changed, the value labels of the old data are wrong for the new codes.
 #' \cr
@@ -97,35 +97,35 @@
 #' highest, or in the order of the levels of a factor
 #' \cr "" or NULL removes the labels
 #' @param src where the labels come from: a data frame, whose columns are found by name, or a single variable. If it has no label, x keeps its own
-#' @return With only x, the labels, or NULL if there are none. ez.label.var: one text, or for a data frame a vector with the column names as names,
-#' and "" for a column without a label. ez.label.val: a vector with the values as names, or for a data frame a list with those of each column
+#' @return With only x, the labels, or NULL if there are none. ez.labelvar: one text, or for a data frame a vector with the column names as names,
+#' and "" for a column without a label. ez.labelval: a vector with the values as names, or for a data frame a list with those of each column
 #' \cr Otherwise the new data frame or variable
 #' @note To see or remove other attributes, use base R: \code{attributes(x)} shows all, \code{attr(x, "name") = NULL} removes one.
 #' Of a data frame, these are the attributes of the data frame itself. For a column, use \code{attr(df$age, "name") = NULL}
 #' @examples
 #' d = data.frame(age=c(20,30,40), sex=c(1,2,2))
-#' d = ez.label.var(d, c("Age in years"="age"))         # set
-#' d$sex = ez.label.val(d$sex, c("male"=1,"female"=2))
-#' ez.label.var(d)                                      # get: c(age="Age in years", sex="")
-#' ez.label.val(d$sex)                                  # c("1"="male", "2"="female")
+#' d = ez.labelvar(d, c("Age in years"="age"))         # set
+#' d$sex = ez.labelval(d$sex, c("male"=1,"female"=2))
+#' ez.labelvar(d)                                      # get: c(age="Age in years", sex="")
+#' ez.labelval(d$sex)                                  # c("1"="male", "2"="female")
 #' ez.2label(d$sex)                                     # male female female
 #'
 #' d2 = d[1:2,]                                         # the labels are lost
-#' d2 = ez.label.copy(d2, d)
+#' d2 = ez.labelcp(d2, d)
 #'
-#' d = ez.label.var(d, ""); d = ez.label.val(d, "")     # remove all
+#' d = ez.labelvar(d, ""); d = ez.labelval(d, "")     # remove all
 #' @seealso \code{\link{ez.guide}} for the recommended steps from reading to saving, \code{\link{ez.2label}}, \code{\link{ez.reads}}, \code{\link{ez.saves}}
 #' @family data transformation functions
 #' @export
-ez.label.var = function(x, label){
+ez.labelvar = function(x, label){
     x = .haven.labels(x)
     if (missing(label)) {
         result = if (is.data.frame(x)) vapply(x, function(v) {lab = attr(v,'label',exact=TRUE); if (is.null(lab)) '' else as.character(lab)[1]}, '') else attr(x,'label',exact=TRUE)
-        return(if (!all(ez.is.empty(result))) result)
+        return(if (!all(is.empty(result))) result)
     }
-    set = function(e, lab) {attr(e,'label') = if (!ez.is.empty(lab)) lab; e}
+    set = function(e, lab) {attr(e,'label') = if (!is.empty(lab)) lab; e}
     if (!is.data.frame(x)) {
-        if (length(label)>1) stop('a single variable has only one variable label. For labels of its values, use ez.label.val')
+        if (length(label)>1) stop('a single variable has only one variable label. For labels of its values, use ez.labelval')
         return(if (is.null(x)) x else set(x, as.vector(label)))
     }
     if (is.null(label) || identical(as.vector(label),'')) label = rep('',ncol(x))
@@ -143,16 +143,16 @@ ez.label.var = function(x, label){
     x
 }
 
-#' @rdname ez.label.var
+#' @rdname ez.labelvar
 #' @export
-ez.label.val = function(x, labels){
+ez.labelval = function(x, labels){
     x = .haven.labels(x)
     if (missing(labels)) {
-        if (is.data.frame(x)) return(lapply(x, function(e) ez.label.val(e)))
+        if (is.data.frame(x)) return(lapply(x, function(e) ez.labelval(e)))
         labs = .value.labels(x)
         return(if (!is.null(labs)) stats::setNames(names(labs), labs))
     }
-    if (is.data.frame(x)) return(.each.col(x, NULL, function(e) ez.label.val(e,labels)))
+    if (is.data.frame(x)) return(.each.col(x, NULL, function(e) ez.labelval(e,labels)))
     if (is.null(x)) return(x)
     if (is.list(labels)) stop('labels must be a vector, eg, c("male"=1,"female"=2)')
     codes = .codes(x, NULL)
@@ -167,17 +167,17 @@ ez.label.val = function(x, labels){
         # c("1"="male")
         labels = stats::setNames(names(labels), labels)
     }
-    .put.labels(x, labels, ez.label.var(x))
+    .put.labels(x, labels, ez.labelvar(x))
 }
 
-#' @rdname ez.label.var
+#' @rdname ez.labelvar
 #' @export
-ez.label.copy = function(x, src){
+ez.labelcp = function(x, src){
     if (is.data.frame(x)!=is.data.frame(src)) stop('x and src must both be data frames, or both single variables')
     x = .haven.labels(x); src = .haven.labels(src)
     if (is.data.frame(x)) {
-        for (col in intersect(names(x),names(src))) x[[col]] = ez.label.copy(x[[col]], src[[col]])
+        for (col in intersect(names(x),names(src))) x[[col]] = ez.labelcp(x[[col]], src[[col]])
         return(x)
     }
-    .put.labels(x, .value.labels(if (is.null(.value.labels(src))) x else src), ez.label.var(if (is.null(ez.label.var(src))) x else src))
+    .put.labels(x, .value.labels(if (is.null(.value.labels(src))) x else src), ez.labelvar(if (is.null(ez.labelvar(src))) x else src))
 }

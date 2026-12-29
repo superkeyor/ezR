@@ -70,9 +70,9 @@ ez.setup = function(){
     }
     cat(n, "fonts for plots\n")
 
-    if (interactive() && .bark.key()=="") {
+    if (interactive() && is.null(.notify.program()) && .bark.key()=="") {
         cat("Optional: notifications on your iPhone with ez.notify()\n")
-        ez.notify("Notifications from R work", title="ezR")
+        ez.notify("ezR", "Notifications from R work")
     }
     return(invisible(NULL))
 }

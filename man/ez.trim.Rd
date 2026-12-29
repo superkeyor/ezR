@@ -4,12 +4,12 @@
 \alias{ez.trim}
 \title{remove spaces at both ends of text, and make several spaces within it one}
 \usage{
-ez.trim(x, how = 4)
+ez.trim(x, how = "all")
 }
 \arguments{
 \item{x}{a string, a vector of strings or a data frame. A space is also a tab or a line break}
 
-\item{how}{1=left only, 2=right only, 3=left and right, 4=left and right, and several spaces in the middle become one.
+\item{how}{"left" or "right" trims only this end, "both" trims both ends, "all" also makes several spaces in the middle one.
 Ignored for a data frame: text and factors are always trimmed left and right only. Factors keep the order of their levels, without those that are not in the data}
 }
 \description{

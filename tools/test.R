@@ -19,6 +19,7 @@ if (!file.exists(file.path(lib, "ezR"))) {
     cat(log, sep="\n")
     stop("ezR does not install, see above")
 }
+if ("ezR" %in% loadedNamespaces()) stop("another ezR is loaded already, eg, by .Rprofile: run tools/ezr.sh test local")
 library(ezR, lib.loc=lib)
 cat(R.version.string, R.version$platform, "ezR", as.character(packageVersion("ezR")), "\n")
 tests = testthat::test_dir(file.path(root, "tests", "testthat"), package="ezR", load_package="installed",

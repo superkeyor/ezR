@@ -57,12 +57,18 @@ ez.retry = function(expr, times=5, pause=3, print2scr=FALSE, is.error=function(x
 #' @export
 exit = function() { q("no") }
 
+# on can be TRUE/FALSE or 1/0
+.is.on = function(on) {
+    if (!(length(on)==1 && on %in% c(0,1))) stop('on is TRUE or FALSE, 1 or 0, not ', paste(deparse(on),collapse=' '), call.=FALSE)
+    on==1
+}
+
 #' switch debug mode on or off, or show it: whether \code{\link{ez.vx}} opens Excel
 #' @details Sets the option 'debug' until R is closed. If it was never set, debug mode is on in an interactive session and off in a script.
-#' @param on 1/TRUE=on, 0/FALSE=off, NULL=show the current mode
+#' @param on TRUE or 1=on, FALSE or 0=off, NULL=show the current mode
 #' @return for on=NULL, TRUE or FALSE, invisibly. Otherwise nothing
 #' @examples
-#' ez.debug(0)    # Excel does not open any more
+#' ez.debug(FALSE)    # Excel does not open any more
 #' ez.debug()
 #' @export
 ez.debug = function(on=NULL) {
@@ -73,37 +79,37 @@ ez.debug = function(on=NULL) {
         else if (opt==FALSE) ez.pprint('Debug Mode Status: OFF')
         return(invisible(opt))
     }
-    else if (on==1) {options(debug=TRUE); ez.pprint('Set Debug Mode to ON')}
-    else if (on==0) {options(debug=FALSE); ez.pprint('Set Debug Mode to OFF')}
+    if (.is.on(on)) {options(debug=TRUE); ez.pprint('Set Debug Mode to ON')}
+    else {options(debug=FALSE); ez.pprint('Set Debug Mode to OFF')}
     return(invisible(NULL))
 }
 
 #' turn warnings into errors, or back, to find where a warning comes from
 #' @details Sets the option 'warn': 2 (each warning is an error) for on, and 1 (warnings are shown at once) for off.
-#' @param mode 1=on, 0=off, NULL=show the current mode
+#' @param on TRUE or 1=on, FALSE or 0=off, NULL=show the current mode
 #' @param print2scr print the mode
-#' @return the mode before the change, or the current one for mode=NULL, invisibly: 1=on, 0=off
+#' @return the mode before the change, or the current one for on=NULL, invisibly: TRUE=on, FALSE=off
 #' @examples
-#' ez.warn(1)
-#' ez.warn(0)
+#' ez.warn(TRUE)
+#' ez.warn(FALSE)
 #' @export
-ez.warn = function(mode=NULL,print2scr=TRUE) {
+ez.warn = function(on=NULL,print2scr=TRUE) {
     opt = getOption('warn')
 
-    if (is.null(mode)) {
+    if (is.null(on)) {
         if (is.null(opt) & print2scr) ez.pprint('Warn Error Mode Status: Not set yet')
         else if (opt==2 & print2scr) ez.pprint('Warn Error Mode Status: On')
         else if (opt<2 & print2scr) ez.pprint('Warn Error Mode Status: Off')
     }
-    else if (mode==1) {
+    else if (.is.on(on)) {
         options(warn=2)
         if (print2scr) ez.pprint('Warn Error Mode Status: On')}
-    else if (mode==0) {
+    else {
         options(warn=1)
         if (print2scr) ez.pprint('Warn Error Mode Status: Off')}
 
     if (is.null(opt)) return(invisible(NULL))
-    else return(invisible(if (opt>=2) 1 else 0))
+    else return(invisible(opt>=2))
 }
 
 #' show or set the repository that packages are installed from
@@ -160,12 +166,12 @@ ez.repo = function(repo=NULL){
 #'   nothing earlier is checked, lower start to look further back.
 #' @examples
 #' \dontrun{
-#' ez.find.bin("XML")
-#' ez.find.bin("XML", version="3.99-0.16", install=TRUE)
-#' ez.find.bin("XML", refine=FALSE)
+#' ez.findbin("XML")
+#' ez.findbin("XML", version="3.99-0.16", install=TRUE)
+#' ez.findbin("XML", refine=FALSE)
 #' }
 #' @export
-ez.find.bin = function(package, start="2023-12-21", end=Sys.Date(), by="1 month",
+ez.findbin = function(package, start="2023-12-21", end=Sys.Date(), by="1 month",
                        version=NULL, refine=TRUE, install=FALSE,
                        base="https://packagemanager.posit.co/cran", print2scr=TRUE){
 
@@ -334,13 +340,27 @@ ez.esp = function(code,env = parent.frame()){
     eval(parse(text = code),envir = env)
 }
 
+# runs publish.sh, an error if it fails
+.publish = function(script) {
+    if (system(paste('bash', script))!=0) stop('ezR was not published or not installed, see above. R is not restarted', call.=FALSE)
+}
+
+# restarts R in RStudio, which keeps the variables and the attached packages
+.restart.r = function() {
+    project = .uvr.project()
+    asked = if (!is.null(project)) sub('^r_version = "(.*)".*', '\\1', grep('^r_version = ', readLines(file.path(project,'uvr.toml'),warn=FALSE), value=TRUE))
+    if (length(asked) && asked!=getRversion()) cat(sprintf('R %s is installed now, this is %s: close RStudio and open it again\n', asked, getRversion()))
+    else if (rstudioapi::isAvailable()) rstudioapi::restartSession()
+    else cat('Please restart R to make the change take effect!\n')
+}
+
 #' update ezR to its newest version
 #' @details What it does depends on how ezR is installed:
 #' \cr on the computer of the developer (macOS with the source in ~/Dropbox/Apps/RStudio/ezR): publishes the source with publish.sh,
-#' which commits and pushes it, and restarts RStudio
+#' which runs all tests, commits and pushes it. If that works, R is restarted in RStudio, which keeps the variables and the attached packages
 #' \cr in a library of uvr (eg, ~/uvr/rho): runs the installer of ezR, which also updates R and the packages. On Windows it prints the command to run
 #' \cr otherwise: installs it from GitHub
-#' \cr Restart R afterwards.
+#' \cr In the last two cases, restart R afterwards.
 #' @param force skip the first way, and install from GitHub even if nothing is new
 #' @return nothing
 #' @export
@@ -350,18 +370,11 @@ ez.updateself = function(force=FALSE) {
         # system('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/ezR')
         # system('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/bzR')
         # system('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/mzR')
-        system('bash ~/Dropbox/Apps/RStudio/ezR/publish.sh')
+        .publish('~/Dropbox/Apps/RStudio/ezR/publish.sh')
         # system('bash ~/Dropbox/Apps/RStudio/bzR/publish.sh')
         # system('bash ~/Dropbox/Apps/RStudio/mzR/publish.sh')
-        cat('Please restart RStudio to make the change take effect!\n')
-        cat('Enter will restore env. #+shift+Q simply restart.\n')
-        ez.pause()
-        savehistory(".Rhistory") # since to kill RStudio soon. save by hand, will be auto restored by RStudio
         try(fzR::fz.reload(),silent=TRUE)
-        assign('pththismoment', getwd(), envir=.GlobalEnv)
-        save.image('~/Downloads/tmp.rda')
-        system('killall RStudio && sleep 2 && open -a RStudio', wait=FALSE)
-        # system('osascript -e \'tell application "RStudio" to quit\'; open -a RStudio', wait=FALSE)
+        .restart.r()
     } else if (!is.null(.uvr.project())) {
         # uvr records what is installed, so it has to do it; on Windows, packages in use cannot be replaced
         script = system.file(if (ez.getos()=='Windows') 'install.ps1' else 'install.sh', package='ezR')
@@ -619,34 +632,32 @@ ez.remove = function(package, ...) {
 #' @export
 ez.uninstall = function(package, ...) ez.remove(package, ...)
 
-#' clear the console, delete all variables and close the plot, or only one of these
-#' @param area 0 (default)=all three, 1=console, 2=all variables of the workspace, except those that start with a dot, 3=plot,
-#' \cr or the names of variables to delete: 'var', c('var1','var2')
+#' clear the console, delete all variables and close the plot, or only some of these
+#' @param area "all" three, or one or two of "console", "vars" and "plot". "vars" are all variables of the workspace, except those that start with a dot
+#' @param var the names of variables: deletes only these, and area is ignored
 #' @examples
 #' \dontrun{
 #' ez.clear()               # also deletes all variables
-#' ez.clear(1)
-#' ez.clear(c('x','y'))
+#' ez.clear("console")
+#' ez.clear(var=c("x","y"))
 #' }
 #' @export
-ez.clear = function(area=0) {
-    # area[1] used, to work around when c('var1','var2') provided
-    if (area[1] == 0) {console = TRUE; workspace = TRUE; plot = TRUE}
-    else if (area[1] == 1) {console = TRUE; workspace = FALSE; plot = FALSE}
-    else if (area[1] == 2) {console = FALSE; workspace = TRUE; plot = FALSE}
-    else if (area[1] == 3) {console = FALSE; workspace = FALSE; plot = TRUE}
-    else {rm(list=area, envir = .GlobalEnv); console = FALSE; workspace = FALSE; plot = FALSE}
+ez.clear = function(area='all', var=NULL) {
+    # a variable can have the name of an area, so names are not accepted as area
+    if (!is.null(var)) {rm(list=var, envir = .GlobalEnv); area = character()}
+    else .choice(area, c('all','console','vars','plot'), several=TRUE)
+    has = function(what) any(c('all',what) %in% area)
 
-    if (console) {
+    if (has('console')) {
         # cat("\014")  # clear console ctrl+l
         cat(rep("\n",50)) # "visually" clear
     }
-    if (workspace) {
+    if (has('vars')) {
         # rm(list=ls()) # clear workspace
         # rm(list = ls(all=TRUE, .GlobalEnv), envir = .GlobalEnv) # clear also .hidden objects
         rm(list = ls(.GlobalEnv), envir = .GlobalEnv)
     }
-    if (plot) {
+    if (has('plot')) {
         try(dev.off(), silent=TRUE)  # clear plot
         # dev.off(dev.list()["RStudioGD"])
     }
@@ -703,8 +714,20 @@ ez.run = function(cmd, ...) system(cmd, ...)
     cat("Saved in", path.expand(file), "\n")
 }
 
+# path of the program notify of the author, which encrypts the message and has its own keys. NULL if it is not there
+.notify.program = function() {
+    if (ez.getos()=="Windows") return(NULL)
+    path = Sys.which("notify")
+    # RStudio opened from the Dock does not know the PATH of the terminal
+    if (!nzchar(path)) path = path.expand("~/.local/bin/notify")
+    # other programs have this name too
+    if (file.exists(path) && any(grepl("Bark", suppressWarnings(system2(path, "--help", stdout=TRUE, stderr=TRUE, timeout=5))))) unname(path)
+}
+
 #' send a notification to your iPhone, eg, when a long job is done
 #' @details
+#' If the author's program notify is installed, it sends the message, encrypted and with its own keys. Otherwise:
+#'
 #' It uses the free app Bark (<https://bark.day.app>), without an account. The app shows an address like
 #' https://api.day.app/KEY/..., where KEY is the key of your phone.
 #'
@@ -714,16 +737,23 @@ ez.run = function(cmd, ...) system(cmd, ...)
 #' \code{options(ez.bark.command="pass show bark")}
 #'
 #' The message goes through the servers of Bark and Apple, so do not send data or names.
-#' @param message text
-#' @param title default NULL, shown above the message
+#' @param title text
+#' @param body default NULL, more text below the title
 #' @return TRUE if it was sent, invisibly. If not, there is a warning instead of an error, to not lose the job that is done
 #' @examples
 #' \dontrun{
 #' ez.notify('Job done')
-#' ez.notify('Model 3 failed', title='Simulation')
+#' ez.notify('Simulation', 'Model 3 failed')
 #' }
 #' @export
-ez.notify = function(message, title=NULL) {
+ez.notify = function(title, body=NULL) {
+    program = .notify.program()
+    if (!is.null(program)) {
+        got = suppressWarnings(system2(program, c("--", shQuote(enc2utf8(title)), if (!is.null(body)) "-"), input=if (!is.null(body)) enc2utf8(body), stdout=TRUE, stderr=TRUE, timeout=60))
+        sent = is.null(attr(got,"status"))
+        if (!sent) warning("notification not sent: ", paste(got,collapse=" "), call.=FALSE)
+        return(invisible(sent))
+    }
     key = .bark.key()
     ask = key=="" && interactive()
     if (ask) {
@@ -733,7 +763,8 @@ ez.notify = function(message, title=NULL) {
         if (key=="") return(invisible(FALSE))
     }
     problem = if (key=="") "no Bark key, see ?ez.notify" else tryCatch({
-        json = jsonlite::toJSON(c(list(device_key=key, body=message, group="R"), if (!is.null(title)) list(title=title)), auto_unbox=TRUE)
+        # Bark needs a body, the title is optional
+        json = jsonlite::toJSON(c(list(device_key=key, body=if (is.null(body)) title else body, group="R"), if (!is.null(body)) list(title=title)), auto_unbox=TRUE)
         handle = curl::new_handle(postfields=enc2utf8(as.character(json)), timeout=20)
         curl::handle_setheaders(handle, "Content-Type"="application/json; charset=utf-8")
         got = curl::curl_fetch_memory("https://api.day.app/push", handle)

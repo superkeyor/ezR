@@ -60,18 +60,18 @@ ez.sleep = function(...) Sys.sleep(...)
 #' @param trim whether text that has only spaces is empty
 #' @param ... passed to \code{\link{sapply}}
 #' @return TRUE or FALSE for each element
-#' @note modified from is.empty of the package rapportools, where 0 is empty, https://cran.r-project.org/web/packages/rapportools/index.html
+#' @note modified from is.empty of the package rapportools, where 0 is empty. If that package is loaded after ezR, its version is used: write ezR::is.empty. See https://cran.r-project.org/web/packages/rapportools/index.html
 #' @examples
-#' ez.is.empty(NULL)                  # TRUE
-#' ez.is.empty(NA)                    # TRUE
-#' ez.is.empty(FALSE)                 # TRUE
-#' ez.is.empty(0)                     # FALSE
-#' ez.is.empty("    ")                # TRUE
-#' ez.is.empty("    ", trim=FALSE)    # FALSE
-#' ez.is.empty("foobar")              # FALSE
-#' all(ez.is.empty(rep("", 10)))      # TRUE
+#' is.empty(NULL)                  # TRUE
+#' is.empty(NA)                    # TRUE
+#' is.empty(FALSE)                 # TRUE
+#' is.empty(0)                     # FALSE
+#' is.empty("    ")                # TRUE
+#' is.empty("    ", trim=FALSE)    # FALSE
+#' is.empty("foobar")              # FALSE
+#' all(is.empty(rep("", 10)))      # TRUE
 #' @export
-ez.is.empty = function(x, trim = TRUE, ...) {
+is.empty = function(x, trim = TRUE, ...) {
     vgsub = function(pattern, replacement, x, ...){
         for(i in 1:length(pattern))
             x = gsub(pattern[i], replacement[i], x, ...)
@@ -107,7 +107,7 @@ ez.is.empty = function(x, trim = TRUE, ...) {
         #     return (TRUE)
         return (FALSE)
     } else
-        sapply(x, ez.is.empty, trim = trim, ...)
+        sapply(x, is.empty, trim = trim, ...)
 }
 
 #' check which values are numbers, also when they are stored as text
@@ -120,10 +120,10 @@ ez.is.empty = function(x, trim = TRUE, ...) {
 #' @param na.strings text that counts as missing, case sensitive
 #' @return TRUE or FALSE for each element
 #' @examples
-#' ez.is.numeric.like(c("-3", "1.36e4", "4L", "a", "N/A", NA))                      # TRUE TRUE TRUE FALSE TRUE TRUE
-#' ez.is.numeric.like(c("-3", "1.36e4", "4L", "a", "N/A", NA), na.as.true=FALSE)    # TRUE TRUE TRUE FALSE FALSE FALSE
+#' is.numericlike(c("-3", "1.36e4", "4L", "a", "N/A", NA))                      # TRUE TRUE TRUE FALSE TRUE TRUE
+#' is.numericlike(c("-3", "1.36e4", "4L", "a", "N/A", NA), na.as.true=FALSE)    # TRUE TRUE TRUE FALSE FALSE FALSE
 #' @export
-ez.is.numeric.like = function(x,na.as.true=TRUE,na.strings=c('','.','NA','na','N/A','n/a','NaN','nan')){
+is.numericlike = function(x,na.as.true=TRUE,na.strings=c('','.','NA','na','N/A','n/a','NaN','nan')){
     x = trimws(x,'both')
     x[x %in% na.strings] = NA_character_
     # https://stackoverflow.com/a/21154566/2292993
@@ -172,9 +172,9 @@ ez.num = function(x, col=NULL, force=FALSE, print2scr=TRUE, na.strings=c('-','',
         # http://stackoverflow.com/a/22701462/2292993
         # as.numeric(factor(5:10)) # not what you'd expect
         # protect factor, not converted unless force
-        if (force && (is.factor(e) || is.character(e))) return(.put.labels(suppressWarnings(as.numeric(as.character(e))), .value.labels(e), ez.label.var(e)))
+        if (force && (is.factor(e) || is.character(e))) return(.put.labels(suppressWarnings(as.numeric(as.character(e))), .value.labels(e), ez.labelvar(e)))
         # type.convert() takes only character, not factor, numeric, logic
-        if (!is.character(e) || !all(ez.is.numeric.like(e,na.strings=na.strings))) return(e)
+        if (!is.character(e) || !all(is.numericlike(e,na.strings=na.strings))) return(e)
         e = utils::type.convert(e, as.is=TRUE, na.strings=na.strings, ...)
         # type.convert converts NAs only to logic, I would like NA numeric
         if (is.logical(e) && all(is.na(e))) as.numeric(e) else e
@@ -409,7 +409,7 @@ ez.2na = function(x, col=NULL, na.strings=c('','.','NA','na','N/A','n/a','NaN','
         labs = .value.labels(x)
         x[x %in% na.values] = NA
         if (is.factor(x)) x = ez.factordrop(x)
-        if (any(labs %in% na.values)) x = .put.labels(x, labs[!labs %in% na.values], ez.label.var(x))
+        if (any(labs %in% na.values)) x = .put.labels(x, labs[!labs %in% na.values], ez.labelvar(x))
     }
     if (print2scr) .report.na(old, x)
     return(x)

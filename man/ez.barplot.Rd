@@ -37,7 +37,7 @@ ez.barplot(
   reorder = FALSE,
   reorder.direction = "az",
   signif = TRUE,
-  prefix = -1,
+  p.style = "star",
   pe = TRUE,
   showns = FALSE,
   comparisons = NULL,
@@ -130,7 +130,7 @@ ez.barplot(
 
 \item{signif}{add brackets with the posthoc tests, only for "y|x" with or without covariates}
 
-\item{prefix}{how p is written at the brackets: -1 as stars (****,***,**,*,ns), 0 as .003, 1 as = .003, 2 as p = .003, see \code{\link{ez.p.apa}}}
+\item{p.style}{how p is written at the brackets: "star" (****,***,**,*,ns), "value" (.003), "sign" (= .003), "p" (p = .003), "raw" (not rounded), see \code{\link{ez.p}}}
 
 \item{pe}{how p < .001 is written: TRUE like 3.14e-04, FALSE as < .001 or < .0001}
 
@@ -143,7 +143,7 @@ e.g., comparisons = list(c("compact", "pickup"), c("subcompact", "suv"))}
 \item{annotations}{text at each bracket. NULL=p values or stars of the posthoc tests, eg,
 annotations = c("First", "Second"), formatC(0.92, digits=1)}
 
-\item{map_signif_level}{has no effect, because the text is already in annotations. Use prefix=-1 for stars}
+\item{map_signif_level}{has no effect, because the text is already in annotations. Use p.style="star" for stars}
 
 \item{y_position}{y positions of the brackets. NULL=automatic}
 
@@ -188,7 +188,7 @@ With covariates, the bars are adjusted means.
 }
 \examples{
 ez.barplot(iris, "Sepal.Length|Species")
-ez.barplot(iris, "Sepal.Length|Species+Petal.Width", prefix=2)    # adjusted means, p as text
+ez.barplot(iris, "Sepal.Length|Species+Petal.Width", p.style="p")    # adjusted means, p as text
 ez.barplot(mtcars, "mpg|cyl am", zlab="Transmission", ylimits=c(0,35))
 }
 \seealso{

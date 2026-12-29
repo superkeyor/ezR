@@ -32,7 +32,7 @@ ez.age(x, as.Date("2014-11-22"), units='months')
 ez.age(x)                                             # until today
 }
 \seealso{
-\code{\link{difftime}}, \code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}.
+\code{\link{difftime}}, \code{\link{ez.date}}, \code{\link{is.date}}, \code{\link{is.datelike}}.
 In Excel, YEARFRAC is similar
 }
 \author{

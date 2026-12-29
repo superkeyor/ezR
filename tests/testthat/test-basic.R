@@ -1,11 +1,10 @@
 test_cases(list(
     not_in = function() c("a","z") %!in% letters[1:3],
-    make_names = function() ez.make.names(c("a b","1x","ok")),
     quoted_flipflop = function() list(ez.quoted(c("a","b")), ez.flipflop(c(a="x",b="y"))),
-    is_empty = function() list(ez.is.empty(NULL), ez.is.empty(""), ez.is.empty("  "), unname(ez.is.empty(c("a","",NA))), ez.is.empty(FALSE), ez.is.empty(3)),
-    numeric_like = function() ez.is.numeric.like(c("1","-2.5","1e5","abc","","3L")),
+    is_empty = function() list(is.empty(NULL), is.empty(""), is.empty("  "), unname(is.empty(c("a","",NA))), is.empty(FALSE), is.empty(3)),
+    numeric_like = function() is.numericlike(c("1","-2.5","1e5","abc","","3L")),
     num = function() list(ez.num(c("1","2","")), ez.num(c("1","b")), ez.num(c("1","b"), force=TRUE, print2scr=FALSE), ez.num(factor(c("3","7")), force=TRUE), ez.num(data.frame(a=c("1","2"),b=c("x","y")))),
-    dates = function() list(ez.date(c(42000,42001)), ez.date("01/31/2020"), ez.date(13500000000, origin="SPSS"), ez.date(737000, origin="MATLAB"), ez.is.date.like(c("01/31/2020","x"))),
+    dates = function() list(ez.date(c(42000,42001)), ez.date("01/31/2020"), ez.date(13500000000, origin="SPSS"), ez.date(737000, origin="MATLAB"), is.datelike(c("01/31/2020","x"))),
     times = function() list(ez.time(3600), ez.time("13:30"), ez.time(0.5, origin="Excel"), as.numeric(ez.time(3600, out.type="times"))),
     strings = function() list(ez.str(1:2), ez.strrev("abc"), ez.strcomp("A b.","ab"), ez.trim("  a   b "), ez.strreplace("a.a",".","-"), ez.regexprep("aBa","b","-"), ez.regexprepi("aBa","b","-"), ez.regexp("a1b22","[0-9]+"), ez.regexp("a1b22","[0-9]+",split=TRUE)),
     str_df = function() list(ez.str(data.frame(a=1:2,b=c(1.5,NA))), ez.str(data.frame(a=c(1,NA)), NA)),
@@ -18,7 +17,7 @@ test_that("short names of R functions", {
     expect_equal(not(TRUE), FALSE); expect_equal(and(TRUE,FALSE), FALSE); expect_equal(or(TRUE,FALSE), TRUE)
     x = c(-1.5, 2.46)
     expect_equal(ez.ceil(x), c(-1,3)); expect_equal(ez.floor(x), c(-2,2)); expect_equal(ez.fix(x), c(-1,2)); expect_equal(ez.round(x,1), c(-1.5,2.5))
-    expect_equal(ez.typeof(1:2), "integer"); expect_true(ez.is.date(Sys.Date())); expect_false(ez.is.date("2026-01-01"))
+    expect_equal(ez.typeof(1:2), "integer"); expect_true(is.date(Sys.Date())); expect_false(is.date("2026-01-01"))
     expect_equal(ez.join("-", "a", 1), "a-1"); expect_gte(system.time(ez.sleep(.1))[["elapsed"]], .09)
     r = ez.rand(50, 2, 3); expect_length(r, 50); expect_true(all(r >= 2 & r <= 3))
     expect_equal(ez.moment("%Y"), format(Sys.time(), "%Y")); expect_match(ez.moment(), "^\\d{4}-\\d\\d-\\d\\d_\\d\\d-\\d\\d-\\d\\d$")
@@ -62,15 +61,15 @@ test_that("numbers, blanks and missing values in data frames and lists", {
     expect_equal(ez.num(d, force=TRUE), data.frame(a=c(1,NA), b=c(2,3))); expect_equal(ez.num(d, "b")$b, 2:3); expect_equal(ez.num(list("1","2")), 1:2)
     expect_identical(ez.num(c("",NA)), c(NA_real_,NA_real_))
     expect_equal(ez.str(d, "b"), d); expect_equal(ez.str(data.frame(a=1:2,b=3:4), "b"), data.frame(a=1:2,b=c("3","4")))
-    expect_null(ez.2na(NULL)); expect_equal(ez.2na("a"), "a"); expect_true(ez.is.empty(list()))
-    x = ez.label.var(ez.label.val(c("f "," m",""), c(" Female"="f")), " Sex "); y = ez.2na(x)
-    expect_equal(as.vector(y), c("f","m",NA)); expect_equal(ez.label.var(y), "Sex"); expect_equal(attr(y,"labels"), c(Female="f"))
+    expect_null(ez.2na(NULL)); expect_equal(ez.2na("a"), "a"); expect_true(is.empty(list()))
+    x = ez.labelvar(ez.labelval(c("f "," m",""), c(" Female"="f")), " Sex "); y = ez.2na(x)
+    expect_equal(as.vector(y), c("f","m",NA)); expect_equal(ez.labelvar(y), "Sex"); expect_equal(attr(y,"labels"), c(Female="f"))
     # numeric codes stay numbers
-    expect_equal(attr(ez.2na(ez.label.val(factor(c("1","2")), c("no "=1,yes=2))),"labels"), c(no=1,yes=2))
+    expect_equal(attr(ez.2na(ez.labelval(factor(c("1","2")), c("no "=1,yes=2))),"labels"), c(no=1,yes=2))
 })
 
 test_that("text functions, all options", {
-    expect_equal(ez.trim(" a b ",1), "a b "); expect_equal(ez.trim(" a b ",2), " a b"); expect_equal(ez.trim(" a b ",3), "a b")
+    expect_equal(ez.trim(" a b ","left"), "a b "); expect_equal(ez.trim(" a b ","right"), " a b"); expect_equal(ez.trim(" a b ","both"), "a b")
     expect_equal(ez.trim(data.frame(a=c(" x","y "),b=1:2)), data.frame(a=c("x","y"),b=1:2))
     expect_equal(ez.strreplace("a.a.a",".","-",once=TRUE), "a-a.a"); expect_equal(ez.regexprep("abab","b","-",once=TRUE), "a-ab")
     expect_equal(ez.regexp("abc","x",split=TRUE), list(start=NULL,end=NULL,match=NULL,split="abc"))
@@ -106,4 +105,11 @@ test_that(".cmd stops for what a function does not accept, and says what it does
     # spellings that are not in the help
     expect_error(ez.scatterplot2(mtcars,"mpg~wt am"), "cannot be used here"); expect_error(ez.barplot(mtcars,"mpg|cyl+wt am"), "cannot be used here")
     expect_error(ez.barplot(mtcars,"mpg"), "cannot be used here"); expect_error(ez.anovas1b(mtcars,"mpg~cyl|am"), "cannot be used here")
+})
+
+test_that("choices are words, and a number or another word lists them", {
+    f = tempfile(fileext=".sav"); on.exit(unlink(f)); ez.saves(data.frame(a=1:2), f)
+    expect_error(ez.p(.03, 2), 'p.style is one of "value", "sign", "p", "star", "raw", not 2', fixed=TRUE); expect_error(ez.trim("a", 4), '"all", "both"'); expect_error(ez.zresid(lm(mpg~wt,mtcars), 1), '"standard"')
+    expect_error(ez.reads(f, 3), '"text", not 3'); expect_error(ez.reads2(f, labels=1), '"number"'); expect_error(ez.clear("x"), '"console", "vars", "plot"'); expect_error(ez.clear(1), "not 1")
+    expect_error(ez.piechart(mtcars, "cyl", n.type=1), '"n.pct"'); expect_error(ez.countplot(mtcars, "cyl|am", n.type="x"), '"n.pct"'); expect_error(ez.anovas1b(iris, "Sepal.Length|Species", p.style=2), "p.style is one of")
 })

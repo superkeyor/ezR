@@ -23,7 +23,7 @@ test_cases(list(
     tables = function() list(printed(ez.table(cars2(),"cyl","am")), printed(ez.table(mtcars$cyl,mtcars$am)), printed(ez.table2(mtcars,cyl,am,dnn=c("cyl","am"))), printed(ez.table2(mtcars$cyl,mtcars$am))),
     maxnp = function() {d = airquality; on_device(ez.maxnp(d,"Temp",text.size=8))},
     dprime = function() list(ez.dprime(10,3,5,12), ez.dprime(c(10,8),c(3,4),c(5,7),c(12,11)), ez.dprime(10,3,5,12,adjusted=FALSE)),
-    effect_size = function() list(printed(r1 <- ez.es.t(m1=10,s1=2,n1=20,m2=8,s2=2.5,n2=22)), r1, printed(r2 <- ez.es.t(t=2.1,n1=20,n2=22)), r2, printed(r3 <- ez.es.t(t=2.1,n=20,r=.5)), r3, printed(r4 <- ez.es.t(m12=1,s12=2,r=.5)), r4, printed(r5 <- ez.es.t(m1=10,s1=2,m2=9,s2=2.2,r=.6)), r5),
+    effect_size = function() list(printed(r1 <- ez.esd(m1=10,s1=2,n1=20,m2=8,s2=2.5,n2=22)), r1, printed(r2 <- ez.esd(t=2.1,n1=20,n2=22)), r2, printed(r3 <- ez.esd(t=2.1,n=20,r=.5)), r3, printed(r4 <- ez.esd(m12=1,s12=2,r=.5)), r4, printed(r5 <- ez.esd(m1=10,s1=2,m2=9,s2=2.2,r=.6)), r5),
     boxcox = function() list(printed(r <- on_device(ez.boxcox(mtcars$mpg))), r, printed(r2 <- ez.boxcox(c(-1,mtcars$mpg),plot=FALSE)), signif(r2,3), ez.boxcox(mtcars$hp,plot=FALSE,print2scr=FALSE,method="modified.tukey",precise="raw")),
     corrmatrix = function() ez.corrmatrix(mtcars[1:4], path=NULL)
 ))
@@ -66,7 +66,7 @@ test_that("ez.citen finds the right articles in the real pubmed", {
 })
 
 test_that("p values as text", {
-    expect_equal(unname(ez.p.apa(c(.00001,.0004,.0123,.5),prefix=2)), c("p < .0001","p < .001","p = .012","p = .500")); expect_match(ez.p.apa(.04,prefix=0), "^\\.040$")
+    expect_equal(unname(ez.p(c(.00001,.0004,.0123,.5),"p")), c("p < .0001","p < .001","p = .012","p = .500")); expect_match(ez.p(.04), "^\\.040$")
 })
 
 test_that("ez.outlier removes or replaces outliers, every method", {
@@ -79,7 +79,7 @@ test_that("ez.outlier removes or replaces outliers, every method", {
 })
 
 test_that("scaling and residuals, other methods", {
-    m = lm(mpg~wt,mtcars); expect_equal(ez.zresid(m,2), resid(m)); expect_equal(ez.zresid(m,3), rstandard(m)); expect_error(ez.scale("a"), "numeric"); expect_equal(ez.z(1:3), c(-1,0,1))
+    m = lm(mpg~wt,mtcars); expect_equal(ez.zresid(m,"raw"), resid(m)); expect_equal(ez.zresid(m,"standard"), rstandard(m)); expect_error(ez.scale("a"), "numeric"); expect_equal(ez.z(1:3), c(-1,0,1))
     d = mtcars[1:3]; d$mpg[1] = NA; printed(r <- ez.r(d)); expect_equal(r["mpg","cyl"], cor(d$mpg,d$cyl,use="pairwise")); expect_equal(ez.r(mtcars,c("mpg","wt"),"spearman")[1,2], cor(mtcars$mpg,mtcars$wt,method="spearman"))
     d$wt = mtcars$wt; d$wt[2] = NA; expect_match(printed(ez.zresidize(d,"mpg","wt")), "1 cases of column mpg lost", all=FALSE)
 })
@@ -113,4 +113,8 @@ test_that("ez.vv, ez.vi, ez.compare and ez.vx, other input", {
     seen = NULL; local_mocked_bindings(ez.open=function(f) seen <<- openxlsx::getSheetNames(f), ez.sleep=function(...) NULL); ez.vx(data.frame(id=1:3,when=as.Date("2026-01-01")+0:2),id="id",debug=TRUE); expect_gt(length(seen), 0)
     f = tempfile(fileext=".xlsx"); on.exit(unlink(f)); ez.corrmatrix(mtcars[1:3],f); expect_equal(openxlsx::read.xlsx(f)[2,2], "-.85***")
     r = on_device(ez.maxnp(airquality,fixed="Wind")); expect_no_error(r)
+})
+
+test_that("ez.cohend is the same as ez.esd", {
+    printed(a <- ez.cohend(t=2.5,n1=20,n2=20)); printed(b <- ez.esd(t=2.5,n1=20,n2=20)); expect_equal(a, b); expect_error(ez.cohend(), "from nothing")
 })

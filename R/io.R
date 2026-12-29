@@ -239,7 +239,7 @@ ez.readxlist = function(path, print2scr=TRUE, tolower=FALSE, stringsAsFactors=FA
 # column names in lower case and made valid and unique, as asked. Tells about duplicates
 # what ez.readt, ez.readx, ez.reads and ez.reads2 do with the data: text to factors, spaces trimmed and na.strings to NA (NULL=none), column names
 .clean.data = function(df, stringsAsFactors, na.strings, tolower, makenames) {
-    # atm2fac of the SPSS functions is only for numbers with labels (gender 1/2), this is for text (group control/patient)
+    # labels of the SPSS functions is only for numbers with labels (gender 1/2), this is for text (group control/patient)
     # http://stackoverflow.com/a/20638742/2292993
     if (stringsAsFactors) df[] = lapply(df, .char2factor)
     # SPSS pads text at the end, and haven only trims the end. trimws() alone would lose the attributes and not trim the value labels:
@@ -283,10 +283,10 @@ ez.readxlist = function(path, print2scr=TRUE, tolower=FALSE, stringsAsFactors=FA
 #'   Date, Time \tab become Date, hms/difftime \tab become numbers, see \code{\link{ez.date}}, \code{\link{ez.time}} \cr
 #' }
 #' @param path path of the file
-#' @param atm2fac what to do with a variable that has value labels, eg, gender 1/2 with the labels Male/Female:
-#' \cr 1: numbers 1/2, the labels are kept as an attribute
-#' \cr 2: factor 1/2, the labels are kept as an attribute. Best most of the time
-#' \cr 3: factor Male/Female, without the attribute. Useful for plots
+#' @param labels what to do with a variable that has value labels, eg, gender 1/2 with the labels Male/Female:
+#' \cr "number": numbers 1/2, the labels are kept as an attribute
+#' \cr "factor": factor 1/2, the labels are kept as an attribute. Best most of the time
+#' \cr "text": factor Male/Female, without the attribute. Useful for plots
 #' @param usrna TRUE turns the values that are defined as missing in SPSS into NA, FALSE keeps their codes
 #' @param tolower whether to convert all column names to lower case
 #' @param stringsAsFactors whether text becomes a factor
@@ -295,16 +295,17 @@ ez.readxlist = function(path, print2scr=TRUE, tolower=FALSE, stringsAsFactors=FA
 #' @param makenames TRUE makes the column names valid and unique: other characters (eg, @@) become ".", an "X" goes before a number, a second "a" becomes "a.1".
 #' FALSE keeps them as they are
 #' @param ... passed to \code{\link[haven]{read_sav}}
-#' @return a data frame. See \code{\link{ez.label.var}} and \code{\link{ez.label.val}} for the labels
+#' @return a data frame. See \code{\link{ez.labelvar}} and \code{\link{ez.labelval}} for the labels
 #' @examples
 #' \dontrun{
 #' d = ez.reads("data.sav")
-#' ez.label.var(d)              # variable labels
-#' d = ez.reads("data.sav", atm2fac=3)
+#' ez.labelvar(d)              # variable labels
+#' d = ez.reads("data.sav", labels="text")
 #' }
 #' @seealso \code{\link{ez.reads2}}, \code{\link{ez.saves}}
 #' @export
-ez.reads = function(path, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
+ez.reads = function(path, labels='factor', usrna=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
+    .choice(labels, c('number','factor','text'))
     path=ez.fullpath(path)
     # internal notes
     # foreign: variable.labels (as df attributes), value.labels
@@ -320,12 +321,12 @@ ez.reads = function(path, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors
     }
     result = haven::read_sav(path, user_na=!usrna, ...)
     result = data.frame(lapply(result, plain), check.names=FALSE)
-    if (atm2fac==3) result[]=lapply(result, function(x) {ez.2label(x,print2scr=FALSE)})
+    if (labels=='text') result[]=lapply(result, function(x) {ez.2label(x,print2scr=FALSE)})
     result = .clean.data(result,stringsAsFactors,if (blanks.as.na) na.strings,tolower,makenames)
     # hack begin: atomic with attributes to factor, do this after trimming spaces, esp for factor
     # because factor(trimws(x,'both')) would remove attributes
     # haven packag uses 'labels' attr
-    if (atm2fac==2) result[] = lapply(result, .labelled2factor)
+    if (labels=='factor') result[] = lapply(result, .labelled2factor)
     # hack end: atomic with attributes to factor
     return(result)
 }
@@ -340,27 +341,17 @@ ez.reads = function(path, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors
 #' @param makenames has no effect here, because foreign has changed the names already
 #' @param ... passed to \code{\link[foreign]{read.spss}}
 #' @inheritParams ez.reads
-#' @return a data frame. See \code{\link{ez.label.var}} and \code{\link{ez.label.val}} for the labels
+#' @return a data frame. See \code{\link{ez.labelvar}} and \code{\link{ez.labelval}} for the labels
 #' @note foreign can add variables that are not in the file, see https://stackoverflow.com/a/7724879/2292993
 #' @seealso \code{\link{ez.reads}}
 #' @export
-ez.reads2 = function(path, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
+ez.reads2 = function(path, labels='factor', usrna=TRUE, tolower=FALSE, stringsAsFactors=FALSE, blanks.as.na=TRUE, na.strings=c('','.'), makenames=TRUE, ...){
+    .choice(labels, c('number','factor','text'))
     path=ez.fullpath(path)
     # internal notes
     # foreign: variable.labels (as df attributes), value.labels
     # haven: label = variable label, labels = value labels
     # I try to convert foreign attr to haven attr format
-
-    if (atm2fac==1) {
-        atm2fac=FALSE
-        lbl2val=FALSE
-    } else if (atm2fac==2) {
-        atm2fac=TRUE
-        lbl2val=FALSE
-    } else if (atm2fac==3) {
-        atm2fac=TRUE  # T/F does not matter, essentially 'overwritten' by lbl2val
-        lbl2val=TRUE
-    }
 
     # can safely ignore the warnings about type 7 and etc; data is not lost
     # # http://stackoverflow.com/questions/3136293/read-spss-file-into-r
@@ -371,7 +362,7 @@ ez.reads2 = function(path, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactor
     # http://stackoverflow.com/questions/19914962/
     # but I do not wanna bother, because sometimes the variable label could have unusal strings (eg punctuation)
 
-    result = suppressWarnings(foreign::read.spss(path, use.value.labels = lbl2val, to.data.frame = TRUE,
+    result = suppressWarnings(foreign::read.spss(path, use.value.labels = labels=='text', to.data.frame = TRUE,
                                                  max.value.labels = Inf, trim.factor.names = TRUE,
                                                  trim_values = TRUE, reencode = NA, use.missings = usrna,
                                                  duplicated.value.labels = 'condense', ...))
@@ -383,7 +374,7 @@ ez.reads2 = function(path, atm2fac=2, usrna=TRUE, tolower=FALSE, stringsAsFactor
     result = .clean.data(result,stringsAsFactors,if (blanks.as.na) na.strings,tolower,makenames)
     # hack begin: atomic with attributes to factor, do this after trimming spaces, esp for factor
     # because factor(trimws(x,'both')) would remove attributes
-    if (atm2fac) result[] = lapply(result, .labelled2factor)
+    if (labels!='number') result[] = lapply(result, .labelled2factor)
     # hack end: atomic with attributes to factor
 
     return(result)
@@ -409,7 +400,7 @@ ez.saves = function(data, path){
     # The maximum numeric width on SPSS versions V13 and later is now 40.
     data = .haven.labels(data)
     data[] = lapply(data, function(x) {
-        labs = attr(x,'labels',exact=TRUE); lab = ez.label.var(x)
+        labs = attr(x,'labels',exact=TRUE); lab = ez.labelvar(x)
         if (is.factor(x)) {
             codes = suppressWarnings(as.numeric(levels(x)))
             # labels of text that is numbers, "1"

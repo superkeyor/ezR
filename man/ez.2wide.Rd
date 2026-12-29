@@ -48,7 +48,7 @@ Other data transformation functions:
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.label.var]{ez.label.var()}},
+\code{\link[=ez.labelvar]{ez.labelvar()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
 \code{\link[=ez.replace]{ez.replace()}},
