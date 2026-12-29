@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot-device.R
 \name{ez.embed}
 \alias{ez.embed}
-\title{embed a new plot within an existing plot at the coordinates specified (in user units of the existing plot)}
+\title{draw a small plot inside an existing one, at a position given in the units of its axes}
 \usage{
 ez.embed(
   fun,
@@ -17,41 +17,33 @@ ez.embed(
 )
 }
 \arguments{
-\item{fun}{the code that draws the plot, or a function}
+\item{fun}{the code that draws the small plot, eg, plot(1:10). Several lines go into braces}
 
-\item{x}{x coordinates of the new plot: the position, or its left and right}
+\item{x}{the position on the x axis, or two values: the left and right end of the small plot.
+Or a keyword like "topright". If it is missing, click on two corners}
 
-\item{y}{y coordinates of the new plot: the position, or its bottom and top}
+\item{y}{the position on the y axis, or two values: the bottom and top of the small plot}
 
-\item{size}{width and height of the new plot in inches, if x and y are a position}
+\item{size}{width and height of the small plot in inches, if x and y are a position}
 
-\item{vadj}{vertical position of the plot relative to y, 0-1}
+\item{vadj}{which part of the small plot is at y: 0=its bottom, 0.5=its middle, 1=its top}
 
-\item{hadj}{horizontal position of the plot relative to x, 0-1}
+\item{hadj}{which part of the small plot is at x: 0=its left, 0.5=its middle, 1=its right}
 
 \item{inset}{distance from the border as a fraction of the plot, if x is a keyword like "topright"}
 
-\item{type}{'plt'=x, y are for the plot region, 'fig'=for the whole figure with its margins}
+\item{type}{'plt'=x, y are for the area within the axes of the small plot, 'fig'=for all of it with its margins}
 
 \item{pars}{a list of parameters for \code{\link{par}}, applied before drawing}
 }
 \description{
-embed a new plot within an existing plot at the coordinates specified (in user units of the existing plot)
+draw a small plot inside an existing one, at a position given in the units of its axes
 }
 \examples{
-# see from http://cran.r-project.org/web/packages/TeachingDemos/TeachingDemos.pdf
-# e.g.,
-# 3 rows subplots
-par(mfrow=c(3,1) )
-
-plot(1:10, 1:10, main = "Plot 1")
-# draw another arbitrary subplot
-ez.embed(plot(10,10, xlab="", ylab=""), x=2, y=8, size = c(0.5, 0.5) )
-
-# demonstrates mfg usage, draw the third plot before the drawing the second
-par(mfg=c(3,1) ); plot(11:20, 11:20, main = "Plot 3")
-ez.embed(plot(10,10, xlab="", ylab=""), x=12, y=18, size = c(0.5, 0.5))
-
-par(mfg=c(2,1)); plot(21:30, 21:30, main = "Plot 2")
-ez.embed(plot(10,10, xlab="", ylab=""), x=22, y=28, size = c(0.5, 0.5))
+plot(1:10, 1:10, main="Plot 1")
+ez.embed(plot(10,10, xlab="", ylab=""), x=2, y=8, size=c(0.5, 0.5))
+ez.embed(hist(mtcars$mpg, main="", xlab="", ylab=""), "bottomright", size=c(1, 1))
+}
+\references{
+from subplot of the package TeachingDemos, http://cran.r-project.org/web/packages/TeachingDemos/TeachingDemos.pdf
 }

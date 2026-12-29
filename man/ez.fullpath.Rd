@@ -3,25 +3,27 @@
 \name{ez.fullpath}
 \alias{ez.fullpath}
 \alias{ez.fp}
-\title{returns the full path with resolving}
+\title{full path of a file or folder, with ~, variables and wildcards filled in}
 \usage{
 ez.fullpath(path)
 
 ez.fp(path)
 }
 \arguments{
-\item{path}{a path}
+\item{path}{a path, which does not have to exist. It can have ~, $HOME, \%VARIABLE\%, the wildcards * and ?, and can be relative to the current folder}
+}
+\value{
+the full path. Several for a wildcard that fits several files
 }
 \description{
-returns the full path with resolving
+full path of a file or folder, with ~, variables and wildcards filled in
 }
 \note{
-Resolve ~, $HOME, %WinEnvVar%, * or ? wildcard, relative path \cr
-Mac: ~ $HOME  --> /Users/jerry \cr
-Windows: ~  --> C:\\Users\\Jerry\\Documents \cr
-Mac environment variable not (fully) supported (because it cannot load .bash_profile--check Sys.getenv()
-for a list of available variables)
+~ is /Users/jerry on a Mac, but C:\\Users\\Jerry\\Documents on Windows.
+\cr RStudio on a Mac does not know variables that are set in .bash_profile, see Sys.getenv() for those it knows. An unknown variable stays as it is
 }
 \examples{
+ez.fp('~')
+ez.fp('$HOME/Downloads')
 ez.fp('\%WINAPPS\%/RStudio')
 }

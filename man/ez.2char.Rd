@@ -2,29 +2,29 @@
 % Please edit documentation in R/frame-recode.R
 \name{ez.2char}
 \alias{ez.2char}
-\title{factor 2 char}
+\title{convert factors to text, a vector or columns of a data frame}
 \usage{
 ez.2char(x, col = NULL)
 }
 \arguments{
-\item{x}{a data frame or a vector/col}
+\item{x}{a data frame or a vector}
 
-\item{col}{internally evaluated by eval('dplyr::select()')
-\cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only.
-\cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all possible factor cols in x
-\cr        if x is not a data frame, col is ignored}
+\item{col}{the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all factor columns}
 }
 \value{
-a character vector or a data frame with changed col(s)
+a character vector or a data frame with changed columns
 }
 \description{
-convert a column of factor type (or all factor columns) in a data frame into character type as.character(). Check with is.factor(). If not is.factor(), remain untouched.
+convert factors to text, a vector or columns of a data frame
 }
 \details{
-Both value and variable label attributes will be kept when converting variables to characters.
+The variable label and value labels are kept. What is not a factor does not change.
 }
 \note{
-ez.2char only coverts factor, ez.str coverts all types, both use as.character
+\code{\link{ez.str}} converts all types, ez.2char only factors
+}
+\examples{
+ez.2char(factor(c("b","a")))
 }
 \seealso{
 \code{\link{ez.str}}
@@ -33,24 +33,15 @@ Other data transformation functions:
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2label]{ez.2label()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

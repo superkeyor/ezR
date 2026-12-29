@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.readplist}
 \alias{ez.readplist}
-\title{read a list of parquet (a columnar storage file format) file}
+\title{read several parquet files with the same columns into one data frame}
 \usage{
 ez.readplist(paths, ...)
 }
@@ -11,9 +11,17 @@ ez.readplist(paths, ...)
 
 \item{...}{passed to \code{\link[arrow]{read_parquet}}}
 }
-\description{
-read a list of parquet (a columnar storage file format) file
+\value{
+a data frame with the rows of all files, joined by \code{\link[data.table]{rbindlist}}
 }
-\note{
-Returns a data.frame. Use \code{\link[data.table]{rbindlist}}. ... passed to \code{\link[arrow]{read_parquet}}
+\description{
+read several parquet files with the same columns into one data frame
+}
+\examples{
+\dontrun{
+d = ez.readplist(ez.ls("*.parquet"))
+}
+}
+\seealso{
+\code{\link{ez.readp}}
 }

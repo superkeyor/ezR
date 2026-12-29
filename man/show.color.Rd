@@ -2,20 +2,24 @@
 % Please edit documentation in R/plot-theme.R
 \name{show.color}
 \alias{show.color}
-\title{show color}
+\title{draw colors with their codes, or tips on colors and all palettes of \code{\link{ez.palette}}}
 \usage{
 show.color(x, name, label = TRUE)
 }
 \arguments{
-\item{x}{color vector to show, if not provided, show all colors in ez.palette}
+\item{x}{a vector of colors. Leave it out for the tips and all palettes}
 
-\item{name}{display name for the color v (optional)}
+\item{name}{title to show in the middle (optional)}
 
-\item{label}{T/F display actual color code for each v}
+\item{label}{whether to show the code of each color}
 }
 \description{
-show color
+draw colors with their codes, or tips on colors and all palettes of \code{\link{ez.palette}}
 }
 \examples{
-# show.color(ez.palette('Zhu'),'Current') show.color("#89DAF7")
+show.color(ez.palette('Zhu'), 'Zhu')
+show.color("#89DAF7")
+}
+\seealso{
+\code{\link{ez.palette}}, \code{\link{show.shape}}, \code{\link{show.line}}
 }

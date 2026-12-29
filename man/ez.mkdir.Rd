@@ -2,7 +2,7 @@
 % Please edit documentation in R/os-file.R
 \name{ez.mkdir}
 \alias{ez.mkdir}
-\title{mkdir, parent folders are created as well, no warning for an existing folder}
+\title{create a folder, with its parent folders. Nothing happens if it exists}
 \usage{
 ez.mkdir(path)
 }
@@ -13,5 +13,5 @@ ez.mkdir(path)
 the full paths, invisibly
 }
 \description{
-mkdir, parent folders are created as well, no warning for an existing folder
+create a folder, with its parent folders. Nothing happens if it exists
 }

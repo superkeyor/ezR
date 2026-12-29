@@ -2,13 +2,24 @@
 % Please edit documentation in R/os.R
 \name{ez.updateself}
 \alias{ez.updateself}
-\title{update ez package itself}
+\title{update ezR to its newest version}
 \usage{
 ez.updateself(force = FALSE)
 }
 \arguments{
-\item{force}{install from github even if the local source exists}
+\item{force}{skip the first way, and install from GitHub even if nothing is new}
+}
+\value{
+nothing
 }
 \description{
-update ez package itself
+update ezR to its newest version
+}
+\details{
+What it does depends on how ezR is installed:
+\cr on the computer of the developer (macOS with the source in ~/Dropbox/Apps/RStudio/ezR): publishes the source with publish.sh,
+which commits and pushes it, and restarts RStudio
+\cr in a library of uvr (eg, ~/uvr/rho): runs the installer of ezR, which also updates R and the packages. On Windows it prints the command to run
+\cr otherwise: installs it from GitHub
+\cr Restart R afterwards.
 }

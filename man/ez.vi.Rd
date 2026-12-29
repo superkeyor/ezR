@@ -2,19 +2,42 @@
 % Please edit documentation in R/stats-view.R
 \name{ez.vi}
 \alias{ez.vi}
-\title{print sorted uniques of a df col or a vector (NA last) and other information}
+\title{overview of a data frame or a vector in the console: size, types, values, missing values}
 \usage{
 ez.vi(x, printn = 35, plot = TRUE, ...)
 }
 \arguments{
-\item{x}{a vector, a data frame or a list}
+\item{x}{a data frame, matrix, vector or list}
 
-\item{printn}{print first n and last n (useful for loooong vector). If 2n >= total length, print all. Inf=all}
+\item{printn}{only the first n and last n names or values. Inf=all}
 
-\item{plot}{plot single vector (call generic/default \code{\link[graphics]{plot}})}
+\item{plot}{whether to plot a vector of numbers}
 
 \item{...}{not used}
 }
+\value{
+nothing
+}
 \description{
-vc (c(vv)), vi (view everything print out), vv (view format vector), vx (view excel), View (built-in).
+overview of a data frame or a vector in the console: size, types, values, missing values
+}
+\details{
+The four ways to look at data:
+\tabular{lll}{
+ \code{ez.vi(d)} \tab view \strong{i}nformation \tab overview in the console, this page\cr
+ \code{\link{ez.vx}(d)} \tab view in E\strong{x}cel \tab the data and an overview of rows and columns\cr
+ \code{\link{ez.vv}(x)} \tab view \strong{v}alues \tab \code{'a', 'b'} to copy into code\cr
+ \code{\link{ez.vc}(x)} \tab view with \strong{c}() \tab \code{c('a', 'b')} to copy into code\cr
+}
+For a data frame: its first and last rows, column names, size, types, and number of missing values.
+\cr For a vector: each value with its count, missing values, mean, SD, range, attributes. For numbers also plots: the values as they are and sorted,
+histogram, boxplot, and what a Box-Cox transformation would do.
+}
+\examples{
+ez.vi(iris)
+ez.vi(iris$Species)
+ez.vi(iris$Sepal.Length, plot=FALSE)
+}
+\seealso{
+\code{\link{ez.vx}} for Excel, with details of each column, \code{\link{ez.describe}}
 }

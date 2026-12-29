@@ -2,35 +2,36 @@
 % Please edit documentation in R/basic-date.R
 \name{ez.time}
 \alias{ez.time}
-\title{convert to time}
+\title{convert times of the day from text, Excel or SPSS to a fraction of a day or to a time}
 \usage{
-ez.time(x, ori = "SPSS", format = "\%H:\%M", out.type = "numeric", ...)
+ez.time(x, origin = "SPSS", format = "\%H:\%M", out.type = "numeric", ...)
 }
 \arguments{
-\item{x}{a vector of number or character, hms/difftime}
+\item{x}{text, a factor with text, numbers, or a time of class hms or difftime
+\cr SPSS: 17:48 is the number 64080 (seconds) with the foreign package, or class hms with haven
+\cr Excel: 17:48:00 or 5:48:00 PM is the number 0.7416667 (fraction of a day)}
 
-\item{ori}{one of 'Excel', 'SPSS' (ignored if x is character)}
+\item{origin}{the program that the numbers come from, 'SPSS' or 'Excel'. Ignored if x is not a number.
+SPSS stores a time as seconds, Excel as a part of the day: noon is 43200 in SPSS and 0.5 in Excel}
 
-\item{format}{input format, see examples (more formats at \code{\link{strptime}}). ignored if x is numeric/hms}
+\item{format}{how the time is written in the text, see examples and \code{\link{strptime}}. Ignored if x is not text}
 
-\item{out.type}{string, 'numeric' (fractions of a day) or 'times'/'time'}
+\item{out.type}{'numeric' for a fraction of a day, 'times' or 'time' for a time (24 hours) of class \code{\link[chron]{times}}}
 
-\item{...}{passed to \code{\link[chron]{times}}}
+\item{...}{passed to \code{\link[chron]{times}}, or for text to \code{\link[chron]{chron}}}
 }
 \value{
-a vector of number (class numeric) or time (class times). class times can be passed to as.character(.), or substr(.,1,5), or as.numeric(.), see more at \code{\link[chron]{chron}} chron stores as a fraction of a day, if you do as.numeric
+a vector of numbers, or of class times, which as.character(), substr(.,1,5) and as.numeric() can convert
 }
 \description{
-convert from a time (numeric, character/factor, hms/difftime) to class (chron) times (17:48:00--h:m:s military only) or to class numeric (0.7416667--fractions of a day), call \code{\link[chron]{times}}:
-\cr \cr SPSS military time (civilian time not supported) specified in date format, 17:48 read into R as 64080 (seconds of a day, foreign package), or as hms/difftime (same as SPSS, haven package), or
-\cr \cr Excel military/civilian time specified in time format, 5:48:00 PM, 17:48:00 read into R as 0.7416667 (fractions of a day), or
-\cr \cr Pass directly a string "17:48:00" (format specified by param format)
+convert times of the day from text, Excel or SPSS to a fraction of a day or to a time
 }
 \examples{
-ez.time("5:20:31 am",format="\%I:\%M:\%S \%p",out.type="time")  # 5, 05; am AM aM Am OK. \%I = 12 hr
-ez.time("15:32", format="\%H:\%M",out.type="time")  # 5 05 OK.
-ez.time("5:2", format="\%H:\%M",out.type="time")
+ez.time(64080)                                                    # 0.7416667, from SPSS
+ez.time(0.7416667, origin="Excel", out.type="time")                  # 17:48:00
+ez.time("15:32", out.type="time")                                 # 15:32:00
+ez.time("5:20:31 am", format="\%I:\%M:\%S \%p", out.type="time")      # 05:20:31. \%I is 12 hours, 05 or 5, am or AM are fine
 }
 \seealso{
-\code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}} \code{\link{ez.time}}
+\code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}
 }

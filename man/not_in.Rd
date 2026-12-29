@@ -3,7 +3,7 @@
 \name{not_in}
 \alias{not_in}
 \alias{\%!in\%}
-\title{not in}
+\title{which values are not in a table, the opposite of \code{\link{\%in\%}}}
 \usage{
 x \%!in\% table
 }
@@ -12,6 +12,12 @@ x \%!in\% table
 
 \item{table}{the values to look in}
 }
+\value{
+TRUE or FALSE for each element of x
+}
 \description{
-not in
+which values are not in a table, the opposite of \code{\link{\%in\%}}
+}
+\examples{
+c(1,5) \%!in\% 1:3    # FALSE TRUE
 }

@@ -2,15 +2,22 @@
 % Please edit documentation in R/frame.R
 \name{ez.size}
 \alias{ez.size}
-\title{size of an object}
+\title{number of rows and columns of a data frame or matrix}
 \usage{
 ez.size(x, dim = 3)
 }
 \arguments{
-\item{x}{data.frame}
+\item{x}{a data frame or a matrix}
 
-\item{dim}{1=row, 2=col, 3=both}
+\item{dim}{1=rows, 2=columns, 3=both}
 }
 \description{
-size of an object
+number of rows and columns of a data frame or matrix
+}
+\examples{
+ez.size(iris)       # 150 5
+ez.size(iris, 1)    # 150
+}
+\seealso{
+\code{\link{ez.len}}
 }

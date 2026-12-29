@@ -2,17 +2,23 @@
 % Please edit documentation in R/basic.R
 \name{ez.repmat}
 \alias{ez.repmat}
-\title{replicate a matrix, n * n (if m not provided) or n * m}
+\title{repeat a matrix n times down and m times across, like repmat in matlab}
 \usage{
 ez.repmat(x, n, m = n)
 }
 \arguments{
-\item{x}{a numeric vector or matrix}
+\item{x}{a numeric vector (as one row) or matrix}
 
 \item{n}{number of copies vertically}
 
-\item{m}{number of copies horizontally}
+\item{m}{number of copies horizontally, the same as n by default}
+}
+\value{
+a matrix
 }
 \description{
-replicate a matrix, n * n (if m not provided) or n * m
+repeat a matrix n times down and m times across, like repmat in matlab
+}
+\examples{
+ez.repmat(1:2, 2, 3)
 }

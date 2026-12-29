@@ -5,13 +5,13 @@ test_cases(list(
     is_empty = function() list(ez.is.empty(NULL), ez.is.empty(""), ez.is.empty("  "), unname(ez.is.empty(c("a","",NA))), ez.is.empty(FALSE), ez.is.empty(3)),
     numeric_like = function() ez.is.numeric.like(c("1","-2.5","1e5","abc","","3L")),
     num = function() list(ez.num(c("1","2","")), ez.num(c("1","b")), ez.num(c("1","b"), force=TRUE, print2scr=FALSE), ez.num(factor(c("3","7")), force=TRUE), ez.num(data.frame(a=c("1","2"),b=c("x","y")))),
-    dates = function() list(ez.date(c(42000,42001)), ez.date("01/31/2020"), ez.date(13500000000, ori="SPSS"), ez.date(737000, ori="MATLAB"), ez.is.date.like(c("01/31/2020","x"))),
-    times = function() list(ez.time(3600), ez.time("13:30"), ez.time(0.5, ori="Excel"), as.numeric(ez.time(3600, out.type="times"))),
+    dates = function() list(ez.date(c(42000,42001)), ez.date("01/31/2020"), ez.date(13500000000, origin="SPSS"), ez.date(737000, origin="MATLAB"), ez.is.date.like(c("01/31/2020","x"))),
+    times = function() list(ez.time(3600), ez.time("13:30"), ez.time(0.5, origin="Excel"), as.numeric(ez.time(3600, out.type="times"))),
     strings = function() list(ez.str(1:2), ez.strrev("abc"), ez.strcomp("A b.","ab"), ez.trim("  a   b "), ez.strreplace("a.a",".","-"), ez.regexprep("aBa","b","-"), ez.regexprepi("aBa","b","-"), ez.regexp("a1b22","[0-9]+"), ez.regexp("a1b22","[0-9]+",split=TRUE)),
     str_df = function() list(ez.str(data.frame(a=1:2,b=c(1.5,NA))), ez.str(data.frame(a=c(1,NA)), NA)),
     math = function() list(ez.quotient(7,2), ez.remainder(7,2), ez.range(1,5,2), ez.linspace(0,1,3), ez.repmat(1:2,2), ez.reshape(1:6,2,3), ez.arrayfun(function(a,b) a+b, matrix(1:4,2), matrix(1:4,2)), ez.find(c(0,1,2))),
     age = function() list(ez.age(as.Date(c("1980-02-29",NA,"2000-01-01")), as.Date(rep("2020-06-15",3))), ez.age(as.Date("2000-01-31"), as.Date("2020-06-15"), units="months"), as.numeric(ez.age(as.Date("2000-01-31"), as.Date("2020-06-15"), units="days"))),
-    nan_blank = function() list(ez.nan2na(c(1,NaN,Inf)), ez.blank2na(c("a",""," . ","NA")), ez.blank2na(factor(c("a","","b"))))
+    nan_blank = function() list(ez.2na(c(1,NaN,Inf)), ez.2na(c("a",""," . ","NA")), ez.2na(factor(c("a","","b"))))
 ))
 
 test_that("short names of R functions", {
@@ -37,13 +37,17 @@ test_that("ez.print writes to the screen and a file", {
 
 test_that("dates and times from other programs", {
     day = as.Date("2026-03-05")
-    expect_equal(ez.date(as.numeric(day), ori="R"), day); expect_equal(ez.date(as.numeric(as.POSIXct("2026-03-05 12:00", tz="UTC"))*1000, ori="Javascript"), day)
+    expect_equal(ez.date(as.numeric(day), origin="R"), day); expect_equal(ez.date(as.numeric(as.POSIXct("2026-03-05 12:00", tz="UTC"))*1000, origin="Javascript"), day)
     expect_equal(ez.date("2026-03-05", format="%Y-%m-%d"), day)
+    # old scripts have ori=, which R completes to origin=
+    expect_equal(ez.date(as.numeric(day), ori="r"), day); expect_equal(ez.time(.5, ori="excel"), .5); expect_equal(ez.time(43200), .5)
+    expect_error(ez.date(1, origin="SAS"), "origin must be"); expect_error(ez.time(1, origin="R"), "origin must be")
+    expect_equal(ez.date(c(day,NA)), c(day,NA)); expect_equal(ez.date(as.POSIXct("2026-03-05 23:30", tz="America/New_York")), day); expect_equal(ez.date(c(NA,NA)), as.Date(c(NA,NA))); expect_error(ez.date(TRUE))
     # an SPSS time column (hms, difftime) counts seconds, whatever the unit it is shown in
     for (x in list(as.difftime(45000, units="secs"), as.difftime(12.5, units="hours"), hms::hms(45000))) {
         expect_equal(ez.time(x), 12.5/24); expect_equal(as.character(ez.time(x, out.type="times")), "12:30:00")
     }
-    expect_equal(as.character(ez.time(.5, ori="Excel", out.type="time")), "12:00:00"); expect_equal(as.character(ez.time("5:20 pm", format="%I:%M %p", out.type="time")), "17:20:00")
+    expect_equal(as.character(ez.time(.5, origin="Excel", out.type="time")), "12:00:00"); expect_equal(as.character(ez.time("5:20 pm", format="%I:%M %p", out.type="time")), "17:20:00")
 })
 
 test_that("ages", {
@@ -58,11 +62,11 @@ test_that("numbers, blanks and missing values in data frames and lists", {
     expect_equal(ez.num(d, force=TRUE), data.frame(a=c(1,NA), b=c(2,3))); expect_equal(ez.num(d, "b")$b, 2:3); expect_equal(ez.num(list("1","2")), 1:2)
     expect_identical(ez.num(c("",NA)), c(NA_real_,NA_real_))
     expect_equal(ez.str(d, "b"), d); expect_equal(ez.str(data.frame(a=1:2,b=3:4), "b"), data.frame(a=1:2,b=c("3","4")))
-    expect_null(ez.nan2na(NULL)); expect_equal(ez.nan2na("a"), "a"); expect_true(ez.is.empty(list()))
-    x = ez.setlabel(ez.setlabels(c("f "," m",""), c(" Female"="f")), " Sex "); y = ez.blank2na(x)
-    expect_equal(as.vector(y), c("f","m",NA)); expect_equal(ez.getlabel(y), "Sex"); expect_equal(attr(y,"labels"), c(Female="f"))
+    expect_null(ez.2na(NULL)); expect_equal(ez.2na("a"), "a"); expect_true(ez.is.empty(list()))
+    x = ez.label.var(ez.label.val(c("f "," m",""), c(" Female"="f")), " Sex "); y = ez.2na(x)
+    expect_equal(as.vector(y), c("f","m",NA)); expect_equal(ez.label.var(y), "Sex"); expect_equal(attr(y,"labels"), c(Female="f"))
     # numeric codes stay numbers
-    expect_equal(attr(ez.blank2na(ez.setlabels(factor(c("1","2")), c("no "=1,yes=2))),"labels"), c(no=1,yes=2))
+    expect_equal(attr(ez.2na(ez.label.val(factor(c("1","2")), c("no "=1,yes=2))),"labels"), c(no=1,yes=2))
 })
 
 test_that("text functions, all options", {
@@ -79,4 +83,27 @@ test_that("matrix functions reject wrong sizes", {
     expect_equal(ez.repmat(matrix(1:4,2),1,2), cbind(matrix(1:4,2),matrix(1:4,2)))
     expect_equal(ez.reshape(1:6,2), matrix(1:6,2)); expect_error(ez.reshape(1:6,4,2), "n\\*m"); expect_error(ez.arrayfun(sum), "Empty list")
     expect_equal(ez.find(c(TRUE,FALSE,TRUE)), c(1,3)); expect_equal(ez.find(matrix(c(0,1,1,0),2)), cbind(row=c(2,1),col=c(1,2)))
+})
+
+test_that(".cmd names the variables of a cmd by the letters of the form", {
+    groups = c("y|x","y|x z","y|x z a","y|x+a+b"); lms = .cmd.regression(4)
+    expect_equal(.cmd("mpg|cyl am",groups), list(y="mpg",x="cyl",z="am",covar=NULL,bars=1,vars=c("mpg","cyl","am")), ignore_attr=TRUE)
+    expect_equal(.cmd("mpg~wt+hp+qsec||am",lms), list(y="mpg",x="wt",z="am",covar=c("hp","qsec"),bars=2,vars=c("mpg","wt","hp","qsec","am")), ignore_attr=TRUE)
+    for (cmd in c("mpg~cyl  am"," mpg | cyl am ","mpg ~ cyl am")) expect_equal(.cmd(cmd,groups), .cmd("mpg|cyl am",groups))
+    expect_equal(.cmd(" mpg ~ wt + hp || am ",lms), .cmd("mpg~wt+hp||am",lms)); for (n in 0:4) expect_equal(.cmd(paste0("y~x",strrep("|",n),if (n) "z"),lms)$bars, n)
+    for (cmd in c("Final.Mem|Att_1 b2, ID","Final.Mem ~ Att_1 b2,ID")) expect_equal(.cmd(cmd,c("y|x,g","y|x z,g"))[c("y","x","z","g")], list(y="Final.Mem",x="Att_1",z="b2",g="ID"))
+    expect_equal(.cmd("v|vv",c("x","x|z"))[c("x","z")], list(x="v",z="vv"))
+    for (cmd in c("mpg|cyl,am","mpg|cyl, am","mpg|cyl    am","mpg | cyl , am")) expect_equal(.cmd(cmd,groups,mtcars), .cmd("mpg|cyl am",groups,mtcars))
+    # selections as in ez.colsel
+    expect_equal(.cmd("mpg~c(wt, hp)+a:b",lms)[c("x","covar")], list(x="c(wt,hp)",covar="a:b")); expect_equal(.cmd("mpg~wt, hp",lms)$x, "wt,hp")
+})
+
+test_that(".cmd stops for what a function does not accept, and says what it does", {
+    groups = c("y|x","y|x z","y|x z a","y|x+a+b"); lms = .cmd.regression(3)
+    for (cmd in c("mpg","mpg|","","mpg|cyl+wt am","mpg|a b c d","mpg|cyl|am","mpg||cyl")) expect_error(.cmd(cmd,groups), '"y|x z a"', fixed=TRUE)
+    for (cmd in c("mpg~wt am","mpg|wt","mpg||wt","mpg|wt~am","mpg~wt||am+hp","mpg~wt||am vs","mpg~wt||||am","mpg~wt+","mpg~+wt")) expect_error(.cmd(cmd,lms), "cannot be used here")
+    expect_error(.cmd("mpg|cyll",groups,mtcars), "no column cyll"); expect_error(.cmd("mpg|cyl,amm",groups,mtcars), "no column amm"); expect_error(.cmd("mpg|cyl id",c("y|x,g","y|x z,g")), "cannot be used here"); expect_error(.cmd(c("a","b"),"x"), "one text")
+    # spellings that are not in the help
+    expect_error(ez.scatterplot2(mtcars,"mpg~wt am"), "cannot be used here"); expect_error(ez.barplot(mtcars,"mpg|cyl+wt am"), "cannot be used here")
+    expect_error(ez.barplot(mtcars,"mpg"), "cannot be used here"); expect_error(ez.anovas1b(mtcars,"mpg~cyl|am"), "cannot be used here")
 })

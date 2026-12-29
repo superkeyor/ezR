@@ -2,13 +2,16 @@
 % Please edit documentation in R/os.R
 \name{ez.unload}
 \alias{ez.unload}
-\title{unload a package, wrapper of detach(package, unload=TRUE, character.only = TRUE)}
+\title{detach a package and unload it, the opposite of library()}
 \usage{
 ez.unload(package)
 }
 \arguments{
-\item{package}{package name in string}
+\item{package}{name of the package, in quotes}
 }
 \description{
-unload a package, wrapper of detach(package, unload=TRUE, character.only = TRUE)
+detach a package and unload it, the opposite of library()
+}
+\seealso{
+\code{\link{ez.remove}} to delete it from the computer
 }

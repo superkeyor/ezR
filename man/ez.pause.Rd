@@ -2,13 +2,13 @@
 % Please edit documentation in R/os.R
 \name{ez.pause}
 \alias{ez.pause}
-\title{pause the execution of an R script until a user presses the Enter key, no parameter () needed}
+\title{wait until the user presses Enter}
 \usage{
 ez.pause()
 }
 \description{
-pause the execution of an R script until a user presses the Enter key, no parameter () needed
+wait until the user presses Enter
 }
 \seealso{
-\code{\link{ez.sleep}}
+\code{\link{ez.sleep}} to wait for some seconds
 }

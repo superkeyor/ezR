@@ -3,7 +3,7 @@
 \name{ez.duplicated}
 \alias{ez.duplicated}
 \alias{ez.notduplicated}
-\title{duplicated}
+\title{find the rows, columns or values that occur more than once}
 \usage{
 ez.duplicated(
   x,
@@ -29,47 +29,40 @@ ez.notduplicated(
 )
 }
 \arguments{
-\item{x}{a data frame or a vector/col of any data type (factor, char, numeric)}
+\item{x}{a data frame or a vector}
 
-\item{col}{restrict to the columns where you would like to search for duplicates, evaluated by eval('dplyr::select()'); e.g., 3, c(3), 2:5, "place", c("place","age")
-\cr if x is a data frame, col is specified (e.g., "cond"), check that col only
-\cr if x is a data frame, col is unspecified (i.e., NULL default), check all cols in x
-\cr if x is not a data frame, col is ignored}
+\item{col}{the columns to compare if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
-\item{vec}{TRUE/FALSE, if TRUE, returns a vector of TRUE/FALSE indicating duplicates;
-\cr if FALSE, returns a df with one column 'Duplicated' of TRUE/FALSE
-\cr This is useful for binding with other data frames
-\cr T/F could be replaced by 0,1,2, see vecgroup}
+\item{vec}{TRUE returns a vector, FALSE a data frame with one column 'Duplicated' (or 'NotDuplicated'), to bind to other data frames}
 
-\item{vecgroup}{TRUE/FALSE, if TRUE, returns a vector of 0,1,2 indicating duplicates, where
-\cr 0=F, no duplicates; 1=duplicates group 1; 2=duplicates group 2, etc}
+\item{vecgroup}{TRUE returns numbers instead of TRUE/FALSE: 0=not duplicated, 1=first group of duplicates, 2=second group etc}
 
-\item{dim}{1=find duplicated rows, 2=find duplicated cols. dim has no effect when x is a vector}
+\item{dim}{1=compare rows, 2=compare columns. Ignored if x is a vector}
 
-\item{incomparables}{a vector of values that cannot be compared. FALSE is a special value, meaning that all values can be compared,
-\cr and may be the only value accepted for methods other than the default. It will be coerced internally to the same type as x.
-\cr not applicable to data.frame x (see https://stackoverflow.com/a/29730485/2292993), but ok for vector x}
+\item{incomparables}{values that never count as duplicates, eg, NA. Only for a vector, a data frame accepts only FALSE (none),
+see https://stackoverflow.com/a/29730485/2292993}
 
-\item{value}{TRUE/FALSE, if TRUE, returns actual duplicated values, instead of logicals.
-The returned data type is the same as the original (data frame->data frame, factor->factor, etc, because only slicing based on logicals).
-Ignore/Overwrite vec, vecgroup.}
+\item{value}{TRUE returns the duplicated rows, columns or values themselves. vec and vecgroup are then ignored}
 
-\item{keepall}{TRUE/FALSE, only applicable when value=T (otherwise ignored). When col is specified, value only returns for that col. Use keepall=T to return all cols in input df}
+\item{keepall}{with value=TRUE and col: TRUE returns all columns of these rows, FALSE only col}
 
 \item{...}{passed to \code{\link{duplicated}}}
 }
 \value{
-depends, see vec above (By default, missing values are regarded as equal, to avoid that, pass incomparables=NA)
-\cr this is different from the built-in R \code{\link{duplicated}}
-\cr x <- c(1, 1, 4, 5, 4, 6)  duplicated(x) returns [1] FALSE TRUE FALSE FALSE TRUE FALSE
-\cr but ez.duplicated(x) returns [1] TRUE TRUE TRUE FALSE TRUE FALSE
-\cr Also, the function has a trick, so that duplicated cols could be checked, while the native duplicated cannot directly apply to cols. See https://stackoverflow.com/questions/9818125/
+a vector or data frame, see vec, vecgroup and value. Missing values are equal to each other, unless incomparables=NA
 }
 \description{
-find the duplicated rows/cols in a data frame or duplicated elements in a vector of any data type (factor, char, numeric)
-\cr ez.notduplicated is not the same as unique, but unique/distinct minus any of the duplicated
+Unlike \code{\link{duplicated}}, ez.duplicated also marks the first one of them: for c(1,1,4,5,4,6) it is TRUE for both 1 and both 4.
+\cr ez.notduplicated is the opposite: TRUE for what occurs only once. This is not the same as unique, which keeps one of each.
 }
 \examples{
-c(2,2,3) \%>\% data.frame(col=.) \%>\% ez.duplicated(incomparables = 4)  # error
-c(2,2,3) \%>\% ez.duplicated(incomparables = 4)  # OK  note that 4 is not even an element of the vector
+ez.duplicated(c(1,1,4,5,4,6))                                 # TRUE TRUE TRUE FALSE TRUE FALSE
+ez.duplicated(c('a','b','c','b','d','a'), vecgroup=TRUE)      # 1 2 0 2 0 1
+ez.duplicated(c(NA,NA,3), incomparables=NA)                   # FALSE FALSE FALSE
+d = data.frame(id=c(1,2,1), age=c(20,30,40))
+ez.duplicated(d, 'id', value=TRUE)                            # rows 1 and 3
+ez.notduplicated(d, 'id', value=TRUE)                         # row 2
+}
+\seealso{
+\code{\link{ez.unique}}
 }

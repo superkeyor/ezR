@@ -2,7 +2,7 @@
 % Please edit documentation in R/frame.R
 \name{ez.frame}
 \alias{ez.frame}
-\title{alias of data.frame}
+\title{create a data frame, same as \code{\link{data.frame}}}
 \usage{
 ez.frame(...)
 }
@@ -10,11 +10,8 @@ ez.frame(...)
 \item{...}{passed to \code{\link{data.frame}}}
 }
 \description{
-alias of data.frame
+create a data frame, same as \code{\link{data.frame}}
 }
 \examples{
-sx = c("F", "F", "F", "M", "M", "M")
-ht = c(69, 64, 67, 68, 72, 71)
-wt = c(148, 132, 142, 149, 167, 165)
-people = data.frame(sx, ht, wt)
+ez.frame(sex=c("F","F","M"), height=c(69,64,72))
 }

@@ -2,48 +2,36 @@
 % Please edit documentation in R/frame.R
 \name{ez.2wide}
 \alias{ez.2wide}
-\title{reconstruct to wide format, wrapper of \code{\link[stats]{reshape}}}
+\title{turn repeated measures from rows into columns (wide format)}
 \usage{
-ez.2wide(df, id, indexname, measure = NULL, drop = NULL, sep = "_", ...)
+ez.2wide(df, id, indexname, measure = NULL, drop = NULL, sep = "_")
 }
 \arguments{
 \item{df}{a data frame}
 
-\item{id}{unique identification variable, or variable combination}
+\item{id}{column, or several columns together, that identify a row of the result}
 
-\item{indexname}{variable name for timing/repetition/index variable, such as "session"}
+\item{indexname}{the column that says which repetition it is, such as "session". It is an error if an id has the same one twice}
 
-\item{measure}{column names that are the repeated measures, such as c("BDI_Pre","BDI_Post")}
+\item{measure}{the columns with the measures, such as c("BDI","HAM"), evaluated by \code{\link{ez.colsel}}. NULL=all other columns}
 
-\item{drop}{variables to drop before reshaping}
+\item{drop}{columns to leave out, evaluated by \code{\link{ez.colsel}}}
 
-\item{sep}{could be '_acc_'}
-
-\item{...}{passed to \code{\link[stats]{reshape}}}
+\item{sep}{text between the name of the measure and the repetition in the new names, eg, BDI_Pre}
 }
 \value{
-a new df. Because of the structural change, lable attributes would be lost and can NOT be copied with \code{\link[sjlabelled]{copy_labels}}--not a subset.
+a new data frame with one row for each id. The labels are kept, each new column gets those of its measure
+\cr Of columns that are not in measure, the value in the first row of each id is used, with a warning if others are different
 }
 \description{
-reconstruct to wide format, wrapper of \code{\link[stats]{reshape}}
+turn repeated measures from rows into columns (wide format)
 }
-\note{
-refer to my spss syntax 'SUBJID * Time [School] - Measure2'
+\details{
+\code{\link{ez.2long}} with the same arguments does the reverse. In SPSS syntax: 'SUBJID * Time [School] - Measure2'
 }
 \examples{
-set.seed(10)
-df <- data_frame(
-    Person = rep(c("greg", "sally", "sue"), each=2),
-    Time = rep(c("Pre", "Post"), 3),
-    Score1 = round(rnorm(6, mean = 80, sd=4), 0),
-    Score2 = round(jitter(Score1, 15), 0),
-    Score3 = 5 + (Score1 + Score2)/2
-)
-df = data.frame(df)
-ez.2wide(df,
-        "Person",
-        "Time",
-        c("Score1","Score2","Score3"))
+d = data.frame(id=c(1,1,2,2), session=c("Pre","Post","Pre","Post"), BDI=c(20,10,25,15), HAM=c(9,5,8,4))
+ez.2wide(d, "id", "session", c("BDI","HAM"))    # id, BDI_Pre, HAM_Pre, BDI_Post, HAM_Post
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}
@@ -56,23 +44,14 @@ Other data transformation functions:
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2label]{ez.2label()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

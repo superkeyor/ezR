@@ -2,7 +2,7 @@
 % Please edit documentation in R/frame.R
 \name{ez.len}
 \alias{ez.len}
-\title{length of an object}
+\title{length: characters of a single text, elements of a vector, or rows of a data frame}
 \usage{
 ez.len(x)
 }
@@ -10,19 +10,20 @@ ez.len(x)
 \item{x}{a vector or a data frame}
 }
 \value{
-if a character vector with only one element, returns the number of characters in that item
-\cr if a character vector with more than one element, returns the number of elements
-\cr data frame, returns the number of rows
-\cr NA returns 0
-\cr everything else, call length()
+a number:
+\cr one text: how many characters. NA of type text gives NA
+\cr several texts, and all other vectors: how many elements
+\cr a data frame: how many rows
+\cr a single NA: 0
 }
 \description{
-length of an object
+length: characters of a single text, elements of a vector, or rows of a data frame
 }
 \examples{
-# x <- c("Hello", "world!")
-# > length(x)
-# [1] 2
-# > nchar(x)
-# [1] 5 6
+ez.len("Hello")                # 5
+ez.len(c("Hello","world!"))    # 2
+ez.len(iris)                   # 150
+}
+\seealso{
+\code{\link{ez.size}}, \code{\link{length}}, \code{\link{nchar}}
 }

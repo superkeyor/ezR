@@ -2,24 +2,24 @@
 % Please edit documentation in R/frame.R
 \name{ez.ppq}
 \alias{ez.ppq}
-\title{ppq}
+\title{make a data frame from vectors of different lengths, filled up with NA (Pin Pin Qi)}
 \usage{
 ez.ppq(...)
 }
 \arguments{
-\item{...}{internal for list(...), see example}
+\item{...}{vectors with names, see example}
 }
 \value{
 a data frame
 }
 \description{
-Pin Pin Qi, input (named) vectors of different length and output a data frame with NA appended to the same length
+make a data frame from vectors of different lengths, filled up with NA (Pin Pin Qi)
 }
 \examples{
 ez.ppq(a=1:4,b=2:4)
-# a  b
-# 1  2
-# 2  3
-# 3  4
-# 4 NA
+#   a  b
+# 1 1  2
+# 2 2  3
+# 3 3  4
+# 4 4 NA
 }

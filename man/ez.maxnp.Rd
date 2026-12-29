@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats.R
 \name{ez.maxnp}
 \alias{ez.maxnp}
-\title{maximize np by checking recursively various variable combinations (PCA trick)}
+\title{show how many complete cases are left with each number of variables, to choose which variables to keep}
 \usage{
 ez.maxnp(
   df,
@@ -17,9 +17,9 @@ ez.maxnp(
 \arguments{
 \item{df}{a data frame}
 
-\item{target}{a single outcome var, will calculate its mean in each completed subsamples}
+\item{target}{one outcome variable that is always kept. Its mean in the complete cases is shown in a second plot, to notice when these differ}
 
-\item{fixed}{vars you must have remained. (does not matter if it includes target or not)}
+\item{fixed}{variables that are always kept}
 
 \item{point.size}{size of the points}
 
@@ -30,8 +30,20 @@ ez.maxnp(
 \item{text.size}{font size of the axis texts}
 }
 \value{
-a new data frame
+a data frame, invisibly, with a row for each number of variables: sampleNum (complete cases), variableNum, targetMean,
+and orderedVar, the variable that is added in this row
 }
 \description{
-maximize np by checking recursively various variable combinations (PCA trick)
+show how many complete cases are left with each number of variables, to choose which variables to keep
+}
+\details{
+The variables are put in an order in which those with similar missing values are together (by the first principal component).
+Then one variable after the other is left out from the end, and the cases without missing values are counted.
+}
+\examples{
+result = ez.maxnp(airquality, target="Temp")
+result
+}
+\seealso{
+\code{\link{ez.wherena}}
 }

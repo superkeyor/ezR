@@ -9,9 +9,14 @@
 # shell.exec only exists on Windows
 .shell.exec = function(f) shell.exec(f)
 
-#' open a local file with default program (xlsx etc)
-#' @param path path of the file
-#' @note \code{\link{browseURL}} does the same
+#' open a file or folder with its default program, eg, xlsx in Excel
+#' @param path path of the file or folder
+#' @examples
+#' \dontrun{
+#' ez.open("result.xlsx")
+#' ez.open(".")    # the current folder in Finder or Explorer
+#' }
+#' @seealso \code{\link{browseURL}}, which also opens web pages
 #' @export
 ez.open = function(path) {
     # https://stackoverflow.com/a/10969105/2292993
@@ -39,14 +44,14 @@ ez.open = function(path) {
     }
 }
 
-#' returns the full path with resolving
-#' @param path a path
-#' @note Resolve ~, $HOME, %WinEnvVar%, * or ? wildcard, relative path \cr
-#' Mac: ~ $HOME  --> /Users/jerry \cr
-#' Windows: ~  --> C:\\Users\\Jerry\\Documents \cr
-#' Mac environment variable not (fully) supported (because it cannot load .bash_profile--check Sys.getenv()
-#' for a list of available variables)
+#' full path of a file or folder, with ~, variables and wildcards filled in
+#' @param path a path, which does not have to exist. It can have ~, $HOME, \%VARIABLE\%, the wildcards * and ?, and can be relative to the current folder
+#' @return the full path. Several for a wildcard that fits several files
+#' @note ~ is /Users/jerry on a Mac, but C:\\Users\\Jerry\\Documents on Windows.
+#' \cr RStudio on a Mac does not know variables that are set in .bash_profile, see Sys.getenv() for those it knows. An unknown variable stays as it is
 #' @examples
+#' ez.fp('~')
+#' ez.fp('$HOME/Downloads')
 #' ez.fp('%WINAPPS%/RStudio')
 #' @export
 ez.fullpath = function(path) {
@@ -63,9 +68,11 @@ ez.fullpath = function(path) {
 #' @export
 ez.fp = ez.fullpath
 
-#' joinpath
+#' join parts of a path with /
 #' @param ... parts of the path, as they are: a relative path stays relative, and a slash at the end stays
 #' @note a slash at the start of a later part is ignored, and double slashes become one
+#' @examples
+#' ez.joinpath("data/", "/raw", "a.csv")    # "data/raw/a.csv"
 #' @export
 ez.joinpath = function(...) {
     # not at the start: //server/folder on Windows, where file.path also drops the slash at the end
@@ -76,7 +83,7 @@ ez.joinpath = function(...) {
 #' @export
 ez.jp = ez.joinpath
 
-#' splitpath
+#' split a path into folder, name and extension
 #' @param path path of a file, can be several
 #' @return list(dir, file, ext): the folder as a full path, the name without extension, the extension with its dot
 #' @examples
@@ -154,7 +161,9 @@ ez.cf = function() {
     return(invisible(old))
 }
 
-#' cd(csd); source("shared.R")
+#' go to the folder of the running script and run shared.R there, if it exists
+#' @details The same as ez.cd(); source("shared.R"). No message if shared.R is missing, but also not if it has an error.
+#' @seealso \code{\link{ez.cd}}
 #' @export
 ez.go = function(){
     ez.cd()
@@ -166,19 +175,20 @@ ez.go = function(){
     return(invisible(NULL))
 }
 
-#' alias of \code{\link{getwd}}
+#' path of the current folder, same as \code{\link{getwd}}
 #' @param ... passed to \code{\link{getwd}}
+#' @seealso \code{\link{ez.cd}} to change it, \code{\link{ez.csd}} for the folder of the script
 #' @export
 ez.cwd = function(...) getwd(...)
 
-#' alias of \code{\link{getwd}}
-#' @param ... passed to \code{\link{getwd}}
+#' @rdname ez.cwd
 #' @export
 ez.pwd = function(...) getwd(...)
 
-#' current script file (in full path)
-#' @examples
-#' # works with Rscript, source() or in RStudio Run selection, RStudio Console
+#' full path of the script that is running, or open in RStudio
+#' @details Works with Rscript, source(), and Run or the console in RStudio.
+#' @return the path, or '' in a terminal without a script
+#' @seealso \code{\link{ez.csd}} for its folder
 #' @export
 ez.csf = function() {
     # http://stackoverflow.com/a/32016824/2292993
@@ -199,9 +209,10 @@ ez.csf = function() {
     if (length(path)) normalizePath(path[1]) else ''
 }
 
-#' current script dir (in full path)
-#' @examples
-#' # works with Rscript, source() or in RStudio Run selection
+#' folder of the script that is running, or open in RStudio
+#' @details Works with Rscript, source(), and Run or the console in RStudio.
+#' @return the full path of the folder, or the current folder without a script
+#' @seealso \code{\link{ez.csf}} for the script itself, \code{\link{ez.cd}} to go there
 #' @export
 ez.csd = function() {
     if (ez.csf()=='') return(getwd())
@@ -244,7 +255,7 @@ ez.csd = function() {
     paste0("^", gsub("?", ".", gsub("*", ".*", pattern, fixed=TRUE), fixed=TRUE), "$")
 }
 
-#' ls, the files in a folder, without its folders: ez.lsd lists those
+#' list the files in a folder, without its folders
 #' @param pattern names to list, with the wildcards * and ?. Can include the folder. A folder alone lists what is in it
 #' @param folder the folder
 #' @param regex a regular expression, only names that match are returned. NULL=all
@@ -262,25 +273,32 @@ ez.csd = function() {
 #' ez.ls(regex="^Class_.*xlsx$")    # names that match a regular expression
 #' ez.ls("~/Downloads", regex="csv$")   # in another folder, the same as ez.ls(regex="csv$", folder="~/Downloads")
 #' }
+#' @seealso \code{\link{ez.lsd}} for the folders, \code{\link{ez.fls}} for the files in all subfolders as well
 #' @export
 ez.ls = function(pattern="*", folder=".", regex=NULL, full=TRUE, hidden=FALSE){
     result = .search(pattern, folder, regex, hidden)
     if (full) result else basename(result)
 }
 
-#' lsd, the folders in a folder
+#' list the folders in a folder
 #' @inheritParams ez.ls
 #' @return a char vector with 0, 1 or more elements, sorted by name
 #' @note by default the names only, unlike ez.ls
+#' @seealso \code{\link{ez.ls}} for the files
 #' @export
 ez.lsd = function(pattern="*", folder=".", regex=NULL, full=FALSE, hidden=FALSE){
     result = .search(pattern, folder, regex, hidden, folders=TRUE)
     if (full) result else basename(result)
 }
 
-#' fls, the files in a folder and all its subfolders
+#' list the files in a folder and all its subfolders
 #' @inheritParams ez.ls
 #' @return a char vector with 0, 1 or more full paths, sorted by name
+#' @examples
+#' \dontrun{
+#' ez.fls("*.csv", "~/Downloads")
+#' }
+#' @seealso \code{\link{ez.ls}} for one folder only
 #' @export
 ez.fls = function(pattern="*", folder=".", regex=NULL, hidden=FALSE) .search(pattern, folder, regex, hidden, deep=TRUE)
 
@@ -345,7 +363,7 @@ ez.fls = function(pattern="*", folder=".", regex=NULL, hidden=FALSE) .search(pat
     found
 }
 
-#' mkdir, parent folders are created as well, no warning for an existing folder
+#' create a folder, with its parent folders. Nothing happens if it exists
 #' @param path path of the folder, can be several
 #' @return the full paths, invisibly
 #' @export
@@ -358,7 +376,7 @@ ez.mkdir = function(path){
     return(invisible(path))
 }
 
-#' whether files or folders exist
+#' check whether files or folders exist
 #' @param path path of the files or folders, wildcards are allowed
 #' @return TRUE or FALSE for each path
 #' @export

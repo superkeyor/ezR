@@ -2,85 +2,58 @@
 % Please edit documentation in R/frame-recode.R
 \name{ez.2value}
 \alias{ez.2value}
-\title{e=e, f(0,1)<-f[1,2], g<-g/h/i/j/k}
+\title{convert a factor or text to numbers: codes stay the same, words become 0, 1, 2 etc}
 \usage{
-ez.2value(x, col = NULL, start.at = 0, keep.labels = TRUE, ...)
+ez.2value(x, col = NULL, start.at = NULL, keep.labels = TRUE)
 }
 \arguments{
-\item{x}{a data frame or a vector/col}
+\item{x}{a data frame or a vector}
 
-\item{col}{internally evaluated by eval('dplyr::select()')
-\cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only
-\cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all possible cols in x
-\cr        if x is not a data frame, col is ignored}
+\item{col}{the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
-\item{start.at}{starting index, i.e. the lowest numeric value of the variable's value range.
-\cr If NULL, the lowest value of the returned numeric variable corresponds to the lowest factor level (if factor is numeric, eg, factor(1:2)->c(1,2))
-\cr or to 1 (if factor levels are not numeric, factor(c('girl','boy'))->c(2,1)).
+\item{start.at}{the lowest number of the result.
+\cr NULL (default): levels that are all numbers stay these numbers: factor(1:2) becomes 1, 2.
+Otherwise the levels count from 0: factor(c('girl','boy')) becomes 1, 0 (alphabetical order), like the coding of lm()
+\cr 0: all start at 0, and numbers keep their distances: factor(c(1,2,4)) becomes 0, 1, 3
 \cr
-\cr Attention: ez.2value(c('','2','1'),start.at = NULL) -> c(1,3,2),  ez.2value(c('','2','1'),start.at = 0) -> c(0,2,1)
-\cr
-\cr To keep consistent with other R functions (eg, lm which converts numeric/non-numeric factor to values starting from 0), set start.at=0 in ez.2value(), then factor(1:2)->c(0,1), factor(c('girl','boy'))->c(1,0)
-\cr in lm() the coding (0,1) vs.(1,2) does not affect slope, but changes intercept (but a coding from 1,2->1,3 would change slope--interval difference matters)}
+\cr In lm(), coding a variable as 0, 1 or as 1, 2 gives the same slope, but another intercept. The slope changes if the distance does, eg, from 1, 2 to 1, 3}
 
-\item{keep.labels}{keep the value labels}
-
-\item{...}{passed to \code{\link[sjlabelled]{as_numeric}}}
+\item{keep.labels}{keep the old levels as value labels}
 }
 \value{
-a numeric variable or a data frame with changed col(s)
-\cr if x is a factor with normal chars, will be converted to 1 2 3 etc, see the example
-\cr if x, however, is a factor with chars of numbers ez.2value(c("2","4","6.3"),start.at=NULL), will be converted to (2 4 6.3) etc, see the example
+numbers or a data frame with changed columns
 }
 \description{
-number e<-f[(0/1)]|   attr number g(0/1)<--factor attr number h[0/1] / factor char i[girl/boy] / char j/k[(girl/boy)]
+convert a factor or text to numbers: codes stay the same, words become 0, 1, 2 etc
 }
 \details{
-Variable label will be kept. opposite of \code{\link{ez.2factor}}, \code{\link{ez.2label}}  wrapper of \code{\link[sjlabelled]{as_numeric}}
+There is a table of what each of these functions does in \code{\link{ez.2label}}.
+\cr The variable label is kept, and the old levels (or their value labels) become value labels. Numbers do not change.
 }
 \examples{
-e=c(1,2); f=factor(1:2)
-g=c(0,0,1,1,1,0); attr(g,'value.labels') <- c(boy=1,girl=0)
-h=factor(c(0,0,1,1,1,0)); attr(h,'labels') <- c(boy=1,girl=0)
-i=factor(c('girl','girl','boy','boy','boy','girl'))
-j=c('x','y'); k=factor(c('x','y'))
-
-# ez.2label: e=e, f=f, g/h/i->i, j=j, k=k
-# ez.2value: e=e, f(0,1)<-f[1,2], g<-g/h/i/j/k
-# ez.2factor: ef->f, g/h->h, i=i, factor[x,y,z]<j/k
-
-ez.2value(c('','2','1'),start.at = NULL) # -> c(1,3,2)
-ez.2value(c('','2','1'),start.at = 0) # -> c(0,2,1)
-ez.num(c('','2','1')) # -> c(NA,2,1)
-ez.2value(c("2","4","6.3"),start.at=NULL)  # -> (2.0 4.0 6.3)
-ez.2value(factor(c("2","4","7.3")),start.at=0)  # -> (0.0 2.0 5.3)
-# for consistent and easy convertion, consider to use ez.num(c("2","4","7.3")), ez.num(factor(c("2","4","7.3")), force=T) in this case
+ez.2value(factor(c('girl','boy')))                # 1 0
+ez.2value(factor(c("2","4","7.3")))               # 2.0 4.0 7.3
+ez.2value(factor(c("2","4","7.3")), start.at=0)   # 0.0 2.0 5.3
+# empty text is a value like any other, for ez.num it is missing
+ez.2value(c('','2','1'))                          # 0 2 1
+ez.num(c('','2','1'))                             # NA 2 1
 }
 \seealso{
-\code{\link{ez.num}}
+\code{\link{ez.num}}, \code{\link{ez.2factor}}, \code{\link{ez.2label}}
 
 Other data transformation functions:
 \code{\link[=ez.2char]{ez.2char()}},
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2label]{ez.2label()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

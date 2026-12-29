@@ -2,43 +2,35 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.print}
 \alias{ez.print}
-\title{wrapper of \code{\link{cat}}, cat(x, "\\n", sep="")}
+\title{print a vector in one line without quotes and [1], and optionally write it to a file, wrapper of \code{\link{cat}}}
 \usage{
 ez.print(x, path = "", append = TRUE, sep = "", fill = FALSE, labels = NULL)
 }
 \arguments{
-\item{x}{a single character vector, other types will be auto converted with as.character() by cat()
-\cr        ez.print(factor(4:5))        --> 12
-\cr        ez.print(c(pi,'=',3))        --> 3.14159265358979=3
-\cr        ez.print(c('var','\\t','p')) --> var\\tp}
+\item{x}{a vector. A factor is printed as its codes: ez.print(factor(4:5)) gives 1 2}
 
-\item{path}{filepath, default ''=print to console only; if provided, save to a file and print to console}
+\item{path}{a file to write to as well. ''=none}
 
-\item{append}{T/F}
+\item{append}{TRUE adds to the end of the file, FALSE overwrites it}
 
-\item{sep}{default empty. a character vector of strings to append after each element.}
+\item{sep}{what to put between the elements in the file, nothing by default. On the screen it is always a space}
 
-\item{fill}{a logical or (positive) numeric controlling how the output is
-broken into successive lines. If FALSE (default), only newlines created
-explicitly by "\\n" are printed. Otherwise, the output is broken into lines
-with print width equal to the option width if fill is TRUE, or the value of
-fill if this is numeric. Non-positive fill values are ignored, with a
-warning.}
+\item{fill}{for the file: FALSE starts a new line only at "\\n", TRUE also at the width of the screen, a number at this width}
 
-\item{labels}{character vector of labels for the lines printed. Ignored if fill is FALSE.}
+\item{labels}{text at the start of the lines in the file. Ignored if fill is FALSE}
 }
 \value{
-each print generates a new line automatically
+nothing. Each call prints one line
 }
 \description{
-wrapper of \code{\link{cat}}, cat(x, "\\n", sep="")
-}
-\details{
-do not use R \code{\link{print}}, not actually printing \\n
+print a vector in one line without quotes and [1], and optionally write it to a file, wrapper of \code{\link{cat}}
 }
 \examples{
-# cat("hello","world",file="output.txt",sep="\n",append=TRUE)
+ez.print(c('p','=',.05))    # p = 0.05
+\dontrun{
+ez.print('done', 'output.txt')
+}
 }
 \seealso{
-\code{\link{sprintf}}, \code{\link{ez.log}}, \code{\link{ez.join}}
+\code{\link{ez.pprint}}, \code{\link{ez.logon}}, \code{\link{sprintf}}, \code{\link{ez.join}}
 }

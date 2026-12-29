@@ -2,31 +2,34 @@
 % Please edit documentation in R/frame-recode.R
 \name{ez.factorname}
 \alias{ez.factorname}
-\title{change factor level names in a df}
+\title{rename the levels of a factor}
 \usage{
 ez.factorname(x, col, orn = NULL, print2scr = TRUE)
 }
 \arguments{
-\item{x}{data frame or vector, factor or non-factor}
+\item{x}{a data frame or a vector. What is not a factor becomes one}
 
-\item{col}{a single column name, quoted string, ignored when x is not a data frame}
+\item{col}{name of one column. If x is a vector, the second argument is orn}
 
-\item{orn}{new level names coresponding to levels(x), eg, c("one","two","three")}
+\item{orn}{the new names: c(old="new") for some levels, or without old names for all, in the order of levels(x), eg, c("one","two","three").
+Levels that get the same name become one}
 
-\item{print2scr}{print what is done}
+\item{print2scr}{print the old and new names}
 }
 \value{
-a new df, factor (non-factor->factor)
+a new data frame or factor. The variable label is kept, value labels are removed
 }
 \description{
-change factor level names in a df
+rename the levels of a factor
 }
-\note{
-if x df, pass (x,col,orn);  if x not df, pass (x,orn), or (x,orn=). Because of the change, will remove value labels attr
+\examples{
+ez.factorname(factor(c(1,2,1)), c("one","two"))
+d = ez.factorname(iris, "Species", c(setosa="S"))
+d = ez.factorname(iris, "Species", c("A","B","C"))
 }
 \references{
 \href{http://www.cookbook-r.com/Manipulating_data/Renaming_levels_of_a_factor/}{Cookbook R: Renaming levels of a factor}
 }
 \seealso{
-\code{\link{ez.recode}}, \code{\link{ez.recode2}}, \code{\link{ez.replace}}, \code{\link{ez.replacewhen}}, \code{\link{ez.2label}}, \code{\link{ez.factorname}}, \code{\link{ez.strreplace}}, \code{\link{ez.strrev}}, \code{\link{ez.regexprep}}, \code{\link{ez.regexprepi}}
+\code{\link{ez.factorder}}, \code{\link{ez.recode}}, \code{\link{ez.replace}}, \code{\link{ez.2label}}
 }

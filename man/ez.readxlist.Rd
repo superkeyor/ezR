@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.readxlist}
 \alias{ez.readxlist}
-\title{read all sheets in an xlsx file, optionally prints sheet names, same syntax as \code{\link{ez.readx}}, wrapper of \code{\link[openxlsx]{getSheetNames}} from the openxlsx package}
+\title{read all sheets of an Excel file (xlsx)}
 \usage{
 ez.readxlist(
   path,
@@ -18,30 +18,33 @@ ez.readxlist(
 \arguments{
 \item{path}{path of the file}
 
-\item{print2scr}{print out sheet indices and names, default TRUE}
+\item{print2scr}{print the numbers and names of the sheets}
 
 \item{tolower}{whether to convert all column names to lower case}
 
-\item{stringsAsFactors}{T/F}
+\item{stringsAsFactors}{whether text becomes a factor. This includes numbers that are stored as text in Excel}
 
-\item{blanks.as.na}{T/F, converts factor or character vector elements to NA if matching na.strings}
+\item{blanks.as.na}{whether text that is one of na.strings becomes NA}
 
-\item{na.strings}{only applicable if blanks.as.na=TRUE. e.g., c('','.','NA','na','N/A','n/a','NaN','nan')}
+\item{na.strings}{the text that becomes NA, case sensitive, eg, c('','.','NA','na','N/A','n/a','NaN','nan')}
 
-\item{makenames}{if F, keep as is. if T, call make.names(unique=TRUE,allow_=TRUE) _ kept, The character "X" is prepended if necessary. All invalid characters are translated to "." .1 .2 etc appended for uniqueness}
+\item{makenames}{TRUE makes the column names valid and unique: other characters become ".", an "X" goes before a number, a second "a" becomes "a.1".
+FALSE keeps them as they are}
 
 \item{...}{passed to \code{\link{ez.readx}}}
 }
 \value{
-a list of sheet as data frame. To get sheetnames, names(result)
-\cr when stringsAsFactors=T, in the returned data frame, string to factor
-\cr number stored as text in excel (->string) -> factor
+a list with a data frame for each sheet. The names of the list are the names of the sheets
 }
 \description{
-read all sheets in an xlsx file, optionally prints sheet names, same syntax as \code{\link{ez.readx}}, wrapper of \code{\link[openxlsx]{getSheetNames}} from the openxlsx package
+read all sheets of an Excel file (xlsx)
 }
 \examples{
-readxlist(file, sheet = 1, startRow = 1, colNames = TRUE,
-         rowNames = FALSE, detectDates = FALSE, skipEmptyRows = TRUE,
-         rows = NULL, cols = NULL, check.names = FALSE, namedRegion = NULL)
+file = tempfile(fileext=".xlsx")
+ez.savexlist(list(flowers=iris, cars=mtcars), file)
+d = ez.readxlist(file)
+names(d)
+}
+\seealso{
+\code{\link{ez.readx}} for one sheet, \code{\link{ez.savexlist}}
 }

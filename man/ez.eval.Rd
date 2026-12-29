@@ -2,26 +2,25 @@
 % Please edit documentation in R/os.R
 \name{ez.eval}
 \alias{ez.eval}
-\alias{ez.evaluate}
-\title{wrapper of \code{\link{eval}}}
+\title{run R code that is given as text, wrapper of \code{\link{eval}}}
 \usage{
 ez.eval(code, env = parent.frame())
-
-ez.evaluate(code, env = parent.frame())
 }
 \arguments{
-\item{code}{R code in text, e.g., constructed with sprintf()}
+\item{code}{R code as text, eg, made with sprintf()}
 
-\item{env}{caller's envir, could be environment(), .GlobalEnv (same as globalenv()), default is parent.frame()
-if default parent.frame() does not work properly, try passing environment()
-tricky/hard to hard-code/default it in this wrapper function, R does not support call stack well.}
+\item{env}{where the code runs and where its variables are made, by default where the function is called. If this does not work properly, try environment()}
 }
 \value{
-this function evaluates the code in the caller's envir, so the actual return depends on the caller/code
+the result of the code
 }
 \description{
-wrapper of \code{\link{eval}}
+run R code that is given as text, wrapper of \code{\link{eval}}
 }
 \examples{
-ez.eval('z=9',environment())
+ez.eval('z=9')
+z    # 9
+}
+\seealso{
+\code{\link{ez.esp}}, which first fills in values
 }

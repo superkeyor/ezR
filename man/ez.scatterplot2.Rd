@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot-scatter.R
 \name{ez.scatterplot2}
 \alias{ez.scatterplot2}
-\title{scatter plot with ggplot}
+\title{scatter plot with regression line, r and p, for groups and covariates (ggplot2)}
 \usage{
 ez.scatterplot2(
   df,
@@ -11,7 +11,7 @@ ez.scatterplot2(
   rp.x = 0.25,
   rp.y = 0.99,
   colors = ez.palette("Zhu"),
-  shapes = c(16, 17, 15, 3, 7, 8),
+  shapes = c(16, 17, 15, 3, 7, 8, 0:2, 4:6, 9:14),
   line.color = "#BE1B22",
   point.color = "#0086B8",
   point.shape = 16,
@@ -40,69 +40,82 @@ ez.scatterplot2(
 \arguments{
 \item{df}{data frame}
 
-\item{cmd}{like "y~x+a+b", "y~x+a+b|z", "y~x+a+b||z", "y~x+a+b|||z"where y x are continous, z discrete (| one regression line, || multiple regression lines by levels of z--gives interaction p value), +a+b optional for covariates residualization
-\cr y~x+a+b|||z an invisible plotlist returned, call ggmultiplot(plotlist)}
+\item{cmd}{"y~x", where y and x are continuous. Covariates and groups are optional:
+\cr "y~x+a+b": the effects of a and b are removed from x (see \code{\link{ez.zresidize}})
+\cr "y~x|z": colors for the groups of z, and one regression line for all
+\cr "y~x||z": a regression line for each group, and p of the interaction (whether the slopes differ)
+\cr "y~x|||z": a list with a plot for each group, see the examples}
 
-\item{rp.size}{r p values font size, ignored if rp=FALSE}
+\item{rp.size}{font size of the text with r and p}
 
-\item{rp.x}{r p values x position (0-1, relative to top left, big-->right), ignored if rp=FALSE. Internally, convert to geom_label(x,y) where x,y refers to actually x,y axis value}
+\item{rp.x}{horizontal position of this text (its center), 0=left, 1=right}
 
-\item{rp.y}{r p values y position (0-1, relative to top left, big-->bottom), ignored if rp=FALSE}
+\item{rp.y}{vertical position of this text (its center), 0=bottom, 1=top}
 
-\item{colors}{colors of the groups}
+\item{colors}{colors of the groups, see \code{\link{ez.palette}}}
 
 \item{shapes}{point shapes of the groups}
 
-\item{line.color}{only applicable when y~x and y~x|z (ie, not auto varied with aes()), regression line color}
+\item{line.color}{color of the regression line of all points. Lines of groups have the colors of the groups}
 
-\item{point.color}{only applicable when y~x (ie, not auto varied with aes()). for auto ones, use scale_*_*}
+\item{point.color}{color of the points, if there are no groups}
 
-\item{point.shape}{only applicable when y~x (ie, not auto varied with aes()). for auto ones, use scale_*_*}
+\item{point.shape}{shape of the points, if there are no groups, see \code{\link[graphics]{pch}}}
 
-\item{point.alpha}{if overplot for points, reduce alpha}
+\item{point.alpha}{transparency of the points, 0-1. Reduce it if many points overlap}
 
-\item{point.size}{if less point, increase size}
+\item{point.size}{size of the points}
 
-\item{point.jitter.x}{0=no jitter,e.g., 0.1}
+\item{point.jitter.x}{how much the points are spread horizontally, e.g., 0.1. 0=not at all}
 
-\item{point.jitter.y}{0=no jitter,e.g., 0.1}
+\item{point.jitter.y}{how much the points are spread vertically}
 
-\item{rug.size}{rug size}
+\item{rug.size}{width of the rug lines}
 
 \item{title}{title of the plot}
 
-\item{ylab}{y label NULL}
+\item{ylab}{title of the y axis. NULL=name of the variable}
 
-\item{xlab}{x label NULL}
+\item{xlab}{title of the x axis. NULL=name of the variable}
 
-\item{xlimits}{e.g., c(0,1)}
+\item{xlimits}{both ends of the x axis, e.g., c(0,1). NULL=automatic}
 
-\item{ylimits}{e.g., c(0,1)}
+\item{ylimits}{both ends of the y axis. NULL=automatic}
 
-\item{zlab}{z/fill/legend label, only applicable when there is z provided NULL}
+\item{zlab}{title of the legend, only if there are groups. NULL=none, unless legend.size shows it}
 
-\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', c(x,y,two-element numeric vector)
-\cr         c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position.}
+\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+\cr         c(0,0) is the "bottom left" and c(1,1) the "top right"}
 
-\item{legend.direction}{horizontal or vertical}
+\item{legend.direction}{"horizontal" or "vertical"}
 
-\item{legend.box}{box of legend, T or F}
+\item{legend.box}{whether to draw a box around the legend}
 
-\item{legend.size}{c(0,10) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text}
+\item{legend.size}{c(title,text): font size of the title of the legend (0=hide), and of its text and symbols}
 
-\item{rp}{show r (signed) and p values}
+\item{rp}{whether to write r, n and p into the plot}
 
-\item{se}{standard error of linear regression line}
+\item{se}{whether to draw the confidence band of the regression line}
 
-\item{rug}{marginal rug indicating univariate distribution}
+\item{rug}{whether to draw a small line at the edge of the plot for each value}
 
-\item{ellipse}{draw confidence ellipses, powered by stat_ellipse()}
+\item{ellipse}{whether to draw confidence ellipses, by \code{\link[ggplot2]{stat_ellipse}}}
 
 \item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot)
+a ggplot object, for "|||" a list of them, invisibly
 }
 \description{
-scatter plot with ggplot
+scatter plot with regression line, r and p, for groups and covariates (ggplot2)
+}
+\examples{
+ez.scatterplot2(iris, "Sepal.Length~Petal.Length")
+ez.scatterplot2(iris, "Sepal.Length~Petal.Length+Petal.Width")    # Petal.Width is a covariate
+ez.scatterplot2(iris, "Sepal.Length~Petal.Length||Species")
+plots = ez.scatterplot2(iris, "Sepal.Length~Petal.Length|||Species")
+ggmultiplot(plotlist=plots, cols=3)
+}
+\seealso{
+\code{\link{ez.scatterplot}} with lattice and robust models, \code{\link{ez.lms}}, \code{\link{ez.scatterplots}} for many pairs
 }

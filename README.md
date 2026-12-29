@@ -32,7 +32,7 @@ In R, `ez.repo("pinned")` sets the same snapshot. On Windows on ARM, set the env
 With uvr, use `ez.install("x")`, `ez.github("user/repo")` and `ez.remove("x")` in R, or `uvr add x` in the folder of the project: uvr then records them. `install.packages("x")` also works, but uvr does not know the package, so it is missing when the library is made again, and another version of a package that uvr manages is put back by the next `uvr sync` or `uvr add`.
 
 ## Use
-The [guide](inst/guide.md) shows a typical analysis, how the functions work and their limits. In R:
+The [guide](inst/guide.md) shows a typical analysis, how to work with labels of SPSS data, how the functions work and their limits. In R:
 
 ```r
 ez.guide()              # the guide
@@ -58,7 +58,8 @@ pkgload::load_all("path/to/ezR")          # the functions of this folder instead
 
 ```bash
 tools/ezr.sh setup                # a new or reset machine: install the pinned R where it is missing
-tools/ezr.sh test                 # install the pinned packages and ezR on all machines, run all tests
+tools/ezr.sh test                 # after a change: all tests on macOS, and on Windows and Linux those that depend on the system
+tools/ezr.sh test --all           # before publishing: all tests on all three
 tools/ezr.sh test -f stats        # only the test files with this in their name, on one machine
 tools/ezr.sh baseline scatter     # accept the new result of the case "scatter"
 ```
@@ -75,7 +76,7 @@ tools/ezr.sh upgrade              # pin yesterday's snapshot (or give a date) an
 ```
 
 1. The output lists the packages that changed (`old -> new`), then the failing tests. A deprecated function counts as a failure, so it shows up before it is removed.
-2. Fix the code and run `tools/ezr.sh test` until only intended differences are left, then accept those with `baseline`. Compare `tools/results/MACHINE/gallery.png`, an image of all plots, by eye with that of the last version. `git diff tests` shows what was accepted.
+2. Fix the code and run `tools/ezr.sh test --all` until only intended differences are left, then accept those with `baseline`. Compare `tools/results/MACHINE/gallery.png`, an image of all plots, by eye with that of the last version. `git diff tests` shows what was accepted.
 3. To give up, go back with `tools/ezr.sh upgrade OLD_DATE`.
 
 4. Publish, see below.
@@ -108,7 +109,7 @@ The test changes nothing in `master`, so there is nothing to pull. It keeps a li
 GitHub sends the mail to the account that created the schedule, last changed its `cron` line, or [turned the workflow on again](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) after it was off. If you ever turn it off, turn it on again from your own account, not with a bot.
 
 ## Publish
-Run the tests first, then `publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It regenerates the documentation, commits everything in this folder as "update", pushes, and updates the ezR installed on this computer. It does not run the tests. It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
+Run `tools/ezr.sh test --all` first, then `publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It regenerates the documentation, commits everything in this folder as "update", pushes, and updates the ezR installed on this computer. It does not run the tests. It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
 
 If nothing is uncommitted, `publish.sh` stops without doing anything. After a commit by hand: `git push`, then update as below.
 

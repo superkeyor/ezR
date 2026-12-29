@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot-scatter.R
 \name{ez.scatterplot}
 \alias{ez.scatterplot}
-\title{scatter plot with lattice}
+\title{scatter plot with regression line, r and p, for groups and covariates (lattice)}
 \usage{
 ez.scatterplot(
   df,
@@ -35,7 +35,7 @@ ez.scatterplot(
   point.shape = 16,
   point.alpha = 0.9,
   colors = ez.palette("Zhu"),
-  shapes = c(16, 17, 15, 3, 7, 8),
+  shapes = c(16, 17, 15, 3, 7, 8, 0:2, 4:6, 9:14),
   ylab = NULL,
   xlab = NULL,
   xbreaks = NULL,
@@ -55,34 +55,39 @@ ez.scatterplot(
 \arguments{
 \item{df}{data frame}
 
-\item{cmd}{like "y~x+a+b", "y~x+a+b|z", "y~x+a+b||z", "y~x+a+b|||z"where y x are continous, z discrete (| one regression line, || multiple regression lines by levels of z--gives interaction p value), +a+b optional for covariates residualization
-\cr y~x+a+b|||z plots separated by z groups, y~x+a+b||||z plots with and without z grouping}
+\item{cmd}{"y~x", where y and x are continuous. Covariates and groups are optional:
+\cr "y~x+a+b": the effects of a and b are removed from x (see \code{\link{ez.zresidize}})
+\cr "y~x|z": colors for the groups of z, and one regression line for all
+\cr "y~x||z": a regression line for each group in addition to the one for all
+\cr "y~x|||z": a panel for each group
+\cr "y~x||||z": a panel for all, and one for each group}
 
-\item{lmline}{T/R lmline (for all data points), particularlly useful when separate lines are plotted for each group}
+\item{lmline}{whether to draw the regression line of all points (with |||, of each panel)}
 
-\item{loess}{T/R adds a loess fit (uses panel.loess, the same as type = c("smooth"))}
+\item{loess}{whether to add a smooth line (loess)}
 
-\item{model}{one of c('lm', 'lmrob', 'lmRob', 'rlm'), robustbase::lmrob--MM-type Estimators; robust::lmRob--automatically chooses an appropriate algorithm. one or more, 'lm' will always be included internally, even if not specified}
+\item{model}{the regression that is plotted, 'lm' (the usual one, default), or one of the robust 'lmrob', 'lmRob', 'rlm', see \code{\link{ez.lms}}.
+The printed statistics are for all that are given, and for 'lm'}
 
-\item{type}{one of c('partial','spartial'), or c('p','sp'), plot partial or semi-partial correlation. Only applicable when covar exists}
+\item{type}{from which variables the covariates are removed: 'spartial' (default) from x only (semi-partial correlation), 'partial' from x and y}
 
-\item{scale}{when having covariates, z transform residuals}
+\item{scale}{with covariates: whether the residuals are z scores}
 
-\item{rp}{show r (signed) and p values}
+\item{rp}{whether to write r, n and p into the plot}
 
-\item{rp.x}{r p values x position (0-1, relative to top left, big-->right), ignored if rp=FALSE.}
+\item{rp.x}{horizontal position of this text, 0=left, 1=right}
 
-\item{rp.y}{r p values y position (0-1, relative to top left, big-->up), ignored if rp=FALSE.}
+\item{rp.y}{vertical position of this text, 0=bottom, 1=top}
 
-\item{se}{standard error of linear regression line}
+\item{se}{whether to draw the confidence band of the regression line}
 
 \item{layout}{number of columns and rows of the panels, c(col,row)}
 
-\item{rp.size}{r p values font size, ignored if rp=FALSE}
+\item{rp.size}{font size of the text with r and p}
 
 \item{line.width}{width of the regression line}
 
-\item{point.size}{if less point, one can increase size}
+\item{point.size}{size of the points}
 
 \item{x.axis.size}{font size of the x axis text}
 
@@ -94,9 +99,9 @@ ez.scatterplot(
 
 \item{title.size}{font size of the title}
 
-\item{legend.size}{c(0,12) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text}
+\item{legend.size}{c(title,text): font size of the title of the legend (0=hide), and of its text and symbols}
 
-\item{line.color}{only applicable when not auto varied, regression line color.}
+\item{line.color}{color of the regression line of all points. Lines of groups have the colors of the groups}
 
 \item{line.style}{type of the regression line, see lty in \code{\link{par}}}
 
@@ -106,54 +111,58 @@ ez.scatterplot(
 
 \item{loess.style}{type of the loess line}
 
-\item{point.color}{only applicable when not auto varied}
+\item{point.color}{color of the points, if there are no groups}
 
-\item{point.shape}{only applicable when not auto varied}
+\item{point.shape}{shape of the points, if there are no groups, see \code{\link[graphics]{pch}}}
 
-\item{point.alpha}{if overplot for points, one can reduce alpha}
+\item{point.alpha}{transparency of the points, 0-1. Reduce it if many points overlap}
 
 \item{colors}{colors of the groups}
 
 \item{shapes}{point shapes of the groups}
 
-\item{ylab}{y label. NULL}
+\item{ylab}{title of the y axis. NULL=name of the variable}
 
-\item{xlab}{x label. NULL}
+\item{xlab}{title of the x axis. NULL=name of the variable}
 
-\item{xbreaks}{seq(from=95, by=0.25, to=97). xbreaks does not require xlimits set}
+\item{xbreaks}{numbers on the x axis, eg, seq(from=95, by=0.25, to=97). NULL=automatic}
 
 \item{ybreaks}{like xbreaks}
 
-\item{xlimits}{c(0,1). xlimits does not require xbreaks set}
+\item{xlimits}{both ends of the x axis, eg, c(0,1). NULL=automatic}
 
 \item{ylimits}{like xlimits}
 
 \item{title}{title of the plot}
 
-\item{zlab}{z legend label/title, only applicable when there is z provided. NULL}
+\item{zlab}{title of the legend, only if there are groups. NULL=none, unless legend.size shows it}
 
-\item{legend.box}{box of legend, T or F}
+\item{legend.box}{whether to draw a box around the legend}
 
-\item{legend.position}{legend position 'none' (I think this is not natively supported, but works) "left", "right", "top", and "bottom"
-\cr    c(x,y,two-element fractional numeric vector)     c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position, but within the plot box.}
+\item{legend.position}{"top", "bottom", "left", "right", 'none', or a position in the plot c(x,y): c(0,0) is the "bottom left" and c(1,1) the "top right"}
 
-\item{legend.direction}{horizontal or vertical}
+\item{legend.direction}{"horizontal" or "vertical"}
 
-\item{hack}{T/F if more than 1 model specified, plot all in one plot}
+\item{hack}{TRUE draws a plot for each model, all in one figure}
 
 \item{print2scr}{print the statistics (in APA format)}
 
-\item{...}{other parameters passed to \code{\link[lattice]{xyplot}}. E.g.,
-\cr jitter.x=T, jitter.y=T, factor=1, amount=NULL see \code{\link[base]{jitter}}
-\cr layout=c(col,row)--a bit weird. lattice orders panels from the bottom up.
-To get what you want either use as.table = TRUE or reverse the ordering in index.cond. eg, as.table=F, index.cond=list(c(3,2,1))}
+\item{...}{passed to \code{\link[lattice]{xyplot}}. E.g.,
+\cr jitter.x=TRUE, jitter.y=TRUE, factor=1, amount=NULL see \code{\link[base]{jitter}}
+\cr index.cond=list(c(3,2,1)) for another order of the panels}
 }
 \value{
 a lattice plot, can use update() to change the plot, e.g., pp=update(pp,scales=list(y=list(at=ybreaks)))
 }
 \description{
-scatter plot with lattice
+scatter plot with regression line, r and p, for groups and covariates (lattice)
 }
-\note{
-specify auto through param colors, shapes
+\examples{
+ez.scatterplot(iris, "Sepal.Length~Petal.Length")
+ez.scatterplot(iris, "Sepal.Length~Petal.Length+Petal.Width", model="lm")    # Petal.Width is a covariate
+ez.scatterplot(iris, "Sepal.Length~Petal.Length||Species", model="lm")
+ez.scatterplot(iris, "Sepal.Length~Petal.Length|||Species", model="lm")
+}
+\seealso{
+\code{\link{ez.scatterplot2}} with ggplot2, \code{\link{ez.lms}} for the statistics, \code{\link{ez.scatterplots}} for many pairs
 }

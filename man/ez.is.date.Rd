@@ -2,25 +2,24 @@
 % Please edit documentation in R/basic-date.R
 \name{ez.is.date}
 \alias{ez.is.date}
-\title{check if a vector is already stored as a date type}
+\title{check if a vector is stored as dates (class Date)}
 \usage{
 ez.is.date(x)
 }
 \arguments{
-\item{x}{a vector, no need to specify date formats}
+\item{x}{a vector}
 }
 \value{
-a single T/F (not vectorized). If x is a date, is.numeric(x) is FALSE.
+a single TRUE or FALSE for the whole vector
 }
 \description{
-check if a vector is already stored as a date type
+check if a vector is stored as dates (class Date)
 }
 \examples{
-mydate = c("10/11/2012","10/12/2012")
-# format one of c("\%d/\%m/\%Y", "\%d-\%m-\%Y", "\%Y/\%m/\%d", "\%m/\%d/\%Y", "\%Y-\%m-\%d"). \%y for two year digits
-mydate = as.Date(mydate,format = "\%m/\%d/\%Y")  # "2012-10-11" "2012-10-12"
-ez.is.date(mydate)  # T
+x = c("10/11/2012","10/12/2012")
+ez.is.date(x)             # FALSE, it is text
+ez.is.date(ez.date(x))    # TRUE
 }
 \seealso{
-\code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}} \code{\link{ez.time}}
+\code{\link{ez.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 }

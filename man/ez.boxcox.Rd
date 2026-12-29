@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats-transform.R
 \name{ez.boxcox}
 \alias{ez.boxcox}
-\title{box-cox power transformation \href{https://drive.google.com/file/d/1tsXLgRSq_svd-hvA02XmXSJmPX6SCbvf/view}{GDoc Note}}
+\title{make a skewed variable more normal with a Box-Cox power transformation}
 \usage{
 ez.boxcox(
   x,
@@ -19,51 +19,47 @@ ez.boxcox(
 \arguments{
 \item{x}{a data frame or a vector}
 
-\item{col}{passed to \code{\link{ez.selcol}}
-\cr        if x is a data frame, col specified, process that col only.
-\cr        if x is a data frame, col unspecified (i.e., NULL default), process all cols
-\cr        if x is not a data frame, col is ignored
-\cr        could be multiple cols}
+\item{col}{the columns if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
-\item{na.rm}{rm na from y,x (pairwise), if not, NA stays as is. applicable only if y is a vector.}
+\item{na.rm}{TRUE removes NA from a vector, FALSE keeps it. Ignored for a data frame}
 
-\item{plot}{boxcox plot. applicable only when there is an actual transformation}
+\item{plot}{histograms before and after, and the likelihood of each lambda}
 
-\item{print2scr}{print out transformation parameters}
+\item{print2scr}{print lambda and the other parameters}
 
-\item{force}{T = transform regardless, or F = only if needed, ie, if lambda = 1 (no transformation) is rejected with p < .05.}
+\item{force}{TRUE always transforms, FALSE only if needed, ie, if lambda = 1 (no transformation) is rejected with p < .05}
 
-\item{method}{"boxcox" is \code{out = car::bcPower(y, lambda=lambda.in.use, jacobian.adjusted = FALSE, gamma=NULL)} for all positive, \code{out = car::bcnPower(y, lambda=lambda.in.use, jacobian.adjusted = FALSE, gamma=gamma)} for any non-positive--ie, zero or negative.
-\cr
-\cr The selection between \code{\link[car]{bcPower}} and \code{\link[car]{bcnPower}} is done automatically by this function.
-\cr
-\cr Where \code{\link[car]{bcPower}} is: ((x+gamma)^(lambda)-1)/lambda if lambda not 0; log(x+gamma) if lambda 0. Here gamma NULL means 0.
-\cr
-\cr \code{\link[car]{bcnPower}} is: ((0.5 * (x + sqrt(x^2 + gamma^2)))^lambda - 1)/lambda if lambda not 0; log(0.5 * (x + sqrt(x^2 + gamma^2))) if lambda 0. This bcnPower is Hawkins and Weisberg (2017). While allowing for the transformed data to be interpreted similarly to the interpretation of Box-Cox
-transformed, it is much less biased than by setting the parameter gamma to be non-zero in the Box-Cox family.
-\cr
-\cr
-"modified.tukey" \code{out = car::basicPower(y,lambda=lambda.in.use, gamma=NULL); if (lambda.in.use<0) out = -1*out}.
-\cr
-\cr Where \code{\link[car]{basicPower}} is: x^lambda if lambda not 0; log(x) if lambda 0
-\cr
-\cr Because neither tukey or modified tukey could handle zero or negative input, this function will auto force switch to \code{\link[car]{bcnPower}}
-\cr Therefore, both "tukey" and "boxcox" methods here keep the ordering.}
+\item{method}{"boxcox" (bcPower or yjPower), or "modified.tukey" (basicPower, times -1 if lambda is negative, to keep the order)}
 
-\item{precise}{use rounded lambda, one of c(0, 0.33, -0.33, 0.5, -0.5, 1, -1, 2, -2) or raw/calculated lambda}
+\item{precise}{"rounded" uses a lambda that is easy to report, one of 0, 0.33, -0.33, 0.5, -0.5, 1, -1, 2, -2, if it is close enough. "raw" uses the calculated one}
 
 \item{...}{not used}
 }
 \value{
-transformed y, or original y if no transformation occurs.
+the transformed data, invisibly, or the original data if no transformation is needed
 }
 \description{
-box-cox power transformation \href{https://drive.google.com/file/d/1tsXLgRSq_svd-hvA02XmXSJmPX6SCbvf/view}{GDoc Note}
+make a skewed variable more normal with a Box-Cox power transformation
+}
+\details{
+lambda, the power, is estimated so that the result is as close to a normal distribution as possible. The order of the values stays the same.
+\cr
+\cr Zero or negative values cannot be transformed by the usual formula. The function then uses that of Yeo and Johnson (2000) by itself,
+\code{\link[car]{yjPower}}, whatever the method. lambda = 1 means no transformation in both.
+\cr
+\cr \code{\link[car]{bcPower}}: (x^lambda-1)/lambda, or log(x) if lambda is 0
+\cr \code{\link[car]{yjPower}}: the same with x+1 instead of x for values from 0, and -(((1-x)^(2-lambda)-1)/(2-lambda)) for negative ones,
+or -log(1-x) if lambda is 2. Because of the 1, lambda depends on the unit of x, eg, meters or centimeters
+\cr \code{\link[car]{basicPower}}: x^lambda, or log(x) if lambda is 0
 }
 \note{
-Box and Cox (1964) \code{\link[car]{bcPower}} and modified tukey \code{\link[car]{basicPower}} can only deal with non-negative responses. Also consider applying z standardization to boxcox-transformed data.
-\cr lambda is a tuning parameter that can be optimized in a way that the distribution of the transformed data has the largest similarity to a normal distribution. There are several proposals to optimize lambda.
-\cr The Box-Cox-transformed values do not guarantee normality although the data should be less skewed and should have less extreme values than before transformation.
-\cr Some research (Zwiener et al, 2014, PLOS ONE) pointed out that z Standardization of covariates leads to better prediction performance independent of the underlying transformation used (eg., raw, log, boxcox)
-\cr see also \code{\link[MASS]{boxcox}}
+The result is less skewed and has less extreme values, but is not always normal. Also consider z scores afterwards (\code{\link{ez.scale}}):
+according to Zwiener et al, 2014, PLOS ONE, standardized covariates predict better, whatever the transformation.
+\cr More in this \href{https://drive.google.com/file/d/1tsXLgRSq_svd-hvA02XmXSJmPX6SCbvf/view}{GDoc Note}
+}
+\examples{
+x = ez.boxcox(mtcars$hp)
+}
+\seealso{
+\code{\link[MASS]{boxcox}}
 }

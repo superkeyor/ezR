@@ -2,23 +2,23 @@
 % Please edit documentation in R/basic.R
 \name{ez.rand}
 \alias{ez.rand}
-\title{random number, alias of \code{\link{runif}}}
+\title{random numbers between 0 and 1, or min and max, same as \code{\link{runif}}}
 \usage{
 ez.rand(...)
 }
 \arguments{
-\item{...}{passed to \code{\link{runif}}}
+\item{...}{passed to \code{\link{runif}}: how many, min, max}
 }
 \description{
-random number, alias of \code{\link{runif}}
+random numbers between 0 and 1, or min and max, same as \code{\link{runif}}
 }
 \examples{
-runif(n, min = 0, max = 1)
-# runif(n) generates n uniform random numbers between 0 and 1.
-# runif(n, a, b) generates n uniform random numbers between a and b.
-# Two standard normal variates with a mean of 42 and a standard deviation of 9: rnorm(2, mean=42, sd=9).
-# A binomial variate: rbinom(1, size=6, prob=0.333)
-# Five poisson variate: rpois(5, lambda=8)
-# Nine gamma variates: rgamma(9, shape=4, rate=0.333)
-# Sample(1:10, 3, replace=T) ->get integers
+ez.rand(3)            # 3 numbers between 0 and 1
+ez.rand(3, 10, 20)    # 3 numbers between 10 and 20
+# other distributions
+rnorm(2, mean=42, sd=9)             # normal
+rbinom(1, size=6, prob=0.333)       # binomial
+rpois(5, lambda=8)                  # poisson
+rgamma(9, shape=4, rate=0.333)      # gamma
+sample(1:10, 3, replace=TRUE)       # integers
 }

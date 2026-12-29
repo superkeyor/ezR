@@ -2,35 +2,32 @@
 % Please edit documentation in R/frame.R
 \name{ez.coalesce}
 \alias{ez.coalesce}
-\title{coalesce values in a vector}
+\title{reduce a vector to its one value that is not missing, and tell if there are several}
 \usage{
 ez.coalesce(x)
 }
 \arguments{
-\item{x}{a single vector, c(NA,3,3), c(NA,3,4), c(NA,NA)}
+\item{x}{a vector}
 }
 \value{
-depends, see example
+the value. NA if all are missing. If there are different values, all of them as one text, eg, "3 | 4", and a message
 }
 \description{
-see example for more details, dplyr::coalesce do columnwise, only replace NA, but do not detect conflicts if not NA
+reduce a vector to its one value that is not missing, and tell if there are several
+}
+\details{
+To merge several rows of a person that each have only a part of the data. dplyr::coalesce does this for several vectors,
+but does not tell about different values.
 }
 \examples{
-ez.coalesce(c(NA,3,3))  # 3
-ez.coalesce(c(NA,NA))  # NA
-ez.coalesce(c(NA,3,4))  # c(3,4)
+ez.coalesce(c(NA,3,3))     # 3
+ez.coalesce(c(NA,NA))      # NA
+ez.coalesce(c(NA,3,4))     # "3 | 4", with a message
 
-# typical use for coalesce by rows, see https://stackoverflow.com/q/45515218/2292993
-df <- data.frame(A=c(1,1,2,2,2),B=c(NA,2,NA,4,4),
-                 C=c(3,NA,NA,5,NA),D=c(NA,2,3,NA,NA),E=c(5,NA,NA,4,4))
-df \%>\% group_by(A) \%>\% summarise_all(funs( ez.coalesce(.) ))
-
-df <- data.frame(A=c(1,1,2,2,2),B=c(NA,2,NA,4,5),
-                 C=c(3,NA,NA,5,NA),D=c(NA,2,3,NA,NA),E=c(5,NA,NA,4,4))
-df \%>\% group_by(A) \%>\% summarise_all(funs( ez.coalesce(.) ))
-# ->default give summarise_all an error, but I hack to give '4 | 5' as a string
-# print/show all values, store all unique values
+# one row for each id. Text columns, because different values give text
+d = data.frame(id=c(1,1,2,2), sex=c("f",NA,NA,"m"), town=c(NA,"x","y","z"))
+dplyr::summarise(dplyr::group_by(d, id), dplyr::across(dplyr::everything(), ez.coalesce))
 }
 \seealso{
-\code{\link[dplyr]{coalesce}}
+\code{\link[dplyr]{coalesce}}. See also https://stackoverflow.com/q/45515218/2292993
 }

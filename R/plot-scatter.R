@@ -1,31 +1,38 @@
 # scatter plots
 
-#' corrmap with scatterplot
-#' @param x a data.frame or matrix (pairwise deletion for NA)
-#' @param group factor col name, eg 'Species', to show different groups with different colors in scatterplot. This col will be excluded in the calcuation of r and scatterplot
-#' @param histogram Plot the middle diagonal histogram or show only variable name
-#' @param smooth TRUE draws loess smooths
-#' @param scale  TRUE scales the correlation font by the size of the absolute correlation.
-#' @param density TRUE shows the density plots as well as histograms
-#' @param ellipses TRUE draws correlation ellipses
-#' @param digits  the number of digits to show
-#' @param cor.method method parameter for the correlation ("pearson","spearman","kendall")
-#' @param point.shape The plot character (defaults to 16 which is a '.').
+#' scatter plots, correlations and histograms of all pairs of columns in one figure
+#' @details Scatter plots are above the diagonal, correlations below it, and a histogram of each column on it.
+#' Missing values are left out for each pair of columns.
+#' @param x a data frame or matrix
+#' @param group name of a column with groups, eg, 'Species', that get different colors. It is not used for the correlations
+#' @param histogram TRUE draws histograms on the diagonal, FALSE shows only the names
+#' @param smooth whether to draw a smooth (loess) line
+#' @param scale whether to make the text of a correlation larger the stronger it is
+#' @param density whether to add density curves to the histograms
+#' @param ellipses whether to draw correlation ellipses
+#' @param digits number of digits of the correlations
+#' @param cor.method "pearson", "spearman" or "kendall"
+#' @param point.shape shape of the points, see \code{\link[graphics]{pch}}. With group, each one gets another shape
 #' @param colors colors of the groups
-#' @param lm Plot the linear fit rather than the LOESS smoothed fits.
-#' @param cor If plotting regressions, should correlations be reported?
-#' @param jiggle Should the points be jittered before plotting?
-#' @param factor factor for jittering (1-5)
-#' @param hist.col What color should the histogram on the diagonal be? eg, cyan, light grey, "#00AFBB"
-#' @param show.points If FALSE, do not show the data points, just the data ellipses and smoothed functions
-#' @param rug if TRUE (default) draw a rug under the histogram, if FALSE, don't draw the rug
-#' @param breaks If specified, allows control for the number of breaks in the histogram (see the hist function)
-#' @param cex.cor If this is specified, this will change the size of the text in the correlations. this allows one to also change the size of the points in the plot by specifying the normal cex values. If just specifying cex, it will change the character size, if cex.cor is specified, then cex will function to change the point size.
-#' @param smoother If TRUE, then smooth.scatter the data points  -- slow but pretty with lots of subjects
-#' @param stars For those people who like to show the significance of correlations by using magic astricks, set stars=TRUE p-values(0, 0.001, 0.01, 0.05, 1) <=> symbols("***", "**", "*", ".", " ")
-#' @param ci Draw confidence intervals for the linear model or for the loess fit, defaults to ci=FALSE. If confidence intervals are not drawn, the fitting function is lowess.
-#' @param alpha The alpha level for the confidence regions, defaults to .05
-#' @param ... other options for pairs
+#' @param lm TRUE draws a straight regression line instead of the smooth line
+#' @param cor TRUE shows correlations below the diagonal, FALSE the scatter plots again
+#' @param jiggle whether to jitter the points
+#' @param factor how much to jitter them (1-5)
+#' @param hist.col color of the histograms, eg, cyan, light grey, "#00AFBB"
+#' @param show.points FALSE shows only the lines and ellipses
+#' @param rug whether to draw small lines for each value under the histograms
+#' @param breaks number of bars of the histograms, or a method to find it, see \code{\link{hist}}
+#' @param cex.cor size of the text of the correlations. For the size of the points, use cex=
+#' @param smoother TRUE shows the density of points as colors instead of the points, slow but pretty for a lot of data
+#' @param stars whether to add stars for p: *** < .001, ** < .01, * < .05
+#' @param ci whether to draw the confidence band of the line
+#' @param alpha 1 - confidence level of the band, eg, .05 for 95\%
+#' @param ... passed to \code{\link{pairs}}
+#' @return nothing
+#' @examples
+#' ez.scatterplots(iris, "Species")
+#' ez.scatterplots(mtcars[1:4], lm=TRUE, ci=TRUE)
+#' @seealso \code{\link{ez.corrmap}}, \code{\link{ez.scatterplot}} for one pair
 #' @export
 ez.scatterplots = function(x,group=NULL,histogram=TRUE,smooth=TRUE,scale=TRUE,density=TRUE,ellipses=FALSE,digits=2,cor.method="pearson",point.shape=16,colors=ez.palette("Zhu"),
 lm=FALSE,cor=TRUE,jiggle=FALSE,factor=2,hist.col="light grey",show.points=TRUE,rug=TRUE,breaks="Sturges",cex.cor=2,smoother=FALSE,stars=TRUE,ci=FALSE,alpha=.05,...) {
@@ -47,7 +54,6 @@ lm=FALSE,cor=TRUE,jiggle=FALSE,factor=2,hist.col="light grey",show.points=TRUE,r
     is.text = vapply(x, is.character, NA)
     x[is.text] = lapply(x[is.text], function(v) as.numeric(as.factor(v)))
     names(x)[is.text] = paste0(names(x)[is.text],"*")
-    confid = qt(1-alpha/2, nrow(x)-2)   # used in finding confidence intervals for regressions and loess
 
     panel.hist.density = function(x,...) {
         if (!histogram) return(NULL)
@@ -100,6 +106,7 @@ lm=FALSE,cor=TRUE,jiggle=FALSE,factor=2,hist.col="light grey",show.points=TRUE,r
         if (any(ok) && (lm || smooth)) {
             fit = if (lm) stats::lm(y ~ x) else if (ci) loess(y ~ x, degree=1, family="symmetric")
             if (ci) {
+                confid = qt(1-alpha/2, sum(ok)-2)   # of the pairs without missing values
                 at = data.frame(x=seq(min(x,na.rm=TRUE),max(x,na.rm=TRUE),length.out=47))
                 pred = predict(fit, newdata=at, se=TRUE)
                 polygon(c(at$x,rev(at$x)), c(pred$fit-confid*pred$se.fit,rev(pred$fit+confid*pred$se.fit)), col=adjustcolor("light grey",alpha.f=0.8), border=NA)
@@ -166,71 +173,80 @@ lm=FALSE,cor=TRUE,jiggle=FALSE,factor=2,hist.col="light grey",show.points=TRUE,r
     .fit.lm(form,data,model)
 }
 
-#' scatter plot with lattice
+#' scatter plot with regression line, r and p, for groups and covariates (lattice)
 #' @param df data frame
-#' @param cmd like "y~x+a+b", "y~x+a+b|z", "y~x+a+b||z", "y~x+a+b|||z"where y x are continous, z discrete (| one regression line, || multiple regression lines by levels of z--gives interaction p value), +a+b optional for covariates residualization
-#' \cr y~x+a+b|||z plots separated by z groups, y~x+a+b||||z plots with and without z grouping
-#' @param lmline T/R lmline (for all data points), particularlly useful when separate lines are plotted for each group
-#' @param loess T/R adds a loess fit (uses panel.loess, the same as type = c("smooth"))
-#' @param model one of c('lm', 'lmrob', 'lmRob', 'rlm'), robustbase::lmrob--MM-type Estimators; robust::lmRob--automatically chooses an appropriate algorithm. one or more, 'lm' will always be included internally, even if not specified
-#' @param type one of c('partial','spartial'), or c('p','sp'), plot partial or semi-partial correlation. Only applicable when covar exists
-#' @param scale when having covariates, z transform residuals
-#' @param rp show r (signed) and p values
-#' @param rp.x  r p values x position (0-1, relative to top left, big-->right), ignored if rp=FALSE.
-#' @param rp.y  r p values y position (0-1, relative to top left, big-->up), ignored if rp=FALSE.
-#' @param se standard error of linear regression line
+#' @param cmd "y~x", where y and x are continuous. Covariates and groups are optional:
+#' \cr "y~x+a+b": the effects of a and b are removed from x (see \code{\link{ez.zresidize}})
+#' \cr "y~x|z": colors for the groups of z, and one regression line for all
+#' \cr "y~x||z": a regression line for each group in addition to the one for all
+#' \cr "y~x|||z": a panel for each group
+#' \cr "y~x||||z": a panel for all, and one for each group
+#' @param lmline whether to draw the regression line of all points (with |||, of each panel)
+#' @param loess whether to add a smooth line (loess)
+#' @param model the regression that is plotted, 'lm' (the usual one, default), or one of the robust 'lmrob', 'lmRob', 'rlm', see \code{\link{ez.lms}}.
+#' The printed statistics are for all that are given, and for 'lm'
+#' @param type from which variables the covariates are removed: 'spartial' (default) from x only (semi-partial correlation), 'partial' from x and y
+#' @param scale with covariates: whether the residuals are z scores
+#' @param rp whether to write r, n and p into the plot
+#' @param rp.x  horizontal position of this text, 0=left, 1=right
+#' @param rp.y  vertical position of this text, 0=bottom, 1=top
+#' @param se whether to draw the confidence band of the regression line
 #' @param layout number of columns and rows of the panels, c(col,row)
-#' @param rp.size  r p values font size, ignored if rp=FALSE
+#' @param rp.size  font size of the text with r and p
 #' @param line.width width of the regression line
-#' @param point.size if less point, one can increase size
+#' @param point.size size of the points
 #' @param x.axis.size font size of the x axis text
 #' @param y.axis.size font size of the y axis text
 #' @param x.lab.size font size of the x axis title
 #' @param y.lab.size font size of the y axis title
 #' @param title.size font size of the title
-#' @param legend.size c(0,12) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text
-#' @param line.color only applicable when not auto varied, regression line color.
+#' @param legend.size c(title,text): font size of the title of the legend (0=hide), and of its text and symbols
+#' @param line.color color of the regression line of all points. Lines of groups have the colors of the groups
 #' @param line.style type of the regression line, see lty in \code{\link{par}}
 #' @param loess.color color of the loess line
 #' @param loess.width width of the loess line
 #' @param loess.style type of the loess line
-#' @param point.color only applicable when not auto varied
-#' @param point.shape only applicable when not auto varied
-#' @param point.alpha  if overplot for points, one can reduce alpha
+#' @param point.color color of the points, if there are no groups
+#' @param point.shape shape of the points, if there are no groups, see \code{\link[graphics]{pch}}
+#' @param point.alpha  transparency of the points, 0-1. Reduce it if many points overlap
 #' @param colors colors of the groups
 #' @param shapes point shapes of the groups
-#' @param ylab  y label. NULL
-#' @param xlab  x label. NULL
-#' @param xbreaks seq(from=95, by=0.25, to=97). xbreaks does not require xlimits set
+#' @param ylab  title of the y axis. NULL=name of the variable
+#' @param xlab  title of the x axis. NULL=name of the variable
+#' @param xbreaks numbers on the x axis, eg, seq(from=95, by=0.25, to=97). NULL=automatic
 #' @param ybreaks like xbreaks
-#' @param xlimits c(0,1). xlimits does not require xbreaks set
+#' @param xlimits both ends of the x axis, eg, c(0,1). NULL=automatic
 #' @param ylimits like xlimits
 #' @param title title of the plot
-#' @param zlab  z legend label/title, only applicable when there is z provided. NULL
-#' @param legend.box  box of legend, T or F
-#' @param legend.position  legend position 'none' (I think this is not natively supported, but works) "left", "right", "top", and "bottom"
-#' \cr    c(x,y,two-element fractional numeric vector)     c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position, but within the plot box.
-#' @param legend.direction  horizontal or vertical
-#' @param hack T/F if more than 1 model specified, plot all in one plot
+#' @param zlab  title of the legend, only if there are groups. NULL=none, unless legend.size shows it
+#' @param legend.box  whether to draw a box around the legend
+#' @param legend.position  "top", "bottom", "left", "right", 'none', or a position in the plot c(x,y): c(0,0) is the "bottom left" and c(1,1) the "top right"
+#' @param legend.direction  "horizontal" or "vertical"
+#' @param hack TRUE draws a plot for each model, all in one figure
 #' @param print2scr print the statistics (in APA format)
-#' @param ... other parameters passed to \code{\link[lattice]{xyplot}}. E.g.,
-#' \cr jitter.x=T, jitter.y=T, factor=1, amount=NULL see \code{\link[base]{jitter}}
-#' \cr layout=c(col,row)--a bit weird. lattice orders panels from the bottom up.
-#' To get what you want either use as.table = TRUE or reverse the ordering in index.cond. eg, as.table=F, index.cond=list(c(3,2,1))
+#' @param ... passed to \code{\link[lattice]{xyplot}}. E.g.,
+#' \cr jitter.x=TRUE, jitter.y=TRUE, factor=1, amount=NULL see \code{\link[base]{jitter}}
+#' \cr index.cond=list(c(3,2,1)) for another order of the panels
 #' @return a lattice plot, can use update() to change the plot, e.g., pp=update(pp,scales=list(y=list(at=ybreaks)))
-#' @note specify auto through param colors, shapes
+#' @examples
+#' ez.scatterplot(iris, "Sepal.Length~Petal.Length")
+#' ez.scatterplot(iris, "Sepal.Length~Petal.Length+Petal.Width", model="lm")    # Petal.Width is a covariate
+#' ez.scatterplot(iris, "Sepal.Length~Petal.Length||Species", model="lm")
+#' ez.scatterplot(iris, "Sepal.Length~Petal.Length|||Species", model="lm")
+#' @seealso \code{\link{ez.scatterplot2}} with ggplot2, \code{\link{ez.lms}} for the statistics, \code{\link{ez.scatterplots}} for many pairs
 #' @export
 ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 'lmRob', 'rlm'),type=c('spartial','partial'),scale=FALSE,rp=TRUE,rp.x=0.025,rp.y=0.05,se=TRUE,layout=NULL,
     rp.size=14,line.width=3,point.size=14,x.axis.size=16,y.axis.size=16,x.lab.size=18,y.lab.size=18,title.size=20,legend.size=c(0,14),
     line.color='#BE1B22',line.style=1,
     loess.color='dark grey',loess.width=3,loess.style=2,
     point.color='#0086B8',point.shape=16,point.alpha=0.90,
-    colors=ez.palette("Zhu"),shapes=c(16,17,15,3,7,8),
+    colors=ez.palette("Zhu"),shapes=c(16,17,15,3,7,8,0:2,4:6,9:14),
     ylab=NULL,xlab=NULL,xbreaks=NULL,ybreaks=NULL,xlimits=NULL,ylimits=NULL,
     title=NULL,
     zlab=NULL,legend.box=FALSE,legend.position='top',legend.direction="horizontal",hack=FALSE,print2scr=TRUE,...){
     args = .args(ez.scatterplot, environment(), ...)
     again = function(...) .again(ez.scatterplot, args, ...)
+    v = .cmd(cmd, .cmd.regression(4), df)
 
     if (length(model)>1 & hack){
         out = lapply(stats::setNames(model,model), function(m) again(model=m, title=m, hack=FALSE))
@@ -238,7 +254,7 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
         return(invisible(out))
     }
 
-    if (grepl("||||",cmd,fixed=TRUE)){
+    if (v$bars==4){
         p1 = again(cmd=gsub("||||","|",cmd,fixed=TRUE), print2scr=FALSE)
         p2 = again(cmd=gsub("||||","|||",cmd,fixed=TRUE))
         p1strip = paste0(p2$condlevels[[1]],collapse='+')
@@ -263,16 +279,13 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
     legend.size = legend.size/bt
 
     # y~x, or grouped by z: y~x|z (one regression line), y~x||z (lines overlaid), y~x|||z (a panel each), all with optional covariates +a+b
-    bars = max(0, attr(regexpr("\\|+",cmd),"match.length"))
-    vars = .plot.vars(cmd,2:99,'[~+| ]+')
-    y = vars[1]; x = vars[2]; z = if (bars>0) vars[length(vars)]
-    covar = setdiff(vars[-(1:2)], z)
+    bars = v$bars; vars = v$vars; y = v$y; x = v$x; z = v$z; covar = v$covar
     lost = .covar.parameters(df, c(y,x,z), covar)
     form = if (bars==3) expr(!!sym(y) ~ !!sym(x) | !!sym(z)) else expr(!!sym(y) ~ !!sym(x))
 
     key = NULL
     if (!is.null(z)) {
-        n = nlevels(ez.factorelevel(ez.2factor(ez.dropna(df,vars,print2scr=FALSE),z),z)[[z]])
+        n = nlevels(ez.factordrop(ez.2factor(ez.dropna(df,vars,print2scr=FALSE),z),z)[[z]])
         point.shape = shapes[1:n]; point.color = colors[1:n]
         if (bars==3 && is.null(layout)) layout = c(n,1)
         key = expr(list(
@@ -294,15 +307,15 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
     }) else expr({df = !!residized})
     values = function(data) if (rp) expr(grid::grid.text(parse(text=ezR:::.scatterplot.rnp(!!data, !!y, !!x, model=!!model, type=!!type, !!!(if (lost>0) list(lost=lost)))),
         x=grid::unit(!!rp.x,'npc'), y=grid::unit(!!rp.y,'npc'), gp=grid::gpar(cex=!!(rp.size/bt), fontfamily=RMN), just=c('left','bottom')))
-    smooth = function(col, se.col=NULL) expr(latticeExtra::panel.smoother(x, y, method=ezR::.scatterplot.ablinemethod, model=!!model, se=!!se, lwd=!!line.width, lty=!!line.style, col=!!col, col.se=!!se.col))
+    smooth = function(col) expr(latticeExtra::panel.smoother(x, y, method=ezR::.scatterplot.ablinemethod, model=!!model, se=!!se, lwd=!!line.width, lty=!!line.style, col=!!col, col.se=!!col))
     local = function(col) if (loess) expr(lattice::panel.loess(x, y, col.line=!!col, lwd=!!loess.width, lty=!!loess.style))
     groups = function(...) expr(lattice::panel.superpose(x, y, ..., panel.groups=function(x, y, ..., col) {!!!.compact(list(...))}))
     col = quote(col)
     overall = list(quote(lattice::panel.xyplot(x, y, ...)), values(quote(df)), if (lmline) smooth(line.color), local(loess.color))
     panel = switch(as.character(bars),
         # cross groups, then separate groups. panel.groups gets col from ... of panel.superpose()
-        '2' = c(overall, groups(smooth(col,col), local(col))),
-        '3' = list(groups(quote(lattice::panel.xyplot(x, y, ..., col=col)), values(expr(stats::setNames(data.frame(x,y), !!c(x,y)))), if (lmline) smooth(col,col), local(col))),
+        '2' = c(overall, groups(smooth(col), local(col))),
+        '3' = list(groups(quote(lattice::panel.xyplot(x, y, ..., col=col)), values(expr(stats::setNames(data.frame(x,y), !!c(x,y)))), if (lmline) smooth(col), local(col))),
         overall)
 
     # the essence is: disable as many defaults as possible, and call panel with or without panel.superpose(panel.groups))
@@ -310,7 +323,7 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
     .plot(substitute(df), df, {
         df = ez.dropna(df, !!vars)
         !!residized
-        !!(if (!is.null(z)) expr({df = ez.2factor(df, !!z) %>% ez.factorelevel(!!z)}))
+        !!(if (!is.null(z)) expr({df = ez.2factor(df, !!z) %>% ez.factordrop(!!z)}))
         lattice::xyplot(!!form, df, grid=FALSE, type='p', cex=!!(point.size/bt), alpha=!!point.alpha, pch=!!point.shape, col=!!point.color,
             ylab=list(!!(if (is.null(ylab)) y else ylab), cex=!!(y.lab.size/bt), fontfamily=RMN), xlab=list(!!(if (is.null(xlab)) x else xlab), cex=!!(x.lab.size/bt), fontfamily=RMN),
             main=list(!!(if (is.null(title)) '' else title), cex=!!(title.size/bt), fontfamily=RMN),
@@ -326,67 +339,76 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
     })
 }
 
-#' scatter plot with ggplot
+#' scatter plot with regression line, r and p, for groups and covariates (ggplot2)
 #' @param df data frame
-#' @param cmd like "y~x+a+b", "y~x+a+b|z", "y~x+a+b||z", "y~x+a+b|||z"where y x are continous, z discrete (| one regression line, || multiple regression lines by levels of z--gives interaction p value), +a+b optional for covariates residualization
-#' \cr y~x+a+b|||z an invisible plotlist returned, call ggmultiplot(plotlist)
-#' @param rp.size  r p values font size, ignored if rp=FALSE
-#' @param rp.x  r p values x position (0-1, relative to top left, big-->right), ignored if rp=FALSE. Internally, convert to geom_label(x,y) where x,y refers to actually x,y axis value
-#' @param rp.y  r p values y position (0-1, relative to top left, big-->bottom), ignored if rp=FALSE
+#' @param cmd "y~x", where y and x are continuous. Covariates and groups are optional:
+#' \cr "y~x+a+b": the effects of a and b are removed from x (see \code{\link{ez.zresidize}})
+#' \cr "y~x|z": colors for the groups of z, and one regression line for all
+#' \cr "y~x||z": a regression line for each group, and p of the interaction (whether the slopes differ)
+#' \cr "y~x|||z": a list with a plot for each group, see the examples
+#' @param rp.size  font size of the text with r and p
+#' @param rp.x  horizontal position of this text (its center), 0=left, 1=right
+#' @param rp.y  vertical position of this text (its center), 0=bottom, 1=top
 #' @param shapes point shapes of the groups
-#' @param line.color only applicable when y~x and y~x|z (ie, not auto varied with aes()), regression line color
-#' @param point.color only applicable when y~x (ie, not auto varied with aes()). for auto ones, use scale_*_*
-#' @param point.shape only applicable when y~x (ie, not auto varied with aes()). for auto ones, use scale_*_*
-#' @param point.alpha  if overplot for points, reduce alpha
-#' @param point.size if less point, increase size
-#' @param point.jitter.x 0=no jitter,e.g., 0.1
-#' @param point.jitter.y 0=no jitter,e.g., 0.1
-#' @param rug.size rug size
+#' @param line.color color of the regression line of all points. Lines of groups have the colors of the groups
+#' @param point.color color of the points, if there are no groups
+#' @param point.shape shape of the points, if there are no groups, see \code{\link[graphics]{pch}}
+#' @param point.alpha  transparency of the points, 0-1. Reduce it if many points overlap
+#' @param point.size size of the points
+#' @param point.jitter.x how much the points are spread horizontally, e.g., 0.1. 0=not at all
+#' @param point.jitter.y how much the points are spread vertically
+#' @param rug.size width of the rug lines
 #' @param title title of the plot
-#' @param xlimits e.g., c(0,1)
-#' @param ylimits e.g., c(0,1)
-#' @param zlab  z/fill/legend label, only applicable when there is z provided NULL
-#' @param legend.position  legend position 'top', 'bottom', 'left', 'right', 'none', c(x,y,two-element numeric vector)
-#' \cr         c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position.
-#' @param rp show r (signed) and p values
-#' @param se standard error of linear regression line
-#' @param rug marginal rug indicating univariate distribution
-#' @param ellipse draw confidence ellipses, powered by stat_ellipse()
+#' @param xlimits both ends of the x axis, e.g., c(0,1). NULL=automatic
+#' @param ylimits both ends of the y axis. NULL=automatic
+#' @param zlab  title of the legend, only if there are groups. NULL=none, unless legend.size shows it
+#' @param legend.position  legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+#' \cr         c(0,0) is the "bottom left" and c(1,1) the "top right"
+#' @param rp whether to write r, n and p into the plot
+#' @param se whether to draw the confidence band of the regression line
+#' @param rug whether to draw a small line at the edge of the plot for each value
+#' @param ellipse whether to draw confidence ellipses, by \code{\link[ggplot2]{stat_ellipse}}
+#' @param colors colors of the groups, see \code{\link{ez.palette}}
 #' @inheritParams ez.barplot
-#' @return a ggplot object (+theme_apa() to get apa format plot)
+#' @return a ggplot object, for "|||" a list of them, invisibly
+#' @examples
+#' ez.scatterplot2(iris, "Sepal.Length~Petal.Length")
+#' ez.scatterplot2(iris, "Sepal.Length~Petal.Length+Petal.Width")    # Petal.Width is a covariate
+#' ez.scatterplot2(iris, "Sepal.Length~Petal.Length||Species")
+#' plots = ez.scatterplot2(iris, "Sepal.Length~Petal.Length|||Species")
+#' ggmultiplot(plotlist=plots, cols=3)
+#' @seealso \code{\link{ez.scatterplot}} with lattice and robust models, \code{\link{ez.lms}}, \code{\link{ez.scatterplots}} for many pairs
 #' @export
-ez.scatterplot2 = function(df,cmd,rp.size=5,rp.x=0.25,rp.y=0.99,colors=ez.palette("Zhu"),shapes=c(16,17,15,3,7,8),line.color='#BE1B22',point.color='#0086B8',point.shape=16,point.alpha=0.95,point.size=3,point.jitter.x=0,point.jitter.y=0,rug.size=0.25,title=NULL,ylab=NULL,xlab=NULL,xlimits=NULL,ylimits=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),rp=TRUE,se=TRUE,rug=FALSE,ellipse=FALSE,theme.apa=TRUE){
-    if (grepl("|||",cmd,fixed=TRUE)) {
+ez.scatterplot2 = function(df,cmd,rp.size=5,rp.x=0.25,rp.y=0.99,colors=ez.palette("Zhu"),shapes=c(16,17,15,3,7,8,0:2,4:6,9:14),line.color='#BE1B22',point.color='#0086B8',point.shape=16,point.alpha=0.95,point.size=3,point.jitter.x=0,point.jitter.y=0,rug.size=0.25,title=NULL,ylab=NULL,xlab=NULL,xlimits=NULL,ylimits=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),rp=TRUE,se=TRUE,rug=FALSE,ellipse=FALSE,theme.apa=TRUE){
+    v = .cmd(cmd, .cmd.regression(3), df)
+    if (v$bars==3) {
         # a plot for each level of z
         args = .args(ez.scatterplot2, environment())
-        tmp = trimws(strsplit(cmd,"|||",fixed=TRUE)[[1]])
-        lvls = levels(factor(df[[tmp[2]]]))
+        cmd = sub("[|]{3}.*", "", cmd)
+        lvls = levels(factor(df[[v$z]]))
         pplist = lapply(seq_along(lvls), function(i) {
-            level = df[[tmp[2]]] %in% lvls[i]
-            .again(ez.scatterplot2, args, df=df[level,], cmd=tmp[1], line.color=colors[i], point.color=colors[i], point.shape=shapes[i])
+            level = df[[v$z]] %in% lvls[i]
+            .again(ez.scatterplot2, args, df=df[level,], cmd=cmd, line.color=colors[i], point.color=colors[i], point.shape=shapes[i])
         })
         ez.pprint('an invisible plotlist returned, call ggmultiplot(plotlist)')
         return(invisible(pplist))
     }
 
     # y~x, y~x|z (one regression line), y~x||z (a line for each z), all with optional covariates +a+b
-    vars = .plot.vars(cmd, 2:99, '[~+| ]+')
-    lines = grepl("||",cmd,fixed=TRUE)
-    y = sym(vars[1]); x = sym(vars[2])
-    zz = if (grepl("|",cmd,fixed=TRUE)) vars[length(vars)]
+    lines = v$bars==2
+    vars = v$vars; y = sym(v$y); x = sym(v$x); covar = v$covar
+    zz = v$z
     z = if (!is.null(zz)) sym(zz)
-    covar = setdiff(vars[-(1:2)], zz)
     lost = .covar.parameters(df, vars, covar)*(if (lines) length(unique(ez.dropna(df,vars,print2scr=FALSE)[[zz]])) else 1)
     residized = if (length(covar) && lines) expr({
-        df = dplyr::group_by(df, !!z) %>% dplyr::do(ez.zresidize(., !!vars[2], !!covar, model='lm', scale=TRUE)) %>% dplyr::ungroup() %>% data.frame()
+        df = dplyr::group_by(df, !!z) %>% dplyr::do(ez.zresidize(., !!v$x, !!covar, model='lm', scale=TRUE)) %>% dplyr::ungroup() %>% data.frame()
     }) else if (length(covar)) expr({
-        df = ez.zresidize(df, !!vars[2], !!covar, model='lm', scale=TRUE)
+        df = ez.zresidize(df, !!v$x, !!covar, model='lm', scale=TRUE)
     })
     # position of the r and p values, a share of the axis
     at = function(var, limits, share) {
         if (is.null(limits)) expr(min(df[[!!var]]) + diff(range(df[[!!var]]))*!!share) else limits[1] + diff(limits)*share
     }
-    if (!is.null(zlab) && legend.size[1]==0) legend.size[1] = 10    # change default legend title size 0
     if (is.null(z)) {zlab = NULL; legend.position = 'none'}
 
     .plot(substitute(df), df, {
@@ -398,14 +420,14 @@ ez.scatterplot2 = function(df,cmd,rp.size=5,rp.x=0.25,rp.y=0.99,colors=ez.palett
             !!(if (!is.null(ylimits)) expr(scale_y_continuous(limits=!!ylimits))) +
             geom_point(aes(color=!!z, shape=!!z), alpha=!!point.alpha, size=!!point.size, color=!!(if (is.null(z)) point.color), shape=!!(if (is.null(z)) point.shape), position=position_jitter(width=!!point.jitter.x, height=!!point.jitter.y)) +
             # http://stackoverflow.com/a/27959418/2292993
-            !!(if (rp) expr(annotate('label', family=RMN, size=!!rp.size, x=!!at(vars[2],xlimits,rp.x), y=!!at(vars[1],ylimits,rp.y), label=ezR:::.scatterplot2.rnp(df, !!vars[1], !!vars[2], !!(if (lines) zz), !!!(if (lost>0) list(lost=lost))), parse=TRUE))) +
+            !!(if (rp) expr(annotate('label', family=RMN, size=!!rp.size, x=!!at(v$x,xlimits,rp.x), y=!!at(v$y,ylimits,rp.y), label=ezR:::.scatterplot2.rnp(df, !!v$y, !!v$x, !!(if (lines) zz), !!!(if (lost>0) list(lost=lost))), parse=TRUE))) +
             geom_smooth(aes(color=!!(if (lines) z)), method=lm, se=!!se, color=!!(if (!lines) line.color)) +
             !!(if (rug) expr(geom_rug(aes(color=!!z), sides='tr', position='jitter', linewidth=!!rug.size))) +
             !!(if (ellipse) expr(stat_ellipse(aes(color=!!z), type='norm'))) +
             !!(if (!is.null(z)) expr(scale_color_manual(values=!!colors))) +
             !!(if (!is.null(z)) expr(scale_shape_manual(values=!!shapes))) +
             labs(title=!!title, x=!!xlab, y=!!ylab, color=!!zlab, shape=!!zlab) +
-            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size) +
+            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size, zlab) +
             !!(if (theme.apa) expr(theme_apa()))
     })
 }

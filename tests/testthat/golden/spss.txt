@@ -14,6 +14,6 @@ female = 2), NULL), names = c("label", "labels", NA)), score = NULL,
 "female", "female", "male", NA), score = c("10.5", "20", "30", 
 "40", "50"), grp = c("a", "b", "b", "c", "a")), class = "data.frame", row.names = c(NA, 
 -5L)), attr = list(sex = structure(list("Sex of person", NULL, 
-    c("female", "male")), names = c("label", NA, "levels")), 
+    c("male", "female")), names = c("label", NA, "levels")), 
     score = NULL, grp = structure(list(NULL, NULL, c("a", "b", 
     "c")), names = c(NA, NA, "levels")))))

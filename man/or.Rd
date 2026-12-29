@@ -2,10 +2,13 @@
 % Please edit documentation in R/basic.R
 \name{or}
 \alias{or}
-\title{or}
+\title{the operator | as a function, eg, for a pipe}
 \usage{
 or()
 }
 \description{
-or
+the operator | as a function, eg, for a pipe
+}
+\examples{
+or(c(TRUE,FALSE), FALSE)    # TRUE FALSE
 }

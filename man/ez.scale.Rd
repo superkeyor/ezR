@@ -3,35 +3,37 @@
 \name{ez.scale}
 \alias{ez.scale}
 \alias{ez.z}
-\title{z score, scale, NA ignored & returned in place}
+\title{z scores: subtract the mean and divide by the standard deviation}
 \usage{
 ez.scale(x, col = NULL, center = TRUE, scale = TRUE)
 
 ez.z(x, col = NULL, center = TRUE, scale = TRUE)
 }
 \arguments{
-\item{x}{a data frame or a vector}
+\item{x}{a data frame or a vector, only numbers}
 
-\item{col}{passed to \code{\link{ez.selcol}}
-\cr        if x is a data frame, col specified, process that col only.
-\cr        if x is a data frame, col unspecified (i.e., NULL default), process all cols
-\cr        if x is not a data frame, col is ignored
-\cr        could be multiple cols}
+\item{col}{the columns if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
 \item{center}{subtract the mean}
 
-\item{scale}{divide by the standard deviation}
+\item{scale}{divide by the standard deviation. FALSE only subtracts the mean (demean)}
 }
 \value{
 a new data frame or vector
 }
 \description{
-z score, scale, NA ignored & returned in place
+z scores: subtract the mean and divide by the standard deviation
 }
-\note{
-similar to base::scale, but no special scale attributes
-alias: \code{\link{ez.z}} and \code{\link{ez.scale}}
+\details{
+Missing values are ignored and stay NA. Unlike \code{\link{scale}}, the result is a plain vector or data frame. It keeps the variable label, not the value labels.
+\cr z scores have a mean of 0 and a standard deviation of 1, but the shape of the distribution does not change: they are not more normal,
+see https://www.spss-tutorials.com/z-scores-what-and-why/
+}
+\examples{
+ez.z(c(1,2,3,NA))                  # -1 0 1 NA
+ez.scale(c(1,2,4), scale=FALSE)
+d = ez.scale(iris, 1:4)
 }
 \seealso{
-\code{\link{ez.se}} \code{\link{ez.sd}}
+\code{\link{ez.rescale01}} for a range from 0 to 1, \code{\link{ez.sd}}, \code{\link{ez.se}}
 }

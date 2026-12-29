@@ -2,20 +2,22 @@
 % Please edit documentation in R/basic-date.R
 \name{ez.moment}
 \alias{ez.moment}
-\title{moment}
+\title{the current date and time as text, eg, for a file name}
 \usage{
 ez.moment(format = "\%Y-\%m-\%d_\%H-\%M-\%S")
 }
 \arguments{
-\item{format}{see example or https://www.stat.berkeley.edu/~s133/dates.html}
+\item{format}{codes for the parts of the date and time, see the examples or \code{\link{strptime}}}
 }
 \value{
-a string
+text, by default like 2026-01-31_14-05-59
 }
 \description{
-current date,time in string
+the current date and time as text, eg, for a file name
 }
 \examples{
+ez.moment()
+ez.moment('\%Y\%m\%d')
 # \%a  Abbreviated weekday
 # \%A  Full weekday
 # \%b  Abbreviated month

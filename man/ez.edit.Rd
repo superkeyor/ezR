@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.edit}
 \alias{ez.edit}
-\title{edit a file, wrapper of wrapper of \code{\link{file.edit}}}
+\title{open a text file in the editor of R or RStudio, wrapper of \code{\link{file.edit}}}
 \usage{
 ez.edit(path)
 }
@@ -10,5 +10,8 @@ ez.edit(path)
 \item{path}{path of the file}
 }
 \description{
-edit a file, wrapper of wrapper of \code{\link{file.edit}}
+open a text file in the editor of R or RStudio, wrapper of \code{\link{file.edit}}
+}
+\seealso{
+\code{\link{ez.type}} to only look at it, \code{\link{sedit}} for Sublime Text, \code{\link{ez.open}} for the default program
 }

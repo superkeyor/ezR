@@ -2,111 +2,61 @@
 % Please edit documentation in R/frame-recode.R
 \name{ez.replace}
 \alias{ez.replace}
-\title{replace a single value in data frame with another value}
+\title{replace one value with another, in some or all columns of a data frame}
 \usage{
 ez.replace(df, col, old, new = NULL, print2scr = TRUE)
 }
 \arguments{
 \item{df}{data frame}
 
-\item{col}{column name evaluated by eval('dplyr::select()'), can be single, or multiple/vector eg, c('col1','col2'). If skipped (not provided, ie, three-parameter format), all columns used}
+\item{col}{the columns, evaluated by \code{\link{ez.colsel}}, eg, c('col1','col2'). Leave it out for all columns: ez.replace(df, old, new)}
 
-\item{old}{old value (e.g., -Inf, NA), can only be single, not multiple/vector. Note would not differentiate 5.0 and 5}
+\item{old}{the old value (eg, -Inf, NA), only one}
 
-\item{new}{new value (e.g., NA), can only be single, not multiple/vector}
+\item{new}{the new value (eg, NA), only one}
 
-\item{print2scr}{print what is done}
+\item{print2scr}{print how many values are replaced}
 }
 \value{
-a new df, old one does not change
+a new data frame, invisibly. The old one does not change
 }
 \description{
-replace within one or more than one columns, or entire data frame (ie, all columns)
-\cr keep data type whenever possible, var label and value labels are also kept, but notice that value labels might be incomplete because of the insertion of new unlabelled value
+replace one value with another, in some or all columns of a data frame
 }
 \details{
-smilar to \code{\link{ez.recode}}num->num (if get replaced with another num), numeric->char (if get replaced with a char), char->char, factor->factor (factor internally converted to char then back to factor)
-\cr wrapper of df[[col]][which(df[[col]]==old)] = new
-\cr a=c(1,2,3); a[which(a=='usb')] <-'cup'; a    # the assign of a char (even though no match) will change a to char of "1" "2" "3"!
-\cr a=c(1,2,3); a[which(a==4)] <-'cup'; a        # a changes a to char as well
-\cr a=c(1,2,3); a[which(a==4)] <-3.1; a          # a changes a to double
-\cr a=c(1,'2',3); a[which(a==1)] <-4; a          # here a=c(1,'2',3)->c('1','2','3'), then '1'==1 TRUE, because 1 converted to '1', finally 4 converted to '4' assigned
-\cr a=c(1,2,3); a[which(a=='1')] <-4; a          # same logic, but the returned a is still numeric
-\cr Thus, the conclusion is: alawys better to not quote numbers. It is not compatible, could auto convert.
-\cr bottom line: the new val determines outcome even without match
-\cr But my script protects that; data type remains unchanged if there is no match
-\cr logic is tricky TRUE=='TRUE', FALSE=='FALSE' return TRUE; always convert them first to num, eg, mutate(preterm=as.integer(delivery_ega<37.0)) and then start from there.
-}
-\note{
-when 4 parameters provided, it is recognized as (df,col,old,new)
-\cr when 3 parameters provided, it is recognized as (df,old,new)
-see example
+For several values or ranges, see \code{\link{ez.recode}}.
+\cr
+\cr The type of a column changes only if it has to, and only if there is something to replace: numbers become text if new is text.
+A factor stays a factor, with the new level in the place of the old one. The variable label and value labels are kept,
+but the new value has no value label.
+\cr
+\cr Write numbers without quotes. R compares a number with text as text: 1=='1' is TRUE, and so is TRUE=='TRUE'.
+5 and 5.0 are the same.
 }
 \examples{
-data=data.frame(a=factor(c(1,2)))
-ez.replace(data,'a',1,3) \%>\% .$a
-ez.replace(data,'a',1,'abc') \%>\% .$a
-          # a was factor with level (1,2), now is factor with level (2,3), (2 abc)
-
-data=data.frame(a=c('r1','r2'))
-ez.replace(data,'a','r1',3) \%>\% .$a
-          # a was factor with level ('r1','r2'), now is factor with level ('3','r2')
-
-data=data.frame(a=c('r1','r2'),stringsAsFactors = F)
-ez.replace(data,'a','r1',3) \%>\% .$a
-ez.replace(data,'a','r1',NA) \%>\% .$a
-          # a was char, now is still char, (NA counted here as char)
-
-data=data.frame(a=c(1,2))
-ez.replace(data,'a',1,111) \%>\% .$a
-ez.replace(data,'a',1,NA) \%>\% .$a
-          # a was numeric, now is still numeric, (NA counted here as numeric)
-
-ez.replace(data,'a',1,'111') \%>\% .$a
-ez.replace(data,'a',1,'abc') \%>\% .$a
-          # a was numeric, now is character
-
-data=iris[1:10,]; data[1,2]=NA; data[2,5]=NA; data[4,'Species']='versicolor'; data[6,'Species']='virginica'; data['TV']='COBY'
-ez.replace(data,c('Sepal.Width','Petal.Length','Petal.Width','Species'),NA,3.1415)
-ez.replace(data,NA,3.1415)
-          # Species was factor, now is numeric (factor->numeric)
-ez.replace(data,NA,'replaced')
-          # Sepal.Width was numeric, now is char
-          # Species was factor, now is char (factor->char of num)
-ez.replace(data,5.1,3.14)
-          # Sepal.Length was numeric, now is still numeric
-ez.replace(data,'TV','COBY','Mac')
-          # TV was char, now is still char
-ez.replace(data,'COBY','Mac')
-          # TV was char, now is still char
-ez.replace(data,'setosa','flower')
-          # Species was factor, now is still factor (notice, levels changed)
+d = data.frame(id=1:3, score=c(1,999,NA), group=factor(c("a","b","a")), town=c("x","y","x"))
+ez.replace(d, 999, NA)                # in all columns
+ez.replace(d, 'score', NA, 0)$score   # 1 999 0
+ez.replace(d, c('score','id'), 1, 5)
+ez.replace(d, 'group', 'a', 'c')      # still a factor, levels c, b
+ez.replace(d, 'score', 1, 'low')      # score is now text
 }
 \seealso{
-\code{\link{ez.recode}}, \code{\link{ez.recode2}}, \code{\link{ez.replace}}, \code{\link{ez.replacewhen}}, \code{\link{ez.2label}}, \code{\link{ez.factorname}}, \code{\link{ez.strreplace}}, \code{\link{ez.strrev}}, \code{\link{ez.regexprep}}, \code{\link{ez.regexprepi}}
+\code{\link{ez.recode}}, \code{\link{ez.replacewhen}}, \code{\link{ez.factorname}}, \code{\link{ez.strreplace}}
 
 Other data transformation functions:
 \code{\link[=ez.2char]{ez.2char()}},
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2label]{ez.2label()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

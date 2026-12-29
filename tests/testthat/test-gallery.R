@@ -6,11 +6,11 @@ test_that("ez.gallery draws an example of every plot", {
 })
 
 test_that("no plot function is missing in ez.gallery", {
-    # ez.regressions is ez.lms, fisher.posthoc has a variable named pairs
+    # fisher.posthoc has a variable named pairs
     ns = asNamespace("ezR"); draws = Filter(function(n) {
         f = ns[[n]]; is.function(f) && ("plot" %in% names(formals(f)) || any(c(".plot","pairs","corrplot",".vi.plot",".missmap","rect") %in% all.names(body(f))))
     }, getNamespaceExports("ezR"))
-    shown = unlist(lapply(ezR:::.gallery, function(code) all.names(str2lang(code)))); expect_equal(setdiff(draws, c(shown,"ez.regressions","fisher.posthoc")), character())
+    shown = unlist(lapply(ezR:::.gallery, function(code) all.names(str2lang(code)))); expect_equal(setdiff(draws, c(shown,"fisher.posthoc")), character())
 })
 
 test_that("ez.gallery of some plots, and with a plot that fails", {

@@ -2,10 +2,13 @@
 % Please edit documentation in R/basic.R
 \name{not}
 \alias{not}
-\title{not}
+\title{the operator ! as a function, eg, for a pipe}
 \usage{
 not()
 }
 \description{
-not
+the operator ! as a function, eg, for a pipe
+}
+\examples{
+not(c(TRUE,FALSE))    # FALSE TRUE
 }

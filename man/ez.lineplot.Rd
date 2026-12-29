@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.lineplot}
 \alias{ez.lineplot}
-\title{line plot with ggplot}
+\title{line plot of group means with standard errors}
 \usage{
 ez.lineplot(
   df,
@@ -27,51 +27,58 @@ ez.lineplot(
 )
 }
 \arguments{
-\item{df}{data frame in long format (but be careful that standard error might be inaccurate depending on grouping in the long format)
+\item{df}{data frame in long format. If a person has several rows, the standard error may be wrong, because all rows count as independent
 \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format}
 
-\item{cmd}{like "y|x, y|x z, y|x z a" where y (axis) is continous, x (axis) z/a (legend) are discrete, during plot x z a ->x z(za combined)}
+\item{cmd}{like "y|x, y|x z, y|x z a" where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete}
 
-\item{colors}{colors of the groups}
+\item{colors}{colors of the groups, see \code{\link{ez.palette}}. Ignored if color="bw"}
 
-\item{line.width}{the thickness of line, only applicable when there is z provided}
+\item{line.width}{width of the lines}
 
 \item{error.size}{the thickness of error bar line}
 
-\item{error.gap}{the location of errorbar, should not be adjusted, 0 (parameter kept for reference)}
+\item{error.gap}{distance between the error bars at one x. Leave it at 0, because the lines do not move with them}
 
 \item{error.width}{the width of the bar of error}
 
-\item{error.direction}{'both', 'max', 'min'}
+\item{error.direction}{'both', 'max' (up only), 'min' (down only)}
 
-\item{ylab}{y label NULL}
+\item{ylab}{title of the y axis. NULL=name of the variable}
 
-\item{xlab}{x label NULL}
+\item{xlab}{title of the x axis. NULL=name of the variable}
 
-\item{zlab}{z/a/fill/legend label, only applicable when there is z provided NULL}
+\item{zlab}{title of the legend, only if there is a z. NULL=none, unless legend.size shows it}
 
-\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', c(x,y,two-element numeric vector)
-\cr         c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position.
-\cr         if no z/a (legend) provided, auto force to 'none'}
+\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+\cr         c(0,0) is the "bottom left" and c(1,1) the "top right"
+\cr         without z, there is no legend}
 
-\item{legend.direction}{horizontal or vertical}
+\item{legend.direction}{"horizontal" or "vertical"}
 
-\item{legend.box}{box of legend, T or F}
+\item{legend.box}{whether to draw a box around the legend}
 
-\item{legend.size}{c(0,10) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text}
+\item{legend.size}{c(title,text): font size of the title of the legend (0=hide), and of its text and symbols}
 
-\item{xangle}{angle of x text 0}
+\item{xangle}{angle of the text of the x axis}
 
-\item{vjust}{vjust of x text NULL}
+\item{vjust}{vertical adjustment of this text, 0-1. NULL=default}
 
-\item{hjust}{hjust of x text NULL}
+\item{hjust}{horizontal adjustment of this text, 0-1. NULL=default}
 
 \item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot) , +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
+a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
 }
 \description{
-line plot with ggplot
+line plot of group means with standard errors
+}
+\examples{
+ez.lineplot(mtcars, "mpg|cyl")
+ez.lineplot(mtcars, "mpg|cyl am", zlab="Transmission")
+}
+\seealso{
+\code{\link{ez.barplot}}, \code{\link{ez.xyplot}}
 }

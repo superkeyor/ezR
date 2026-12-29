@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats-view.R
 \name{ez.vx}
 \alias{ez.vx}
-\title{view the overview of a data frame or similar object (like spss variable view, but with much more information)}
+\title{look at a data frame in Excel, with an overview of its rows and columns, like the variable view of SPSS}
 \usage{
 ez.vx(
   df,
@@ -11,34 +11,56 @@ ez.vx(
   path = NULL,
   width = 300,
   incomparables = FALSE,
-  debug = NULL
+  debug = NULL,
+  overview = TRUE,
+  label = TRUE
 )
 }
 \arguments{
 \item{df}{a data frame}
 
-\item{temp}{when path is NULL, the name prefix for the temp excel file. If prefix not provided through this param, auto generate one}
+\item{temp}{start of the name of the temporary file}
 
-\item{id}{a single col name in string or number (eg, 'age' or 3), that serves as (potentially unique) id, except which duplicated rows will be checked against. If NULL, rownames() will be auto used}
+\item{id}{name or number of the column that identifies a row: duplicates are looked for in it, and in all other columns together. NULL=the row names}
 
-\item{path}{a file name, if NULL, a temp generated, will save more detailed variable information to an excel file}
+\item{path}{the Excel file to save. NULL=a temporary file}
 
-\item{width}{controls if too many factor levels to print, eg 300. NULL=unlimited}
+\item{width}{maximum length of the text with the values and counts of a column. NULL=unlimited}
 
 \item{incomparables}{passed to \code{\link{ez.duplicated}}}
 
-\item{debug}{TRUE/FALSE, whether to create and open a temp file, see note}
+\item{debug}{TRUE/FALSE, whether to open the temporary file. NULL=getOption('debug') (see \code{\link{ez.debug}}), if this is not set, only in an interactive session.
+Ignored with path}
+
+\item{overview}{TRUE=all three sheets, FALSE=only the data}
+
+\item{label}{only for overview=FALSE: TRUE shows value labels instead of codes, see \code{\link{ez.2label}}}
 }
 \value{
-a list $row, $col, $dat (input data frame), $pth (file path)
+a list, invisibly: $row, $col, $dat (the three sheets, only $dat for overview=FALSE), $pth (path of the file)
 }
 \description{
-vc (c(vv)), vi (view everything print out), vv (view format vector), vx (view excel), View (built-in).
+look at a data frame in Excel, with an overview of its rows and columns, like the variable view of SPSS
+}
+\details{
+The file has three sheets.
+\cr row: missing values and duplicates of each row
+\cr col: values with their counts, label, type, missing values, duplicates, mean, SD, min, max and sum of each column
+\cr dat: the data
+\cr With overview=FALSE it has only the data, which is faster.
+\cr
+\cr With path, this file is saved, and not opened. Without path, a temporary file is opened in Excel and deleted after some seconds, unless debug mode is off.
 }
 \note{
-when path=NULL (which stores to a temp file), debug=NULL, use getOption('debug'), if not set up it is TRUE in an interactive session only
-\cr when path=NULL, debug provided, overwrites getOption('debug')
-\cr when path provided, any debug is ignored
-\cr Bottom line: path > param debug > option debug
-\cr Updated: as of Thu, Nov 30 2017, not any more a wrapper of \code{\link[sjPlot]{view_df}}; can make the html bigger by openning in internet browser
+A trick: after View=function(x, ...) ez.vx(x, overview=FALSE), a click on a data frame in RStudio opens it in Excel
+}
+\examples{
+\dontrun{
+ez.vx(iris)
+ez.vx(iris, overview=FALSE)
+ez.vx(iris, path="overview.xlsx")
+}
+}
+\seealso{
+\code{\link{ez.vi}} for the console and a list of the ez.v functions, \code{\link{ez.savex}}
 }

@@ -2,37 +2,28 @@
 % Please edit documentation in R/frame.R
 \name{ez.append}
 \alias{ez.append}
-\title{append a row to an exisiting data frame}
+\title{add one row at the end of a data frame}
 \usage{
 ez.append(df, new.row, print2scr = TRUE)
 }
 \arguments{
-\item{df}{df to be appended}
+\item{df}{a data frame}
 
-\item{new.row}{a list, e.g.,  list("Ted", 25)  <-- use list can preserve element data type}
+\item{new.row}{a list with a value for each column, eg, list("Ted", 25). Not c("Ted", 25), which turns the number into text}
 
-\item{print2scr}{whether to print the new row to string (auto separated by tab), default TRUE}
+\item{print2scr}{print the new row, separated by tabs}
 }
 \value{
-a new df, old passed df does not change
+a new data frame, the old one does not change
 }
 \description{
-could be slow, commonly use together with \code{\link{ez.header}}
+add one row at the end of a data frame
 }
-\note{
-although passing in new.row as a vector is fine, c(char,numeric) converts everything to char, bit when saving in excel, num formated as text
+\details{
+Slow for many rows. Often used with \code{\link{ez.header}}, see its example.
 }
 \examples{
-# typical use:
-results = ez.header(variable=character(),class=character(),n=numeric())
-vars=colnames(x)
-for (var in vars) {
-    var=
-    cls=
-    n=
-    results = ez.append(results,list(var,cls,n))
-}
-ez.savex(results,'x.xlsx')
+ez.append(data.frame(name="Al", age=30), list("Ted", 25))
 }
 \seealso{
 \code{\link{ez.header}}

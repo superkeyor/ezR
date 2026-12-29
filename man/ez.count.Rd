@@ -2,33 +2,32 @@
 % Please edit documentation in R/frame.R
 \name{ez.count}
 \alias{ez.count}
-\title{count the occurrence of a single value in data frame columnwise, or rowwise, or both}
+\title{count a value, or missing values, in a vector or in the rows or columns of a data frame}
 \usage{
 ez.count(x, value = NA, col = NULL, dim = 3)
 }
 \arguments{
-\item{x}{data frame or vector, if vector, parameters col, dim are ignored}
+\item{x}{a data frame or a vector. For a vector, col and dim are ignored}
 
-\item{value}{value to be counted, could be NA. Note, may not differentiate 5.0 and 5, ie. 5.0==5 TRUE}
+\item{value}{the value to count, NA (default) for missing values. 5 and 5.0 are the same}
 
-\item{col}{column evaluated by eval('dplyr::select()'), single or vector. If NULL, all columns used}
+\item{col}{the columns to look in, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
-\item{dim}{1=along row (rowwise), 2=along col (colwse), 3=area, both, grand total (within specified cols/rows)}
+\item{dim}{1=for each row, 2=for each column, 3=in total}
 }
 \value{
-a data frame, if dim=1/2; a single value if dim=3.
-\cr vector input x always outputs a single value.
+a number for a vector or dim=3, otherwise a data frame
 }
 \description{
-count within one or more than one columns/rows, or entire data frame (ie, all columns/rows)
+count a value, or missing values, in a vector or in the rows or columns of a data frame
 }
 \examples{
-sx = c("F", "F", "F", "M", "M", "M")
-ht = c(69, 64, 67, 68, 72, 71)
-wt = c(148, 132, 142, 149, 167, 165)
-people = data.frame(sx, ht, wt)
-ez.count(people,'M',dim=2)
+ez.count(c(1,NA,NA))         # 2
+people = data.frame(sex=c("F","F","M"), height=c(69,NA,72))
+ez.count(people)             # 1 missing value in total
+ez.count(people, dim=1)      # missing values of each row
+ez.count(people, 'M', dim=2)
 }
 \seealso{
-\code{\link{ez.countif}}
+\code{\link{ez.countif}}, which counts with a condition such as ".>3"
 }

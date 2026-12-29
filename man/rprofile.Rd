@@ -2,10 +2,21 @@
 % Please edit documentation in R/os.R
 \name{rprofile}
 \alias{rprofile}
-\title{rprofile}
+\title{edit the startup file of R in Sublime Text: ~/.Rprofile, whose code runs each time R starts}
 \usage{
 rprofile()
 }
 \description{
-rprofile
+edit the startup file of R in Sublime Text: ~/.Rprofile, whose code runs each time R starts
+}
+\details{
+Restart R after a change. Needs Sublime Text, see \code{\link{sedit}}.
+}
+\examples{
+\dontrun{
+rprofile()
+}
+}
+\seealso{
+\code{\link{profile}} for the startup file of the terminal, \code{\link{sedit}}, \code{\link{Startup}}
 }

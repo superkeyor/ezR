@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic.R
 \name{ez.sleep}
 \alias{ez.sleep}
-\title{alias of \code{\link{Sys.sleep}}, in seconds}
+\title{wait for some seconds, same as \code{\link{Sys.sleep}}}
 \usage{
 ez.sleep(...)
 }
@@ -10,7 +10,7 @@ ez.sleep(...)
 \item{...}{passed to \code{\link{Sys.sleep}}}
 }
 \description{
-alias of \code{\link{Sys.sleep}}, in seconds
+wait for some seconds, same as \code{\link{Sys.sleep}}
 }
 \seealso{
 \code{\link{ez.pause}}

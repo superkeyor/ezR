@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.sprintf}
 \alias{ez.sprintf}
-\title{alias of \code{\link[glue]{glue}}}
+\title{fill values into text, where they stand in braces, same as \code{\link[glue]{glue}}}
 \usage{
 ez.sprintf(..., .envir = parent.frame())
 }
@@ -12,5 +12,9 @@ ez.sprintf(..., .envir = parent.frame())
 \item{.envir}{where the values in braces are looked up}
 }
 \description{
-alias of \code{\link[glue]{glue}}
+fill values into text, where they stand in braces, same as \code{\link[glue]{glue}}
+}
+\examples{
+n = 3
+ez.sprintf('{n} files, {n*2} pages')
 }

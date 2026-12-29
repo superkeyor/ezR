@@ -2,19 +2,20 @@
 % Please edit documentation in R/basic.R
 \name{ez.find}
 \alias{ez.find}
-\title{similar to matlab find, find non-zero in a vector}
+\title{positions of the values that are TRUE or not 0, like find in matlab}
 \usage{
 ez.find(x)
 }
 \arguments{
-\item{x}{logical input}
+\item{x}{a logical or numeric vector, or a matrix}
 }
 \value{
-index vector
+the positions, for a matrix a matrix with their rows and columns. NA is left out
 }
 \description{
-similar to matlab find, find non-zero in a vector
+positions of the values that are TRUE or not 0, like find in matlab
 }
 \examples{
-ez.find(a>1)
+x = c(1,5,3)
+ez.find(x>2)    # 2 3
 }

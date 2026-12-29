@@ -2,12 +2,12 @@
 % Please edit documentation in R/stats-tests.R
 \name{ez.fishers}
 \alias{ez.fishers}
-\title{fisher.test(y,x), for many y and/or many x}
+\title{Fisher's exact test and chi-square test of two categorical variables, for many y and/or many x}
 \usage{
 ez.fishers(
   df,
   y,
-  x,
+  x = NULL,
   report = TRUE,
   view = FALSE,
   plot = FALSE,
@@ -23,44 +23,56 @@ ez.fishers(
 )
 }
 \arguments{
-\item{df}{a data frame, internal go through dropna --> ez.2factor}
+\item{df}{a data frame}
 
-\item{y}{compatible with \code{\link{ez.selcol}}}
+\item{y}{the columns for the rows of the table, evaluated by \code{\link{ez.colsel}}. Or both variables in one text: "y~x"}
 
-\item{x}{compatible with \code{\link{ez.selcol}}}
+\item{x}{the columns for the columns of the table, evaluated by \code{\link{ez.colsel}}}
 
-\item{report}{print results (in APA format)}
+\item{report}{print the results (in APA format)}
 
-\item{view}{call View(result)}
+\item{view}{open the result in the data viewer}
 
-\item{plot}{T/F, the black dash line is bonferroni p = 0.05 (again for tests only with a non-NA p values), the grey black dash is uncorrected p = 0.05}
+\item{plot}{plot -log10(p) of each test against its effect size. The black line is p = 0.05 after Bonferroni correction (for the tests that have a p), the grey line is p = 0.05}
 
-\item{pmethods}{c('bonferroni','fdr'), type p.adjust.methods for all methods. This correction applies for all possible tests that have been/could be done.}
+\item{pmethods}{methods to correct p for the number of tests in this call, see \code{\link{p.adjust.methods}}. Each one gives a column}
 
-\item{compare}{For posthoc, see more \code{\link{fisher.posthoc}}. If "row", treats the rows as the grouping variable. If "column", treats the columns as the grouping variable.}
+\item{compare}{which groups the posthoc tests compare: "col" (default)=the levels of x, "row"=the levels of y, see \code{\link{fisher.posthoc}}}
 
-\item{cols}{number of columns for multiplot. NULL=auto calculate}
+\item{cols}{number of columns of the figure if there are several plots. NULL=automatic}
 
 \item{lab.size}{font size of the axis titles}
 
 \item{text.size}{font size of the axis texts}
 
-\item{width}{width for toString(counts,width=width)}
+\item{width}{maximum length of the text with the counts}
 
-\item{error}{whether show error message when error occurs}
+\item{error}{whether to show a message if a test fails. Its row in the result is NA in any case}
 
 \item{pe}{print the exact p in scientific notation when it is very small, eg, 3.14e-04 instead of < .001}
 
 \item{...}{passed to \code{\link[stats]{fisher.test}} and \code{\link[stats]{chisq.test}}}
 }
 \value{
-an invisible data frame or list of data frame (if many y and many x)
+a data frame with a row for each test, sorted by p, invisibly. A list of data frames if there are several y and several x
+\cr odds_ratio: only for a 2x2 table, otherwise NA
+\cr posthoc_fisher: p of each pair of groups, corrected by fdr, from Fisher's test and from the chi-square test
 }
 \description{
-fisher.test(y,x), for many y and/or many x
+Fisher's exact test and chi-square test of two categorical variables, for many y and/or many x
+}
+\details{
+Rows with missing values are left out for each test, and both variables become factors.
+\cr p is from Fisher's test, p.chisq from the chi-square test. Fisher is preferred if any expected (not observed) count is less than 5.
 }
 \note{
-odds ratio only exist for 2x2 table, otherwise NA (arbitrary assigned by jerry)
-\cr also computes chisq.test, however whenever any of expected count in cells was less than five (not observed frequency), fisher.test preferred because of cells that have expected count less than 5.
-\cr fisher.test() does not produce a test statistic, but SPSS does (termed as D(x), or FI(x), see p 151 of IBM SPSS Exact Tests)
+fisher.test() does not produce a test statistic, but SPSS does (termed as D(x), or FI(x), see p 151 of IBM SPSS Exact Tests)
+}
+\examples{
+r = ez.fishers(MASS::survey, "Smoke~Sex")                   # posthoc: female vs. male
+r = ez.fishers(MASS::survey, "Smoke~Sex", compare="row")    # posthoc: pairs of smoking groups
+r = ez.fishers(mtcars, c("cyl","gear"), "am")
+}
+\seealso{
+\code{\link{ez.table}}, \code{\link{ez.countplot}}
 }

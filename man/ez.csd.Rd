@@ -2,13 +2,19 @@
 % Please edit documentation in R/os-file.R
 \name{ez.csd}
 \alias{ez.csd}
-\title{current script dir (in full path)}
+\title{folder of the script that is running, or open in RStudio}
 \usage{
 ez.csd()
 }
-\description{
-current script dir (in full path)
+\value{
+the full path of the folder, or the current folder without a script
 }
-\examples{
-# works with Rscript, source() or in RStudio Run selection
+\description{
+folder of the script that is running, or open in RStudio
+}
+\details{
+Works with Rscript, source(), and Run or the console in RStudio.
+}
+\seealso{
+\code{\link{ez.csf}} for the script itself, \code{\link{ez.cd}} to go there
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.quoted}
 \alias{ez.quoted}
-\title{wrap each element of a vector around ""}
+\title{put double quotes around each element of a vector}
 \usage{
 ez.quoted(x)
 }
@@ -10,8 +10,14 @@ ez.quoted(x)
 \item{x}{a vector}
 }
 \value{
-a vector
+a vector of text
 }
 \description{
-wrap each element of a vector around ""
+put double quotes around each element of a vector
+}
+\examples{
+ez.quoted(c("a","b"))
+}
+\seealso{
+\code{\link{ez.vv}}, which makes one text of all elements
 }

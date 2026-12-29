@@ -2,24 +2,30 @@
 % Please edit documentation in R/stats.R
 \name{ez.citen}
 \alias{ez.citen}
-\title{retrieve article citation numbers from pubmed}
+\title{count how often articles are cited in PubMed, for a list of titles from EndNote}
 \usage{
 ez.citen(path, out.file = NULL, index = NULL)
 }
 \arguments{
-\item{path}{EndNote library file, contains exported articles with correct titles}
+\item{path}{xml file exported from EndNote, with correct titles of the articles}
 
-\item{out.file}{an excel file to store the results, if not provided, same base name as file}
+\item{out.file}{Excel file for the results. NULL=the same name as path, with xlsx instead of xml}
 
-\item{index}{1:10, same syntax titles[index] to choose a subset of titles in file to process, NULL=all}
+\item{index}{which titles in the file to look up, eg, 1:10. NULL=all}
 }
 \value{
-invisible, save an excel file with results
+a data frame, invisibly, that is also saved in out.file
 }
 \description{
-retrieve article citation numbers from pubmed
+count how often articles are cited in PubMed, for a list of titles from EndNote
 }
 \note{
 pmcrefcount is the number of articles in pubmed known to cite it (mostly from pubmed central), so it is lower than in Google Scholar
 \cr TitleMatch 0 means that the article is not found. The most similar one is shown to check, without its citations
+\cr The titles are sent to PubMed.
+}
+\examples{
+\dontrun{
+ez.citen("my_articles.xml")
+}
 }

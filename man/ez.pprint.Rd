@@ -2,15 +2,21 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.pprint}
 \alias{ez.pprint}
-\title{colorful print}
+\title{print text in color}
 \usage{
 ez.pprint(text, color = "green")
 }
 \arguments{
 \item{text}{what to print}
 
-\item{color}{string, eg, bold, italic, underline, strikethrough, black, red, green, yellow, blue, magenta, cyan, white, silver, bgWhite, bgGreen, bgCyan etc}
+\item{color}{a color or style of crayon: black, red, green, yellow, blue, magenta, cyan, white, silver, bgWhite, bgGreen, bgCyan, bold, italic, underline, strikethrough etc}
 }
 \description{
-colorful print
+print text in color
+}
+\examples{
+ez.pprint('careful', 'red')
+}
+\seealso{
+\code{\link{ez.print}}
 }

@@ -3,7 +3,7 @@
 \name{ez.savep}
 \alias{ez.savep}
 \alias{ez.writep}
-\title{save a df to a parquet (a columnar storage file format) file}
+\title{save a data frame to a parquet file (a compact, fast format for large tables), same as \code{\link[arrow]{write_parquet}}}
 \usage{
 ez.savep(data, path, ...)
 
@@ -17,8 +17,8 @@ ez.writep(data, path, ...)
 \item{...}{passed to \code{\link[arrow]{write_parquet}}}
 }
 \description{
-save a df to a parquet (a columnar storage file format) file
+save a data frame to a parquet file (a compact, fast format for large tables), same as \code{\link[arrow]{write_parquet}}
 }
-\note{
-alias of \code{\link[arrow]{write_parquet}}
+\seealso{
+\code{\link{ez.readp}}
 }

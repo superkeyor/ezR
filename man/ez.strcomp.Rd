@@ -2,27 +2,27 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.strcomp}
 \alias{ez.strcomp}
-\title{compare if s1 exact the same as s2, but ignore case, space, punctuation}
+\title{compare text without regard to case, spaces and punctuation}
 \usage{
 ez.strcomp(x, y, ignore.case = TRUE, ignore.space = TRUE, ignore.punct = TRUE)
 }
 \arguments{
-\item{x}{string, supports vectorization}
+\item{x}{a string or a vector of strings}
 
-\item{y}{string, supports vectorization}
+\item{y}{a string or a vector of strings}
 
-\item{ignore.case}{ignore case}
+\item{ignore.case}{ignore the difference between upper and lower case}
 
-\item{ignore.space}{ignore space}
+\item{ignore.space}{ignore spaces}
 
 \item{ignore.punct}{ignore punctuation}
 }
 \value{
-logic
+TRUE or FALSE for each pair
 }
 \description{
-compare if s1 exact the same as s2, but ignore case, space, punctuation
+compare text without regard to case, spaces and punctuation
 }
-\note{
-internally strip the space, punct, and convert case, then use "==" to compare
+\examples{
+ez.strcomp("Mini-Mental State", "mini mental state")    # TRUE
 }

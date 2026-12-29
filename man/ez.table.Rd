@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats.R
 \name{ez.table}
 \alias{ez.table}
-\title{table xy}
+\title{cross table of two variables with percentages, optionally with tests, wrapper of \code{\link[gmodels]{CrossTable}}}
 \usage{
 ez.table(
   df,
@@ -30,15 +30,15 @@ ez.table(
 \arguments{
 \item{df}{a data frame, or a vector (then x is the second vector)}
 
-\item{x}{column name for the rows}
+\item{x}{name of the column for the rows of the table}
 
-\item{y}{column name for the columns}
+\item{y}{name of the column for the columns of the table}
 
-\item{prop.r}{show row proportions}
+\item{prop.r}{show row percentages}
 
-\item{prop.c}{show column proportions}
+\item{prop.c}{show column percentages}
 
-\item{prop.t}{show proportions of the total}
+\item{prop.t}{show percentages of the total}
 
 \item{digits}{number of digits}
 
@@ -64,14 +64,20 @@ ez.table(
 
 \item{format}{"SPSS" or "SAS"}
 
-\item{dnn}{names of the row and column, c('row','col')}
+\item{dnn}{titles of the rows and columns, eg, c('Smoking','Sex'). NULL=the names of the variables}
 
 \item{...}{passed to \code{\link[gmodels]{CrossTable}}}
 }
+\value{
+the counts, percentages and tests as a list, invisibly
+}
 \description{
-(df, x, y) or (x, y), \code{\link[gmodels]{CrossTable}},  auto convert/reset factor
-\cr ez.table2 input could be one, two, or more varibles/cols
+cross table of two variables with percentages, optionally with tests, wrapper of \code{\link[gmodels]{CrossTable}}
 }
 \examples{
-# dnn=c('row','col')
+ez.table(mtcars, 'cyl', 'gear', fisher=TRUE)
+ez.table(mtcars$cyl, mtcars$gear)
+}
+\seealso{
+\code{\link{ez.table2}} for a simple table of one, two or more variables, \code{\link{ez.fishers}}
 }

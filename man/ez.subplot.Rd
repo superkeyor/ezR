@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot-device.R
 \name{ez.subplot}
 \alias{ez.subplot}
-\title{subplot, wrapper of \code{\link{par}}}
+\title{divide the figure into n rows and m columns, for the next plots of plot(), like subplot in matlab, wrapper of \code{\link{par}}}
 \usage{
 ez.subplot(n = 1, m = 1, arr = "row", xpd = NA, ...)
 }
@@ -11,19 +11,21 @@ ez.subplot(n = 1, m = 1, arr = "row", xpd = NA, ...)
 
 \item{m}{number of columns}
 
-\item{arr}{arrangement, 'col' (draw colwise) or 'row' (drow rowise)}
+\item{arr}{order in which the plots are drawn: 'row' (row by row) or 'col' (column by column)}
 
-\item{xpd}{Clipping can occur either to the whole device (xpd = NA), to the current figure region (xpd = TRUE), or to the current plot region (xpd = FALSE, the default).}
+\item{xpd}{where drawing is cut off: NA=at the edge of the whole figure, TRUE=at the edge of each plot with its margins, FALSE=at the axes}
 
 \item{...}{passed to \code{\link{par}}}
 }
 \description{
-subplot, wrapper of \code{\link{par}}
+divide the figure into n rows and m columns, for the next plots of plot(), like subplot in matlab, wrapper of \code{\link{par}}
+}
+\details{
+Call ez.subplot(1,1) or dev.off() to go back to one plot. For plots of ggplot2 and lattice, see \code{\link{multiplot}}.
 }
 \examples{
-# subplot(n,m,...) divides the current figure into an n-by-m grid
-# A vector of the form c(n, m). Subsequent figures will be drawn in an n-by-m array on the device
-# by columns (mfcol), or rows (mfrow), respectively.
-# see more ?par
-# call ez.subplot() again ie, ez.subplot(1,1), or call dev.off() to reset
+ez.subplot(1, 2)
+plot(1:10)
+hist(mtcars$mpg)
+ez.subplot(1, 1)
 }

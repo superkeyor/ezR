@@ -3,7 +3,7 @@
 \name{ez.saves}
 \alias{ez.saves}
 \alias{ez.writes}
-\title{write spss, same as \code{\link{ez.writes}}}
+\title{save a data frame as an SPSS file (sav), with its variable labels and value labels}
 \usage{
 ez.saves(data, path)
 
@@ -15,6 +15,17 @@ ez.writes(data, path)
 \item{path}{path of the .sav file}
 }
 \description{
-keeps the values, variable labels and value labels.
-\cr A factor with numbers as levels is saved as these numbers, any other factor as 1, 2, 3 etc with its levels as value labels.
+save a data frame as an SPSS file (sav), with its variable labels and value labels
+}
+\details{
+A factor with numbers as levels is saved as these numbers, any other factor as 1, 2, 3 etc with its levels as value labels.
+\cr Text can be long, but SPSS 12 or older cannot read more than 255 characters, and \code{\link{ez.reads2}} splits it into several columns.
+}
+\examples{
+\dontrun{
+ez.saves(iris, "iris.sav")
+}
+}
+\seealso{
+\code{\link{ez.reads}}
 }

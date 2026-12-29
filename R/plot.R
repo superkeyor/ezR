@@ -1,7 +1,13 @@
 # bar, line, xy, heat map, correlation map, radar, missing values, count, pie, histogram
 
-#' print out a ggplot object's history, cat(pp$gghistory)
-#' @param pp a ggplot object made by ezR
+#' show the ggplot2 or lattice code of a plot of ezR, to copy and adapt it, and draw the plot
+#' @param pp a plot made by ezR
+#' @return the code as text, invisibly. The same as pp$gghistory
+#' @examples
+#' \dontrun{
+#' pp = ez.barplot(iris, "Sepal.Length|Species")
+#' gghistory(pp)
+#' }
 #' @export
 gghistory = function(pp){
   cat(pp$gghistory)
@@ -9,13 +15,13 @@ gghistory = function(pp){
   return(invisible(pp$gghistory))
 }
 
-#' pass through a ggplot object, see examples
+#' draw a plot in the middle of a pipe, and pass its data on to the next plot
 #' @param pp a ggplot object
-#' @note Assuming pp has $df (preferred to $data), or $data. Make sure $df/$data is what you intend to plot
+#' @return the data of the plot: pp$df, or pp$data if there is no pp$df
 #' @examples
-#' df %>% ggplot1() %>% ggpass() %>% ggplot2()
-#' #however, if "+" is used in ggplot, use the following format
-#' df %>% {ggplot1(.,)+xlab('')} %>% ggpass() %>% {ggplot2(.,)+ylab('')}
+#' library(ggplot2)
+#' p1 = ggplot(iris, aes(Sepal.Length, Petal.Length)) + geom_point()
+#' ggpass(p1) |> ggplot(aes(Species)) + geom_bar()
 #' @export
 ggpass = function(pp){
     if ('ggplot' %in% class(pp)) {
@@ -25,167 +31,156 @@ ggpass = function(pp){
     }
 }
 
-#' barplot with ggplot
-#' @param df data frame in long format (but be careful that standard error might be inaccurate depending on grouping in the long format)
+#' bar plot of group means with standard errors and posthoc tests
+#' @details With "y|x" and covariates, it also prints an anova or ancova (\code{\link{ez.anovas1b}}) and draws brackets with its posthoc tests.
+#' With covariates, the bars are adjusted means.
+#' @param df data frame in long format. If a person has several rows, the standard error may be wrong, because all rows count as independent
 #' \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format
-#' @param cmd like "y|x, y|x z, y|x z a", where y (axis) is continous, x (axis) z/a (legend) are discrete; during plot x z a ->x za(combined)
-#' \cr or "y|x+covar1+covar2+..." (currently only supports anovas1b with/without covar)
-#' @param color  "bw" or "color"  black/white or colorblind-friendly color
-#' @param colors colors of the groups
-#' @param bar.gap  the gap between bars
+#' @param cmd like "y|x, y|x z, y|x z a", where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete
+#' \cr or "y|x+covar1+covar2+..." with covariates, for one x
+#' @param color  "color" uses colors, "bw" shades of grey
+#' @param colors colors of the groups, see \code{\link{ez.palette}}. Ignored if color="bw"
+#' @param bar.gap  distance between the bars of one x, from center to center
 #' @param bar.width  the width of bar itself
 #' @param error.size  the thickness of error bar (vertical and horizontal lines)
-#' @param error.gap  the location of errorbar, should be equal to bar.width(?)
-#' @param error.width the width of error bar (horizontal lines), could be 0 to show only vertical lines
-#' @param error.direction  "both", "max", "min"
-#' @param ylimits  or ylim, e.g.,c(0,0.5). ylimits does not require ybreaks set
-#' @param ybreaks  e.g.,seq(0,0.5,by=0.1). ybreaks requires ylimits set
-#' @param ylab  y label NULL
-#' @param xlab  x label NULL
-#' @param zlab  z/a/fill/legend label, only applicable when there is z provided NULL
-#' @param legend.position  legend position 'top', 'bottom', 'left', 'right', 'none', c(x,y,two-element numeric vector)
-#' \cr         c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position.
-#' \cr         if no z/a (legend) provided, auto force to 'none'
-#' @param legend.direction  horizontal or vertical
-#' @param legend.box  box of legend, T or F
-#' @param legend.size c(0,10) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text
-#' @param xangle  angle of x text 0
-#' @param vjust  vjust of x text NULL
-#' @param hjust  hjust of x text NULL
-#' @param print2scr print the statistics (in APA format)
-#' @param point add the data points
+#' @param error.gap  distance between the error bars of one x, should be equal to bar.gap
+#' @param error.width the width of error bar (horizontal lines), 0 shows only vertical lines
+#' @param error.direction  "both", "max" (up only), "min" (down only)
+#' @param ylimits  both ends of the y axis, e.g., c(0,0.5). NULL=automatic
+#' @param ybreaks  numbers on the y axis, e.g., seq(0,0.5,by=0.1). Only used if ylimits is set
+#' @param ylab  title of the y axis. NULL=name of the variable
+#' @param xlab  title of the x axis. NULL=name of the variable
+#' @param zlab  title of the legend, only if there is a z. NULL=none, unless legend.size shows it
+#' @param legend.position  legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+#' \cr         c(0,0) is the "bottom left" and c(1,1) the "top right"
+#' \cr         without z, there is no legend
+#' @param legend.direction  "horizontal" or "vertical"
+#' @param legend.box  whether to draw a box around the legend
+#' @param legend.size c(title,text): font size of the title of the legend (0=hide), and of its text and symbols
+#' @param xangle  angle of the text of the x axis
+#' @param vjust  vertical adjustment of this text, 0-1. NULL=default
+#' @param hjust  horizontal adjustment of this text, 0-1. NULL=default
+#' @param print2scr print the anova (in APA format), only for "y|x" with or without covariates
+#' @param point add the data points (not adjusted for covariates)
 #' @param point.jitter how much the points are spread horizontally
 #' @param point.size size of the points
 #' @param point.alpha transparency of the points, 0-1
 #' @param point.color color of the points
 #' @param theme.apa apply \code{\link{theme_apa}}
-#' @param reorder T/F whether to reorder x by the group means (raw means if no covar, adjusted means if covar)
-#' @param reorder.direction 'az' or 'za'
-#' @param signif  add signif to the plot (only works for anovas1b with/without covar)
-#' @param prefix -1 (****,***,**,*,ns); 0 (< .0001, < .001, .003, .2); 1 (< .0001, < .001, = .003, = .02); 2 (p < .0001, < .001, p = .003, p = .02)
-#' @param pe affects only p < .0001 or < .001. if T, would be sth like 3.14e-04; otherwise < .0001 or < .001
-#' @param showns if T, show ns or .2; F, only display significant ones
-#' @param comparisons A list of length-2 vectors. The entries in the vector are
-#'   either the names of 2 values on the x-axis or the 2 integers that
-#'   correspond to the index of the columns of interest. if NULL, permute all combinations.
+#' @param reorder whether to sort x by the means shown
+#' @param reorder.direction 'az' from the smallest to the largest mean, 'za' the reverse
+#' @param signif  add brackets with the posthoc tests, only for "y|x" with or without covariates
+#' @param prefix how p is written at the brackets: -1 as stars (****,***,**,*,ns), 0 as .003, 1 as = .003, 2 as p = .003, see \code{\link{ez.p.apa}}
+#' @param pe how p < .001 is written: TRUE like 3.14e-04, FALSE as < .001 or < .0001
+#' @param showns TRUE shows all brackets, FALSE only those with p <= .05
+#' @param comparisons which pairs of groups get a bracket: a list of vectors with two names or two numbers of groups.
+#'   NULL=all pairs. With this, also give annotations, a text for each pair.
 #'   e.g., comparisons = list(c("compact", "pickup"), c("subcompact", "suv"))
-#' @param annotations character vector with alternative annotations. if NULL, auto compute
+#' @param annotations text at each bracket. NULL=p values or stars of the posthoc tests, eg,
 #'   annotations = c("First", "Second"), formatC(0.92, digits=1)
-#' @param map_signif_level NOT WORKING (because I manually pass in annotations?)--Use prefix=-1,
-#'   Boolean value, if the p-value are directly written as
-#'   annotation or asterisks are used instead. Alternatively one can provide a
-#'   named numeric vector to create custom mappings from p-values to annotation:
-#'   For example: `c("***"=0.001, "**"=0.01, "*"=0.05)`.
-#'   Alternatively, one can provide a function that takes a numeric argument
-#'   (the p-value) and returns a string.
-#'   map_signif_level = function(p) sprintf("p = \%.2g", p)
-#' @param y_position numeric vector with the y positions of the brackets
-#' @param xmin,xmax numeric vector with the positions of the left and right
-#'   sides of the brackets, respectively
-#' @param margin_top controls distance between the bar and the line. numeric vector how much higher that the maximum value that
-#'   bars start as fraction of total height
-#' @param step_increase numeric vector with the increase in fraction of total
-#'   height for every additional comparison to minimize overlap.
-#' @param extend_line Numeric that allows to shorten (negative values) or extend
-#'   (positive value) the horizontal line between groups for each comparison;
-#'   defaults to 0.
-#'   bar goes down to indicate the precise column
-#' @param tip_length numeric vector with the fraction of total height that the
-#' @param size change the thickness of the lines of the bracket
-#' @param textsize change the size of the text
-#' @param family change the font used for the text
-#' @param vjust2 move the text up or down relative to the bracket (+down,-up)
-#' @param parse If `TRUE`, the labels will be parsed into expressions and
-#'   displayed as described in `?plotmath`.
-#' @param manual Boolean flag that indicates that the parameters are provided
-#'   with a data.frame. This option is necessary if one wants to plot different
-#'   annotations per facet.
-#' @param orientation The orientation of the layer. The default ('NA')
-#' automatically determines the orientation from the aesthetic mapping.
-#' In the rare event that this fails it can be given explicitly by setting
-#' 'orientation' to either "x" or "y"
-#' @param na.rm If `FALSE`, removes missing values with
-#'    a warning.  If `TRUE` silently removes missing values.
-#' @param ...  additional params to \code{\link[ggsignif]{geom_signif}}
-#' @return a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
+#' @param map_signif_level has no effect, because the text is already in annotations. Use prefix=-1 for stars
+#' @param y_position y positions of the brackets. NULL=automatic
+#' @param xmin,xmax positions of the left and right ends of the brackets. NULL=automatic
+#' @param margin_top distance between the highest value and the first bracket, as a fraction of the total height
+#' @param step_increase distance between one bracket and the next, as a fraction of the total height
+#' @param extend_line makes the horizontal line of a bracket longer, or shorter if negative
+#' @param tip_length length of the ends of a bracket that point down to the bars, as a fraction of the total height
+#' @param size width of the lines of the brackets
+#' @param textsize size of the text at the brackets
+#' @param family font of this text
+#' @param vjust2 moves this text down (positive) or up (negative)
+#' @param parse whether this text is math notation, see \code{\link{plotmath}}
+#' @param manual passed to \code{\link[ggsignif]{geom_signif}}, for different annotations in each panel
+#' @param orientation direction of the brackets, "x" or "y". NA=automatic
+#' @param na.rm TRUE leaves out brackets without a text silently, FALSE with a warning
+#' @param ...  passed to \code{\link[ggsignif]{geom_signif}}
+#' @return a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 #' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
+#' @examples
+#' ez.barplot(iris, "Sepal.Length|Species")
+#' ez.barplot(iris, "Sepal.Length|Species+Petal.Width", prefix=2)    # adjusted means, p as text
+#' ez.barplot(mtcars, "mpg|cyl am", zlab="Transmission", ylimits=c(0,35))
+#' @seealso \code{\link{ez.lineplot}}, \code{\link{ez.violinplot}}, \code{\link{ez.anovas1b}}, \code{\link{ez.palette}}, \code{\link{ez.gallery}}
 #' @export
 ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,bar.width=0.7,error.size=0.7,error.gap=0.7,error.width=0.3,error.direction='both',ylimits=NULL,ybreaks=NULL,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,print2scr=TRUE,
     point=FALSE,point.jitter=0.15,point.size=1.5,point.alpha=1,point.color='grey55',theme.apa=TRUE,
     reorder=FALSE,reorder.direction='az',
     signif=TRUE,prefix=-1,pe=TRUE,showns=FALSE,comparisons=NULL,annotations=NULL,map_signif_level=FALSE,y_position=NULL,xmin=NULL,xmax=NULL,margin_top=0.1,step_increase=0.5,extend_line=0,tip_length=0.15,size=0.5,textsize=3.88,family="",vjust2=0.4,parse=FALSE,manual=FALSE,orientation=NA,na.rm=TRUE,...) {
     data = substitute(df)    # before df is changed
-    several = grepl('[\\w\\.]+\\s+[\\w\\.]',cmd,perl=TRUE)    # y|x z, y|x z a
+    v = .cmd(cmd, c("y|x","y|x z","y|x z a","y|x+a+b"), df)
+    several = !is.null(v$z)
     signif = signif & !several
 
     ordered = NULL
     if (reorder) {
-        xxx =stringr::str_match(cmd,"[~\\| ]+([^\\+ ]+)[\\+ ]*")[1,2]
-        res = ez.anovas1b(df,cmd,report=FALSE,view=FALSE,plot=FALSE,error=TRUE)
+        res = ez.anovas1b(df,v$y,v$x,v$covar,report=FALSE,view=FALSE,plot=FALSE,error=TRUE)
         # "L1\t2.68\tL2\t2.88\tL3\t1.66"
         means = strsplit(res$means,'\\t')[[1]]
         # https://stackoverflow.com/a/13462110/2292993
         clvl = means[c(TRUE,FALSE)]; cmean = ez.num(means[c(FALSE,TRUE)])
         clvl = clvl[order(cmean, decreasing=reorder.direction!='az')]
-        df = ez.factorder(df,xxx,ord=clvl)
-        ordered = expr({df = ez.factorder(df, !!xxx, ord=!!clvl)})
+        df = ez.factorder(df,v$x,ord=clvl)
+        ordered = expr({df = ez.factorder(df, !!v$x, ord=!!clvl)})
     }
 
     brackets = NULL
     if (signif) {
-        res = ez.anovas1b(df,cmd,report=FALSE,view=FALSE,plot=FALSE,error=TRUE,prefix=prefix,pe=pe)
+        res = ez.anovas1b(df,v$y,v$x,v$covar,report=FALSE,view=FALSE,plot=FALSE,error=TRUE,prefix=prefix,pe=pe)
         ## "(L2 - L1) p = .95; (L3 - L1) p < .001; (L3 - L2) p = 1.00; "
         # if (is.null(annotations)) {annotations = stringr::str_extract_all(res$posthoc_tukey,'p [=\\<] \\d*\\.\\d+')[[1]]}
         # (Join website/promote organization - Promiting an even) 8.90e-04; (Selling a product - Donation appeal) .78;
         lvls = stringr::str_match_all(res$posthoc_tukey,'\\((.+?) - (.+?)\\) ')[[1]][,2:3,drop=FALSE]
-        if (is.null(comparisons)) {comparisons=list();for (r in 1:nrow(lvls)){comparisons[[r]]=lvls[r,1:2]}}
+        pairs = lapply(seq_len(nrow(lvls)), function(r) lvls[r,])
+        if (is.null(comparisons)) comparisons = pairs
         if (is.null(annotations)) {
-            # handle different prefix situations
-            annotations = stringr::str_match_all(res$posthoc_tukey,'\\) ([p ns\\<\\*e\\+\\-\\d\\.]+?);')[[1]][,2]
+            # with any prefix: .011, < .001, = .011, p = .011, 3.22e-04, ***, ns
+            ptext = '\\) ((?:p )?(?:[=<] )?[\\w.*+-]+);'
+            annotations = stringr::str_match_all(res$posthoc_tukey,ptext)[[1]][,2]
             if (!showns) {
                 # re-calculate p values to remove non-siginificant ones
-                res = ez.anovas1b(df,cmd,report=FALSE,view=FALSE,plot=FALSE,error=TRUE,prefix=9,pe=TRUE)
+                res = ez.anovas1b(df,v$y,v$x,v$covar,report=FALSE,view=FALSE,plot=FALSE,error=TRUE,prefix=9,pe=TRUE)
                 # should have only p values in numbers or scientific notations (+ for 0.00e+00)
-                annotations2 = stringr::str_match_all(res$posthoc_tukey,'\\) ([e\\+\\-\\d\\.]+?);')[[1]][,2]
+                annotations2 = stringr::str_match_all(res$posthoc_tukey,ptext)[[1]][,2]
                 annotations2 = ez.num(annotations2,force=TRUE)
-                annotations[annotations2>.05]=NA
+                annotations[!((annotations2<=.05) %in% TRUE)]=NA
             }
+            # the text of the pairs that were asked for, as names or numbers of the groups
+            groups = strsplit(res$lvls,'\t',fixed=TRUE)[[1]]
+            same = function(asked) which(vapply(pairs, setequal, NA, if (is.numeric(asked)) groups[asked] else asked))
+            found = lapply(comparisons, same)
+            if (any(lengths(found)!=1)) stop('comparisons must be pairs of these groups: ', toString(groups), call.=FALSE)
+            annotations = annotations[unlist(found)]
         }
         # ggsignif::geom_signif: when comparisons are passed, test is ignored
         brackets = expr(ggsignif::geom_signif(comparisons=!!comparisons, annotations=!!annotations, map_signif_level=!!map_signif_level, y_position=!!y_position, xmin=!!xmin, xmax=!!xmax, margin_top=!!margin_top, step_increase=!!step_increase, extend_line=!!extend_line, tip_length=!!tip_length, size=!!size, textsize=!!textsize, family=!!family, vjust=!!vjust2, parse=!!parse, manual=!!manual, orientation=!!orientation, na.rm=!!na.rm, !!!list(...)))
     }
 
-    if (print2scr & !several) {ez.anovas1b(df,cmd,report=TRUE,view=FALSE,plot=FALSE,error=TRUE)}
+    if (print2scr & !several) {ez.anovas1b(df,v$y,v$x,v$covar,report=TRUE,view=FALSE,plot=FALSE,error=TRUE)}
 
-    # y|x, y|x z, y|x z a, or y|x+covar1+covar2 (ancova)
-    ancova = grepl('+',cmd,fixed=TRUE)
-    vars = if (ancova) .plot.vars(cmd,3:99,'[~|+ ]+') else .plot.vars(cmd,2:4)
-    y = sym(vars[1]); x = sym(vars[2])
+    ancova = !is.null(v$covar)
+    vars = v$vars; y = sym(v$y); x = sym(v$x)
     if (ancova) {
         if (point) ez.pprint('Attention: Point values are not adjusted! Mean (SE) are.','red')
         predictors = Reduce(function(a,b) expr(!!a + !!b), syms(vars[-1]))
         means = expr({
-            df = ez.2factor(df, !!vars[2])
-            means = aov(!!y ~ !!predictors, data=df) %>% effects::effect(!!vars[2], .) %>% data.frame() %>%
-                ez.rncol(c('fit'='avgAverage')) %>% ez.factorder(!!vars[2], ord='as')
+            df = ez.2factor(df, !!v$x)
+            means = aov(!!y ~ !!predictors, data=df) %>% effects::effect(!!v$x, .) %>% data.frame() %>%
+                ez.colrn(c('fit'='avgAverage'), col='fit') %>% ez.factorder(!!v$x, ord='as')
         })
     } else {
-        means = expr({
-            means = dplyr::group_by(df, !!!syms(vars[-1])) %>%
-                dplyr::summarise(avgAverage=mean(!!y), se=sd(!!y)/sqrt(dplyr::n()), .groups='drop')
-        })
+        means = .plot.means(y, vars[-1])
     }
-    single = ancova || length(vars)==2
-    fill = if (single) x else if (length(vars)==3) sym(vars[3]) else quote(zzaa)
-    combined = if (!ancova && length(vars)==4) expr({
-        means = tidyr::unite(means, zzaa, !!vars[3:4]) %>% ez.2factor('zzaa')
+    single = !several
+    fill = if (single) x else if (is.null(v$a)) sym(v$z) else quote(zzaa)
+    combined = if (!is.null(v$a)) expr({
+        means = tidyr::unite(means, zzaa, !!c(v$z,v$a)) %>% ez.2factor('zzaa')
     })
-    if (!is.null(zlab) && legend.size[1]==0) legend.size[1] = 10    # change default legend title size 0
     errors = .plot.errors(error.direction)
 
     .plot(data, df, {
         !!ordered
         df = ez.dropna(df, !!vars)
+        !!(if (!ancova) .plot.factors(df, vars[-1]))
         !!means
         !!combined
         # The width in geom_bar controls the bar width in relation to the x-axis
@@ -195,9 +190,9 @@ ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,
             geom_bar(position=position_dodge(width=!!bar.gap), stat='identity', width=!!bar.width, color='black') +
             !!.plot.fill(color, colors) +
             geom_errorbar(aes(ymin=!!errors$min, ymax=!!errors$max), linewidth=!!error.size, width=!!error.width, position=position_dodge(width=!!error.gap)) +
-            labs(x=!!xlab, y=!!(if (is.null(ylab)) vars[1] else ylab), fill=!!(if (!single) zlab)) +
+            labs(x=!!xlab, y=!!(if (is.null(ylab)) v$y else ylab), fill=!!(if (!single) zlab)) +
             !!(if (point && single) expr(geom_point(aes(x=!!x, y=!!y), data=df, position=position_jitter(width=!!point.jitter, height=0), size=!!point.size, alpha=!!point.alpha, color=!!point.color))) +
-            !!.plot.legend(if (single) 'none' else legend.position, legend.box, legend.direction, legend.size) +
+            !!.plot.legend(if (single) 'none' else legend.position, legend.box, legend.direction, legend.size, zlab) +
             theme(axis.text.x=element_text(angle=!!xangle, vjust=!!vjust, hjust=!!hjust)) +
             !!(if (!is.null(ylimits)) expr(scale_y_continuous(limits=!!ylimits, breaks=!!ybreaks, oob=scales::rescale_none))) +
             !!brackets +
@@ -205,64 +200,69 @@ ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,
     })
 }
 
-#' line plot with ggplot
-#' @param cmd like "y|x, y|x z, y|x z a" where y (axis) is continous, x (axis) z/a (legend) are discrete, during plot x z a ->x z(za combined)
-#' @param line.width  the thickness of line, only applicable when there is z provided
+#' line plot of group means with standard errors
+#' @param cmd like "y|x, y|x z, y|x z a" where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete
+#' @param line.width  width of the lines
 #' @param error.size  the thickness of error bar line
-#' @param error.gap  the location of errorbar, should not be adjusted, 0 (parameter kept for reference)
+#' @param error.gap  distance between the error bars at one x. Leave it at 0, because the lines do not move with them
 #' @param error.width the width of the bar of error
-#' @param error.direction  'both', 'max', 'min'
+#' @param error.direction  'both', 'max' (up only), 'min' (down only)
 #' @inheritParams ez.barplot
-#' @return a ggplot object (+theme_apa() to get apa format plot) , +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
+#' @return a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 #' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
+#' @examples
+#' ez.lineplot(mtcars, "mpg|cyl")
+#' ez.lineplot(mtcars, "mpg|cyl am", zlab="Transmission")
+#' @seealso \code{\link{ez.barplot}}, \code{\link{ez.xyplot}}
 #' @export
 ez.lineplot = function(df,cmd,colors=ez.palette("Zhu"),line.width=0.7,error.size=0.7,error.gap=0,error.width=0.3,error.direction='both',ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,theme.apa=TRUE) {
-    # y|x, y|x z, y|x z a
-    vars = .plot.vars(cmd,2:4)
-    y = sym(vars[1]); x = sym(vars[2])
-    z = if (length(vars)>2) sym(vars[3])
-    combined = if (length(vars)==4) expr({
-        means = tidyr::unite(means, !!z, !!vars[3:4]) %>% ez.2factor(!!vars[3]) %>% ez.factorder(!!vars[3])
+    v = .cmd(cmd, c("y|x","y|x z","y|x z a"), df)
+    vars = v$vars; y = sym(v$y); x = sym(v$x)
+    z = if (!is.null(v$z)) sym(v$z)
+    combined = if (!is.null(v$a)) expr({
+        means = tidyr::unite(means, !!z, !!c(v$z,v$a)) %>% ez.2factor(!!v$z) %>% ez.factorder(!!v$z)
     })
-    if (!is.null(zlab) && legend.size[1]==0) legend.size[1] = 10    # change default legend title size 0
     if (is.null(z)) {zlab = NULL; legend.position = 'none'}
     errors = .plot.errors(error.direction)
 
     .plot(substitute(df), df, {
         df = ez.dropna(df, !!vars)
-        means = dplyr::group_by(df, !!!syms(vars[-1])) %>%
-            dplyr::summarise(avgAverage=mean(!!y), se=sd(!!y)/sqrt(dplyr::n()), .groups='drop')
+        !!.plot.factors(df, c(v$z,v$a))
+        !!.plot.means(y, vars[-1])
         !!combined
         ggplot(means, aes(x=!!x, y=avgAverage, group=!!(if (is.null(z)) 1 else z))) +
             geom_point(aes(shape=!!z, color=!!z)) +
             geom_line(aes(linetype=!!z, color=!!z), linewidth=!!line.width) +
             geom_errorbar(aes(ymin=!!errors$min, ymax=!!errors$max, linetype=!!z, color=!!z), linewidth=!!error.size, width=!!error.width, position=position_dodge(width=!!error.gap)) +
             !!(if (!is.null(z)) expr(scale_color_manual(values=!!colors))) +
-            !!(if (!is.null(combined)) expr(scale_shape_manual(values=!!c(16,17,15,3,7,8,0:2,4:6,9:14)))) +
-            labs(x=!!xlab, y=!!(if (is.null(ylab)) vars[1] else ylab), color=!!zlab, shape=!!zlab, linetype=!!zlab) +
-            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size) +
+            !!(if (!is.null(combined) || (!is.null(z) && length(unique(df[[v$z]]))>6)) expr(scale_shape_manual(values=!!c(16,17,15,3,7,8,0:2,4:6,9:14)))) +
+            labs(x=!!xlab, y=!!(if (is.null(ylab)) v$y else ylab), color=!!zlab, shape=!!zlab, linetype=!!zlab) +
+            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size, zlab) +
             theme(axis.text.x=element_text(angle=!!xangle, vjust=!!vjust, hjust=!!hjust)) +
             !!(if (theme.apa) expr(theme_apa()))
     })
 }
 
-#' mimic xyplot with ggplot (slightly horizontally jittered)
+#' line for each person across conditions, eg, before and after
+#' @details The points are moved a little to the side, so that they do not cover each other.
 #' @param df data frame in long format
-#' @param cmd like "y|x,g", "y|x z,g", or "y|x z a,g" where y is continous or discrete (e.g., dx), x z a are discrete, g is individual/grouping variable
+#' @param cmd like "y|x,g", "y|x z,g", or "y|x z a,g" where y is continuous or discrete (e.g., dx), x (axis), z and a (panels) are discrete, and g is the person, or whatever a line connects
 #' \cr 'FinalMem|Attention, SubjectID'     'FinalMem|Attention Condition, SubjectID'
-#' @param xangle  angle of x-axis text 0
-#' @param vjust  vjust of x-axis text NULL. hjust and vjust are only defined between 0 and 1, 0 means left-justified, 1 means right-justified
-#' @param hjust  hjust of x-axis text NULL
-#' @param facet  one of 'cols', 'rows', 'wrap'
+#' @param xangle  angle of the text of the x axis
+#' @param vjust  vertical adjustment of this text, 0-1. NULL=default
+#' @param hjust  horizontal adjustment of this text: 0=left, 1=right. NULL=default
+#' @param facet  arrangement of the panels, one of 'cols', 'rows', 'wrap'
 #' @inheritParams ez.barplot
-#' @return a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
+#' @return a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 #' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
+#' @examples
+#' ez.xyplot(sleep, "extra|group,ID")
+#' @seealso \code{\link{ez.lineplot}}
 #' @export
 ez.xyplot = function(df,cmd,ylab=NULL,xlab=NULL,xangle=0,vjust=NULL,hjust=NULL,facet='cols',theme.apa=TRUE){
-    # y|x,g or y|x z,g or y|x z a,g
-    vars = .plot.vars(cmd,3:5)
-    y = sym(vars[1]); x = sym(vars[2]); g = sym(vars[length(vars)])
-    panels = switch(length(vars)-2, NULL, .plot.facet(facet, sym(vars[3])), expr(facet_grid(!!sym(vars[4]) ~ !!sym(vars[3]))))
+    v = .cmd(cmd, c("y|x,g","y|x z,g","y|x z a,g"), df)
+    vars = v$vars; y = sym(v$y); x = sym(v$x); g = sym(v$g)
+    panels = if (!is.null(v$a)) expr(facet_grid(!!sym(v$a) ~ !!sym(v$z))) else if (!is.null(v$z)) .plot.facet(facet, sym(v$z))
 
     .plot(substitute(df), df, {
         df = ez.dropna(df, !!vars)
@@ -278,22 +278,29 @@ ez.xyplot = function(df,cmd,ylab=NULL,xlab=NULL,xangle=0,vjust=NULL,hjust=NULL,f
     })
 }
 
-#' plot a heatmap with values shown
-#' @param df data frame in wide format, like a correlation matrix
-#' @param id a column name as id, will be shown as x axis, quoted ""
-#' @param show.values whether to show values in addition to color in the plot
-#' @param remove.zero remove the leading 0 as in correlation, 0.02->.02 (0.00 becomes "<.01")
-#' \cr only works when show.value=T
-#' @param xangle the x axis label angle, default=270 (vertical), suggests 330 if label is not too long
-#' @param colors low, middle, high
+#' plot a table of numbers as colors, eg, a correlation matrix
+#' @param df data frame in wide format: a column with the names of the rows, and columns of numbers
+#' @param id name of the column with the names of the rows, shown on the y axis
+#' @param show.values whether to write the numbers into the plot
+#' @param remove.zero write numbers as correlations: with two digits and without the 0 before the point, .02 (0.00 becomes "<.01").
+#' Only for show.values=TRUE
+#' @param xangle angle of the x axis labels, 270=vertical. 330 is good if the names are not too long
+#' @param colors colors for low, zero and high values
 #' @param basesize base font size
-#' @param xsize x axis label font relative size
-#' @param ysize y axis label font relative size
+#' @param xsize relative size of the x axis labels
+#' @param ysize relative size of the y axis labels
 #' @param legend.position "bottom", "top", "left", "right", "none"
 #' @inheritParams ez.barplot
-#' @return a ggplot object (+theme_apa() to get apa format plot)
+#' @return a ggplot object
+#' @examples
+#' r = data.frame(ez.r(mtcars[1:5]))
+#' r$id = rownames(r)
+#' ez.heatmap(r, "id", show.values=TRUE)
+#' @seealso \code{\link{ez.corrmap}}
 #' @export
 ez.heatmap = function(df, id, show.values=FALSE, remove.zero=TRUE, xangle=270, colors=c("blue", "white", "red"), basesize=9, xsize=1, ysize=1, legend.position="right",theme.apa=TRUE){
+    # theme_apa() sets its own size
+    size = function(share) if (theme.apa) 16*share else expr(rel(!!share))
     .plot(substitute(df), df, {
         df = tidyr::gather(df, key, value, -!!sym(id), factor_key=TRUE)
         df[[!!id]] = factor(df[[!!id]], rev(unique(as.character(df[[!!id]]))))
@@ -304,9 +311,9 @@ ez.heatmap = function(df, id, show.values=FALSE, remove.zero=TRUE, xangle=270, c
             scale_x_discrete('', expand=c(0,0)) +
             scale_y_discrete('', expand=c(0,0)) +
             theme_grey(base_size=!!basesize) +
+            !!(if (theme.apa) expr(theme_apa())) +
             theme(legend.position=!!legend.position, axis.ticks=element_blank(),
-                axis.text.x=element_text(angle=!!xangle, size=rel(!!xsize), hjust=0), axis.text.y=element_text(size=rel(!!ysize))) +
-            !!(if (theme.apa) expr(theme_apa()))
+                axis.text.x=element_text(angle=!!xangle, size=!!size(xsize), hjust=0), axis.text.y=element_text(size=!!size(ysize)))
     })
 }
 
@@ -314,34 +321,34 @@ ez.heatmap = function(df, id, show.values=FALSE, remove.zero=TRUE, xangle=270, c
 .heatmap.text = function(value) {
     text = sub('^(-?)0+', '\\1', as.character(round(value,2)))
     text[text==''] = '<.01'
+    text[value==0] = '0'
     ifelse(is.na(value), '', text)
 }
 
-#' plot a correlation matrix map
-#' @description a wrapper of \code{\link[corrplot]{corrplot}}; the correlation and p values are calculated with \code{\link[Hmisc]{rcorr}}, in which Missing values are deleted in pairs rather than deleting all rows of x having any missing variables
+#' plot the correlations of all columns, or between two sets of columns, wrapper of \code{\link[corrplot]{corrplot}}
+#' @details Missing values are left out for each pair of columns (pairwise deletion). p values are not corrected for the number of correlations.
 #' @param df data frame in wide format, should be all numeric
-#' @param x cols in df, Both x y should be specified or be NULL. when specified, calculate correlation between cols x and cols y, get an asymmetric correlation matrix
-#' @param y cols in df
-#' @param cor.method "pearson" or "spearman", pairwise deletion for NA
-#' @param sig.level sig.level. make it 1 to essentially ignore param insig
-#' @param insig how to treat insig values, one of "pch"(show x, corrplot default),"p-value","blank", "n"(no change, as is)
-#' @param type Character, "full" (default), "upper" or "lower", display full matrix, lower triangular or upper triangular matrix.
-#' @param method "circle", "square", "ellipse", "number", "pie", "shade" and "color". The areas of circles or squares show the absolute value of corresponding correlation coefficients. "color" = same areas
-#' @param tl.col color of text label
-#' @param tl.cex size of text label (can still be increased to gain some margins for the map when tl.pos='n')
-#' @param tl.pos 'n' for no text label. NULL=corrplot default=auto(??). Character or logical, position of text labels. If character, it must be one of "lt", "ld", "td", "d" or "n". "lt"(default if type=="full") means left and top, "ld"(default if type=="lower") means left and diagonal, "td"(default if type=="upper") means top and diagonal(near), "d" means diagonal, "n" means don't add textlabel.
-#' @param tl.srt Numeric, for text label string rotation in degrees.
-#' @param addgrid.col grid color. The color of the grid. If NA, don't add grid. If NULL the default value is chosen. The default value depends on method, if method is color or shade, the color of the grid is NA, that is, not draw grid; otherwise "grey".
-#' @param addCoef.col Color of coefficients added on the graph (eg, 'black'). If NULL (default), add no coefficients.
-#' @param diag Logical, whether display the correlation coefficients on the principal diagonal
-#' @param order "original" for original order (default).
-#' \cr "AOE" for the angular order of the eigenvectors.
-#' \cr "FPC" for the first principal component order.
-#' \cr "hclust" for the hierarchical clustering order.
-#' \cr "alphabet" for alphabetical order.
-#' @param col Vector, the color of glyphs. NULL=corrplot default. Jerry auto generates a default one if NULL.
-#' @param ... see \code{\link[corrplot]{corrplot}} for more parameters
-#' @return a list (r, p) r: a matrix representing the corrmap (p > sig.level, set to NA/blank), p: all raw p values
+#' @param x,y two sets of columns, evaluated by \code{\link{ez.colsel}}: each x is correlated with each y. NULL for both=all columns with each other
+#' @param cor.method "pearson" or "spearman"
+#' @param sig.level correlations with a larger p are treated as insig says. 1=show all
+#' @param insig what to do with these: "blank" (default) leaves them out, "pch" shows a cross, "p-value" shows p, "n" shows them as all others
+#' @param type which part of the matrix, "lower" (default, below the diagonal), "upper" or "full". With x or y it is always "full"
+#' @param method what to draw, "ellipse" (default), "circle", "square", "number", "pie", "shade" or "color". The area of circles and squares is the size of the correlation
+#' @param tl.col color of the names of the variables
+#' @param tl.cex size of the names. With tl.pos='n' a larger size gives a larger margin
+#' @param tl.pos where the names are: "lt" left and top (default for type "full"), "ld" left and diagonal (for "lower"), "td" top and diagonal (for "upper"), "d" diagonal, "n" none. NULL=the default for type
+#' @param tl.srt angle of the names in degrees
+#' @param addgrid.col color of the grid. NA=no grid. NULL=no grid for the methods color and shade, otherwise grey
+#' @param addCoef.col color of the correlations as numbers, eg, 'black'. NULL=no numbers
+#' @param diag whether to show the diagonal. With x or y nothing is left out
+#' @param order order of the variables, "original" (default), "AOE" (angle of the eigenvectors), "FPC" (first principal component), "hclust" (hierarchical clustering), "alphabet"
+#' @param col colors from -1 to 1. NULL=blue to red
+#' @param ... passed to \code{\link[corrplot]{corrplot}}
+#' @return a list, invisibly: r, the correlations, with NA where p > sig.level, and p, all p values
+#' @examples
+#' result = ez.corrmap(mtcars)
+#' result = ez.corrmap(mtcars, c("mpg","qsec"), c("wt","hp","disp"))
+#' @seealso \code{\link{ez.corrmatrix}} for a table, \code{\link{ez.scatterplots}}, \code{\link{ez.heatmap}}
 #' @export
 ez.corrmap = function(df,x=NULL,y=NULL,cor.method="pearson",sig.level=0.05,insig="blank",type="lower",
                      method="ellipse",tl.col="black",tl.cex=0.4,tl.pos=NULL,tl.srt=45,
@@ -368,7 +375,9 @@ ez.corrmap = function(df,x=NULL,y=NULL,cor.method="pearson",sig.level=0.05,insig
         M = corrmatrix$r
         p.mat = corrmatrix$P
     } else {
-        x = ez.selcol(df,x); y = ez.selcol(df,y)
+        x = ez.colsel(df,x); y = ez.colsel(df,y)
+        # two sets of columns have no half or diagonal that could be left out
+        type = 'full'; diag = TRUE
         # alpha level of confidence intervals, ci=FALSE raise an error
         corrmatrix = psych::corr.test(.cor.matrix(df[,x,drop=FALSE]), .cor.matrix(df[,y,drop=FALSE]), use = "pairwise", method=cor.method, adjust="none", alpha=.05, ci=TRUE)
         M = corrmatrix$r
@@ -379,7 +388,8 @@ ez.corrmap = function(df,x=NULL,y=NULL,cor.method="pearson",sig.level=0.05,insig
     # increase tl.cex a bit to gain some margins for the map when tl.pos='n'
     if (!is.null(tl.pos)) {if (tl.pos=='n' & tl.cex < 1) {tl.cex = 1.5}}
     # add grid is like a mask/cover over the map (??)
-    corrplot::corrplot(M, method = method, p.mat = p.mat, sig.level = sig.level,  insig = insig,
+    # a variable with itself has no p
+    corrplot::corrplot(M, method = method, p.mat = ifelse(is.na(p.mat) & !is.na(M), 0, p.mat), sig.level = sig.level,  insig = insig,
                        tl.col = tl.col, tl.cex = tl.cex, tl.pos = tl.pos,
                        order = order,
                        col = col, addgrid.col = addgrid.col, type=type, tl.srt=tl.srt, addCoef.col=addCoef.col, diag=diag, ...)
@@ -389,10 +399,15 @@ ez.corrmap = function(df,x=NULL,y=NULL,cor.method="pearson",sig.level=0.05,insig
     return(invisible(list(r=M,p=p.mat)))
 }
 
-#' rescale a vector to 0-1
+#' rescale numbers so that the largest is 1, and negative numbers are avoided
+#' @details First the minimum is subtracted, but only if it is negative. Then all is divided by the maximum. So positive numbers keep their ratio,
+#' and the smallest one does not become 0.
 #' @param x a vector
-#' @return if x is not numeric, return original x (unchanged)
-#' @note step 1: if there is negative value, x - min(x); step 2: x/max(x)
+#' @return the new vector. If x is not numeric, x itself
+#' @examples
+#' ez.rescale01(c(5,10))     # 0.5 1
+#' ez.rescale01(c(-5,10))    # 0 1
+#' @seealso \code{\link{ez.scale}} for z scores
 #' @export
 ez.rescale01 = function (x) {
     if (is.numeric(x)) {
@@ -403,17 +418,19 @@ ez.rescale01 = function (x) {
         if (min(x, na.rm=TRUE)<0) {x = x - min(x, na.rm=TRUE)}
         # scale all postive to max of 1
         if (max(x, na.rm=TRUE)!=0) {x = x/max(x, na.rm=TRUE)}
-        result = x
+        # not codes any more
+        result = .put.labels(x, NULL, ez.label.var(x))
     } else {
         result = x
     }
     return(result)
 }
 
-#' define a new coordinate system
+#' coordinate system of a radar plot, for ggplot2, with straight lines between the points
 #' @param theta variable mapped to the angle, "x" or "y"
-#' @param start offset of the starting point from 12 o'clock in radians
+#' @param start where the first variable starts, in radians from 12 o'clock
 #' @param direction 1, clockwise; -1, anticlockwise
+#' @seealso \code{\link{ez.radarmap}}, \code{\link[ggplot2]{coord_polar}}
 #' @export
 coord_radar = function (theta = "x", start = 0, direction = 1)
 {
@@ -426,21 +443,21 @@ coord_radar = function (theta = "x", start = 0, direction = 1)
             is_linear = function(coord) TRUE)
 }
 
-#' draw a radar plot
-#' @description variables/axes arranged in the shape of a radar map, scales are rescaled to 0-1
-#' \cr best works with multivariates
-#' @param df a data frame with a single variable as factor and all othere variables being numeric
-#' @param id column name as id in quotes ""
-#' @param stats perform stats (with NA removed) grouped by id, "mean", "median", "sd", "var", "none"; if "none", assume df already has summary stats
-#' @param line.width line width
-#' @param xangle angle to show the variable names
-#' @param text.size fontsize of variable names, if 0, no variable names shown
-#' @param facet if F show each id level separately; if T show all levels in one plot
-#' @param facet.text.size fontsize of id level names (only valid when facet=T)
-#' @param color color for different id levels, if NULL, remain the same for different id levels
-#' @param line.style linetype for different id levels, if NULL, remain the same for different id levels
-#' @return a ggplot object (+theme_apa() to get apa format plot)
-#' @note As a reminder, the returned ggplot object can be modified post-hoc
+#' radar plot: the mean of many variables for each group, around a circle
+#' @details Each variable is divided by its largest value first (\code{\link{ez.rescale01}}), so that all fit on one scale.
+#' @param df a data frame with one column for the groups, all others numeric
+#' @param id name of the column with the groups
+#' @param stats what to show for each group, NA is left out: "mean", "median", "sd", "var". "none" if df already has only one row for each group
+#' @param line.width width of the lines
+#' @param xangle angle of the names of the variables
+#' @param text.size relative size of the names of the variables, 0 to hide
+#' @param facet TRUE makes a separate plot for each group, FALSE puts all in one plot
+#' @param facet.text.size relative size of the names of the groups above the plots (only for facet=TRUE)
+#' @param color NULL makes all lines black, otherwise each group has its color
+#' @param line.style NULL makes all lines solid, any other value gives each group its line type
+#' @return a ggplot object
+#' @examples
+#' ez.radarmap(iris, "Species")
 #' @references \href{http://www.cmap.polytechnique.fr/~lepennec/R/Radar/RadarAndParallelPlots.html}{Erwan Le Pennec - CMAP}
 #' @export
 ez.radarmap = function(df, id, stats="mean", line.width=1, xangle=0, text.size=0.8, facet=FALSE, facet.text.size=1, color=id, line.style=NULL){
@@ -448,6 +465,7 @@ ez.radarmap = function(df, id, stats="mean", line.width=1, xangle=0, text.size=0
     # geom_polygon connects together, no fill
     # geom_line draw legend (the legend by polygon is hallow)
     .plot(substitute(df), df, {
+        !!.plot.factors(df, id)
         # 1) summarise
         !!(if (stats!='none') expr({
             df = dplyr::group_by(df, !!by) %>% dplyr::summarise(dplyr::across(dplyr::everything(), function(v) (!!sym(stats))(v, na.rm=TRUE)))
@@ -470,15 +488,22 @@ ez.radarmap = function(df, id, stats="mean", line.width=1, xangle=0, text.size=0
     })
 }
 
-#' visualize where all the NAs of a dataframe are
+#' show where a data frame has missing values, in two plots
+#' @details The first plot has the variables with the most missing values on the left. The second one has all rows and columns in their order. Also prints
+#' the number of missing values of each column.
 #' @param df data frame in wide format
-#' @param id a column name as id, will be shown as y axis, quoted "", eg, subject ID; if id not given, internally add row# as id
+#' @param id name of a column for the labels of the y axis, eg, subject ID. NULL=number of the row
 #' @param color color of missing values, eg, "red"
-#' @param xangle the x axis label angle, default=270 (vertical), suggests 330 if label is not too long
+#' @param xangle angle of the x axis labels, 270=vertical. 330 is good if the names are not too long
 #' @param basesize base font size
-#' @param xsize x axis label font relative size
-#' @param ysize y axis label font relative size
-#' @return a ggplot object (+theme_apa() to get apa format plot)
+#' @param xsize relative size of the x axis labels
+#' @param ysize relative size of the y axis labels
+#' @return the second plot, a ggplot object
+#' @examples
+#' \dontrun{
+#' ez.wherena(airquality)
+#' }
+#' @seealso \code{\link{ez.maxnp}} to choose variables with few missing values, \code{\link{ez.dropna}}, \code{\link{ez.colrm}}
 #' @export
 ez.wherena = function(df,id=NULL,color="red",xangle=270,basesize=9,xsize=1,ysize=1){
     .missmap(df)
@@ -521,20 +546,34 @@ ez.wherena = function(df,id=NULL,color="red",xangle=270,basesize=9,xsize=1,ysize
     legend(x=p*1.07, y=n*1.07, col=col, bty="n", xjust=1, legend=c("Missing", "Observed"), fill=col, horiz=TRUE)
 }
 
-#' plot count data
-#' @description plot count data, eg, ez.countplot(iris, 'Species'). See also \code{\link{ez.piechart}} \code{\link{ez.hist}}
+#' bar plot of counts and percentages of categorical variables
+#' @details For "x|z", the title has the p value of Fisher's exact test.
+#' @param df a data frame with a row for each case, eg, person
+#' \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format
 #' @param cmd like "x", c("x1", "x2", "x3"), "x|z", "x|z a" where x z a are all discrete.
-#' @param position so far can only be "stack", "fill", "both". ('dodge' not supported yet)
-#' @param alpha bar alpha value
+#' \cr "x": one bar, divided by the values of x
+#' \cr "x|z": a bar for each x, divided by z, and "x|z a" with a panel for each a
+#' \cr c("x1", "x2", "x3"): a bar for each of several variables with the same values, eg, answers of a questionnaire
+#' @param position "stack" for counts, "fill" for percentages (each bar is 100\%), "both" (default) for both plots, one above the other
+#' @param alpha transparency of the bars, 0-1
 #' @param title.size font size of the title
-#' @param n.size set to 0 to hide count/percentage
-#' @param n.angle 0, 45, 90, 180, 270
-#' @param n.type 1 = n for stack, pct for fill; 2 = pct for stack, n for fill; 3 = n (pct) for stack, pct (n) for fill; 4 = pct (n) for stack, n (pct) for fill
-#' @param width  the width of bar/bin itself
-#' @param facet  one of 'cols', 'rows', 'wrap'
+#' @param n.size font size of the counts and percentages, 0 to hide
+#' @param n.angle angle of this text
+#' @param n.type what this text shows for stack (and for fill): 1 = n (pct); 2 = pct (n); 3 = n and pct in parentheses (pct and n); 4 = pct and n in parentheses (n and pct)
+#' @param width  width of the bars
+#' @param facet  arrangement of the panels, one of 'cols', 'rows', 'wrap'
+#' @param ylab title of the axis of the counts. NULL=Count or Percentage
+#' @param xlab title of the axis of x. NULL=name of the variable
+#' @param zlab title of the legend. NULL=none, unless legend.size shows it
+#' @param legend.position legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+#' \cr         c(0,0) is the "bottom left" and c(1,1) the "top right"
 #' @inheritParams ez.barplot
-#' @return a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none), +theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
+#' @return a ggplot object (for position="both" nothing, the plots are only drawn), which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 #' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
+#' @examples
+#' ez.countplot(MASS::survey, 'Exer|Sex')
+#' ez.countplot(MASS::survey, 'Smoke', position='stack')
+#' @seealso \code{\link{ez.piechart}}, \code{\link{ez.hist}}, \code{\link{ez.fishers}}
 #' @export
 ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("Zhu"),alpha=1,title.size=20,n.size=5.5,n.angle=0,n.type=3,width=0.7,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),facet='cols',theme.apa=TRUE) {
     if (position=='both') {
@@ -543,36 +582,42 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
         return(ggmultiplot(plotlist=plots,cols=1))
     }
 
-    # "x1/x2/x3" or c("x1", "x2", "x3"), else "x|z" or "x|z a"
-    vars = .plot.vars(paste0(cmd,collapse='/'), 1:99, '[~|/ ]+')
     fisher = NULL ; panels = NULL
     if (!any(grepl('[~|]',cmd))) {
+        # c("x1", "x2", "x3") or "x1/x2/x3"
+        vars = vapply(unlist(strsplit(cmd,'/',fixed=TRUE)), function(one) .cmd(one,"x",df)$x, '', USE.NAMES=FALSE)
         x = quote(theKey); z = quote(theValue)
+        # the values of all variables, not only of the first one
+        lvls = lapply(df[vars], function(v) levels(if (is.factor(v)) v else factor(v)))
+        lvls = if (all(vapply(df[vars], is.numeric, NA))) as.character(sort(unique(unlist(df[vars])))) else unique(unlist(lvls))
         counts = expr({
+            df[!!vars] = lapply(df[!!vars], as.character)
             counts = tidyr::gather(df, 'theKey', 'theValue', dplyr::all_of(!!vars)) %>%
                 # keep factor order
                 ez.factorder('theKey', ord=!!(if (position=='fill') rev(vars) else vars)) %>%
-                ez.factorder('theValue', ord=levels(df[[!!vars[1]]])) %>%
+                ez.factorder('theValue', ord=!!lvls) %>%
                 ezR:::.count.pct(c('theKey','theValue'), 'theKey')
         })
         if (is.null(xlab)) xlab = ''
     } else {
-        vars = .plot.vars(cmd,2:3)
-        x = sym(vars[1]); z = sym(vars[2])
+        v = .cmd(cmd, c("x|z","x|z a"), df)
+        vars = v$vars; x = sym(v$x); z = sym(v$z)
         # percentage within x, and within the panel
-        counts = expr({counts = ezR:::.count.pct(df, !!vars, !!c(vars[-(1:2)],vars[1]))})
-        if (length(vars)==2) {
+        counts = expr({
+            !!.plot.factors(df, vars)
+            counts = ezR:::.count.pct(df, !!vars, !!c(v$a,v$x))
+        })
+        if (is.null(v$a)) {
             # only available for two factors
-            fisher = tryCatch(.p.text(fisher.test(ez.2factor(df[[vars[1]]]),ez.2factor(df[[vars[2]]]))$p.value), error=function(e) 'N.A.')
+            fisher = tryCatch(.p.text(fisher.test(ez.2factor(df[[v$x]]),ez.2factor(df[[v$z]]))$p.value), error=function(e) 'N.A.')
             fisher = sprintf(', p = %s (Fisher)', fisher)
         } else {
-            panels = .plot.facet(facet, sym(vars[3]))
+            panels = .plot.facet(facet, sym(v$a))
         }
     }
     stack = position=='stack'
     if (is.null(ylab)) ylab = if (stack) 'Count' else 'Percentage'
     text = sym((if (stack) c('n.str','pct.str','n.pct.str','pct.n.str') else c('pct.str','n.str','pct.n.str','n.pct.str'))[n.type])
-    if (!is.null(zlab) && legend.size[1]==0) legend.size[1] = 10    # change default legend title size 0
 
     .plot(substitute(df), df, {
         df = ez.dropna(df, !!vars)
@@ -587,34 +632,39 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
             !!(if (!stack) quote(scale_y_continuous(labels=scales::percent))) +
             !!(if (!stack) quote(coord_flip())) +
             !!panels +
-            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size) +
-            !!(if (theme.apa) expr(theme_apa(title.size=!!title.size)) else expr(theme(plot.title=element_text(size=!!title.size, face='bold')))) +
-            # hide axis (unnecessary for countplot)
-            !!(if (stack) quote(theme(axis.text.x=element_blank(), axis.ticks.x=element_blank())) else quote(theme(axis.text.y=element_blank(), axis.ticks.y=element_blank())))
+            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size, zlab) +
+            !!(if (theme.apa) expr(theme_apa(title.size=!!title.size)) else expr(theme(plot.title=element_text(size=!!title.size, face='bold'))))
     })
 }
 
-#' pie chart
-#' @param cmd a single col name
-#' @param start   offset of starting point from 12 o'clock in radians eg, pi/3
+#' pie chart of the counts and percentages of a categorical variable
+#' @param df a data frame with a row for each case, eg, person
+#' \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format
+#' @param cmd name of one column
+#' @param start   where the first piece starts, in radians from 12 o'clock, eg, pi/3
 #' @param direction   1, clockwise; -1, anticlockwise
-#' @param alpha pie alpha value
-#' @param n.size set to 0 to hide count/percentage
-#' @param n.type 1 = pct; 2 = n; 3 = pct (n); 4 = n (pct)
-#' @param n.angle 0, 45, 90, 180, 270
-#' @param ylab  y label
-#' @param xlab  x label
+#' @param alpha transparency of the pie, 0-1
+#' @param n.size font size of the counts and percentages, 0 to hide
+#' @param n.type what this text shows: 1 = pct; 2 = n; 3 = pct (n); 4 = n (pct)
+#' @param n.angle angle of this text
+#' @param ylab  title below the pie. ''=name of the variable
+#' @param xlab  title at the left of the pie
+#' @param zlab title of the legend. NULL=none, unless legend.size shows it
+#' @param legend.position legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+#' \cr         c(0,0) is the "bottom left" and c(1,1) the "top right"
 #' @inheritParams ez.barplot
-#' @return a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
-#' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
+#' @return a ggplot object
+#' @examples
+#' ez.piechart(MASS::survey, 'Exer')
+#' @seealso \code{\link{ez.countplot}}
 #' @export
-ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palette("Zhu"),alpha=1,n.size=5.5,n.type=3,n.angle=0,ylab='',xlab='',zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,theme.apa=TRUE) {
-    x = .plot.vars(cmd,1)
+ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palette("Zhu"),alpha=1,n.size=5.5,n.type=3,n.angle=0,ylab='',xlab='',zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),theme.apa=TRUE) {
+    x = .cmd(cmd, "x", df)$x
     text = sym(c('pct.str','n.str','pct.n.str','n.pct.str')[n.type])
-    if (!is.null(zlab) && legend.size[1]==0) legend.size[1] = 10    # change default legend title size 0
 
     .plot(substitute(df), df, {
         df = ez.dropna(df, !!x)
+        !!.plot.factors(df, x)
         counts = ezR:::.count.pct(df, !!x)
         ggplot(counts, aes(x='', y=n, fill=!!sym(x))) +
             geom_bar(position=position_fill(reverse=TRUE), stat='identity', alpha=!!alpha, width=1) +
@@ -624,7 +674,7 @@ ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palett
             labs(x=!!xlab, y=!!(if (ylab=='') x else ylab), fill=!!zlab) +
             ggtitle(paste0('N = ', nrow(df))) +
             coord_polar(theta='y', start=!!start, direction=!!direction) +
-            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size) +
+            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size, zlab) +
             !!(if (theme.apa) expr(theme_apa())) +
             # https://github.com/tidyverse/ggplot2/issues/2058
             # https://github.com/tidyverse/ggplot2/issues/2242
@@ -640,18 +690,24 @@ ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palett
     })
 }
 
-#' plot continous data
-#' @param x df or vector, if vector cmd ignored
-#' @param cmd like "x, x|z, x|z a" where x z a are all discrete
-#' @param bins  number of bins (alternatively pass bidwidth that depends on the scale of variable)
-#' @param density when true ignore bins, plot density (sort of smoothed histogram); when false plot normal histogram
-#' @param xline draw red line(s) on x axis, eg, 2.5 or c(2.5,4). NULL=mean(df[[xx]])
-#' @param alpha bar alpha value
-#' @param facet  one of 'cols', 'rows', 'wrap'
+#' histogram or density curve of a continuous variable, also for several groups
+#' @param x a data frame, or a vector (cmd is then ignored)
+#' @param cmd like "x", "x|z", "x|z a" where x is continuous, z (colors) and a (panels) are discrete
+#' @param bins  number of bars (or pass binwidth, the width of a bar in units of x)
+#' @param density TRUE draws a density curve (a smoothed histogram, bins is ignored), FALSE a histogram
+#' @param xline position of red vertical lines, eg, 2.5 or c(2.5,4). NULL=the mean. Only without groups
+#' @param alpha transparency, 0-1
+#' @param facet  arrangement of the panels, one of 'cols', 'rows', 'wrap'
 #' @param ... passed to \code{\link[ggplot2]{geom_histogram}} or \code{\link[ggplot2]{geom_density}}
+#' @param ylab title of the y axis. NULL=count or density
 #' @inheritParams ez.barplot
-#' @return a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
+#' @return a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 #' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
+#' @examples
+#' ez.hist(iris, "Sepal.Length", bins=20)
+#' ez.hist(iris, "Sepal.Length|Species", density=TRUE)
+#' ez.hist(iris$Sepal.Length, bins=20)
+#' @seealso \code{\link{ez.violinplot}}, \code{\link{ez.countplot}}, \code{\link{ez.vi}}
 #' @export
 ez.hist = function(x,cmd,bins=60,density=FALSE,xline=NULL,color='color',colors=ez.palette("Zhu"),alpha=0.5,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,facet='cols',theme.apa=TRUE,...) {
     data = substitute(x)
@@ -664,20 +720,19 @@ ez.hist = function(x,cmd,bins=60,density=FALSE,xline=NULL,color='color',colors=e
         data = rlang::call2('data.frame', !!!stats::setNames(list(data),cmd))
     }
 
-    # x, x|z, x|z a
-    vars = .plot.vars(cmd,1:3)
-    xx = vars[1]
-    z = if (length(vars)>1) sym(vars[2])
+    v = .cmd(cmd, c("x","x|z","x|z a"), df)
+    vars = v$vars; xx = v$x
+    z = if (!is.null(v$z)) sym(v$z)
     if (is.null(z)) {
         if (is.null(xline)) xline = mean(df[[xx]],na.rm=TRUE)
         legend.position = 'none'; zlab = NULL
     } else {
         xline = NULL
     }
-    if (!is.null(zlab) && legend.size[1]==0) legend.size[1] = 10    # change default legend title size 0
 
     .plot(data, df, {
         df = ez.dropna(df, !!vars)
+        !!.plot.factors(df, c(v$z,v$a))
         ggplot(df, aes(x=!!sym(xx), fill=!!z)) +
             !!(if (density) expr(geom_density(alpha=!!alpha, !!!list(...))) else expr(geom_histogram(alpha=!!alpha, bins=!!bins, !!!list(...)))) +
             !!(if (!is.null(z)) .plot.fill(color, colors)) +
@@ -685,8 +740,8 @@ ez.hist = function(x,cmd,bins=60,density=FALSE,xline=NULL,color='color',colors=e
             ggtitle(!!(if (is.null(z)) expr(sprintf('N = %d, M = %.2f', nrow(df), mean(df[[!!xx]]))) else quote(paste0('N = ', nrow(df))))) +
             !!(if (!is.null(xline)) expr(geom_vline(xintercept=!!xline, color='red'))) +
             !!(if (!is.null(xline)) expr(annotate('text', x=!!xline, y=0, label=!!sprintf('%.2f',xline)))) +
-            !!(if (length(vars)==3) .plot.facet(facet, sym(vars[3]))) +
-            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size) +
+            !!(if (!is.null(v$a)) .plot.facet(facet, sym(v$a))) +
+            !!.plot.legend(legend.position, legend.box, legend.direction, legend.size, zlab) +
             theme(axis.text.x=element_text(angle=!!xangle, vjust=!!vjust, hjust=!!hjust)) +
             !!(if (theme.apa) expr(theme_apa()))
     })

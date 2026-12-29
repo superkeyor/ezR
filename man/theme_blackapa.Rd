@@ -2,43 +2,33 @@
 % Please edit documentation in R/plot-theme.R
 \name{theme_blackapa}
 \alias{theme_blackapa}
-\title{A ggplot2 theme with no background and no gridlines}
+\title{black style for ggplot2, eg, for slides: as \code{\link{theme_apa}}, but grey on black}
 \usage{
 theme_blackapa(plot.box = TRUE, lab.size = 18, text.size = 16)
 }
 \arguments{
-\item{plot.box}{logical.  If \code{TRUE} a full box surrounds the plot area.  If \code{FALSE} only the x and y axis are shown.}
+\item{plot.box}{TRUE draws a box around the plot, FALSE only the x and y axis}
 
-\item{lab.size}{default 18}
+\item{lab.size}{font size of the axis titles. The title of the plot is 2 larger}
 
-\item{text.size}{default 16}
+\item{text.size}{font size of the axis texts}
 }
 \description{
-A ggplot2 theme with no background and no gridlines
+black style for ggplot2, eg, for slides: as \code{\link{theme_apa}}, but grey on black
+}
+\details{
+A theme cannot change the color of points, lines and bars. Give them a light color, eg, color='grey55'.
 }
 \examples{
-ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_black()
-dat <- data.frame(y = c(austres), time = time(austres))
-ggplot(dat, aes(time, y)) + scale_x_continuous() +
-    geom_line(color="lightblue", size=1) + theme_black()
-
-\dontrun{
-library(maps)
-crimes <- data.frame(state = tolower(rownames(USArrests)), USArrests)
-states_map <-map_data("state")
-
-ggplot(crimes, aes(map_id = state)) +
-    geom_map(aes(fill = Murder), map = states_map) +
-    expand_limits(x = states_map$long, y = states_map$lat) +
-    theme_black() +
-    scale_fill_gradient(low="grey10", high="white")
-}
+library(ggplot2)
+ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_blackapa()
+ggplot(mtcars, aes(wt, mpg)) + geom_point(color="lightblue") + theme_blackapa()
 }
 \references{
 \url{http://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
 }
 \seealso{
-\code{\link[ggplot2]{theme}}
+\code{\link{theme_blackapa_nosize}}, \code{\link{theme_apa}}, \code{\link[ggplot2]{theme}}
 }
 \author{
 Jon Lefcheck (\url{http://jonlefcheck.net}) Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}

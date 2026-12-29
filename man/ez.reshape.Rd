@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic.R
 \name{ez.reshape}
 \alias{ez.reshape}
-\title{reshape matrix}
+\title{change the number of rows and columns of a matrix, like reshape in matlab}
 \usage{
 ez.reshape(x, n, m)
 }
@@ -11,12 +11,15 @@ ez.reshape(x, n, m)
 
 \item{n}{number of rows}
 
-\item{m}{number of columns}
+\item{m}{number of columns, by default calculated from n and the size of x}
 }
 \value{
-ez.reshape(x, n, m) returns the n-by-m matrix whose elements are taken column-wise from x.
-\cr An error results if x does not have n*m elements. If m is missing, it will be calculated from n and the size of x.
+a matrix with n rows and m columns, filled column by column with the elements of x
+\cr An error if x does not have n*m elements
 }
 \description{
-reshape matrix
+change the number of rows and columns of a matrix, like reshape in matlab
+}
+\examples{
+ez.reshape(1:6, 2)    # 2 rows, 3 columns
 }

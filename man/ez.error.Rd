@@ -2,7 +2,7 @@
 % Please edit documentation in R/os.R
 \name{ez.error}
 \alias{ez.error}
-\title{alias of \code{\link{stop}}}
+\title{stop with an error message, same as \code{\link{stop}}, but without the call in the message}
 \usage{
 ez.error(..., call. = FALSE)
 }
@@ -12,5 +12,5 @@ ez.error(..., call. = FALSE)
 \item{call.}{whether the call is part of the error message}
 }
 \description{
-alias of \code{\link{stop}}
+stop with an error message, same as \code{\link{stop}}, but without the call in the message
 }

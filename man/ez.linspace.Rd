@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic.R
 \name{ez.linspace}
 \alias{ez.linspace}
-\title{linspace}
+\title{n equally spaced numbers from start to stop, like linspace in matlab}
 \usage{
 ez.linspace(start, stop, n)
 }
@@ -11,8 +11,17 @@ ez.linspace(start, stop, n)
 
 \item{stop}{the last number}
 
-\item{n}{number of points}
+\item{n}{how many numbers}
+}
+\value{
+a vector
 }
 \description{
-linspace
+n equally spaced numbers from start to stop, like linspace in matlab
+}
+\examples{
+ez.linspace(0, 1, 5)    # 0 0.25 0.5 0.75 1
+}
+\seealso{
+\code{\link{ez.range}}, which takes the step instead of how many numbers
 }

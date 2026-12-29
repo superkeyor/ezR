@@ -2,16 +2,23 @@
 % Please edit documentation in R/os.R
 \name{ez.debug}
 \alias{ez.debug}
-\title{debug mode on/off 1/0 T/F. NULL-> getOption('debug')}
+\title{switch debug mode on or off, or show it: whether \code{\link{ez.vx}} opens Excel}
 \usage{
 ez.debug(on = NULL)
 }
 \arguments{
-\item{on}{1/TRUE=on, 0/FALSE=off, NULL=return the current mode}
+\item{on}{1/TRUE=on, 0/FALSE=off, NULL=show the current mode}
 }
 \value{
-if mode=NULL, returns invisible T/F (unset=T in an interactive session). if mode=1/0, returns nothings
+for on=NULL, TRUE or FALSE, invisibly. Otherwise nothing
 }
 \description{
-debug mode on/off 1/0 T/F. NULL-> getOption('debug')
+switch debug mode on or off, or show it: whether \code{\link{ez.vx}} opens Excel
+}
+\details{
+Sets the option 'debug' until R is closed. If it was never set, debug mode is on in an interactive session and off in a script.
+}
+\examples{
+ez.debug(0)    # Excel does not open any more
+ez.debug()
 }

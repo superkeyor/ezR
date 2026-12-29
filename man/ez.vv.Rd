@@ -2,29 +2,32 @@
 % Please edit documentation in R/stats-view.R
 \name{ez.vv}
 \alias{ez.vv}
-\title{format a vector for easy manual copy/processing}
+\title{write a vector as text with quotes and commas, to copy into code}
 \usage{
 ez.vv(x, printn = Inf, order = "as", quote = NULL, print2scr = FALSE)
 }
 \arguments{
 \item{x}{a vector}
 
-\item{printn}{print first n and last n (useful for loooong vector). If 2n >= total length, print all. Inf=all}
+\item{printn}{only the first n and last n elements. Inf=all}
 
-\item{order}{vector order for printing out, 'as','az','za'}
+\item{order}{'as'=as it is, 'az' or 'za'=sorted}
 
-\item{quote}{TRUE/FALSE, whether add a quote around each element (switch for string or number). NULL = auto (F for numeric, T otherwise)}
+\item{quote}{whether to put quotes around each element. NULL=only if x is not numeric or logical. NA never gets quotes}
 
-\item{print2scr}{print the result}
+\item{print2scr}{print how many elements there are}
 }
 \value{
-the printout.
-\cr By default in R when you type a variable name, you get [1] "rs171440fwd" "rs1800497fwd"
-\cr now with this function you get 'rs171440fwd','rs1800497fwd','rs180043'
+the text
 }
 \description{
-vc (c(vv)), vi (view everything print out), vv (view format vector), vx (view excel), View (built-in).
+write a vector as text with quotes and commas, to copy into code
+}
+\examples{
+ez.vv(c("a","b"))            # 'a', 'b'
+ez.vv(1:20, printn=3)        # 1, 2, 3,..................,18, 19, 20
+ez.vv(names(iris), order='az')
 }
 \seealso{
-\code{\link{ez.print}} \code{\link{ez.pprint}}
+\code{\link{ez.vc}} with c() around it, \code{\link{ez.quoted}}
 }

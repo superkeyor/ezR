@@ -2,7 +2,7 @@
 % Please edit documentation in R/os.R
 \name{ez.path}
 \alias{ez.path}
-\title{user path like in Matlab}
+\title{list the attached packages in the order in which R searches them, like path in matlab, same as \code{\link{search}}}
 \usage{
 ez.path(...)
 }
@@ -10,5 +10,8 @@ ez.path(...)
 \item{...}{passed to \code{\link{search}}}
 }
 \description{
-alias of \code{\link{search}}
+list the attached packages in the order in which R searches them, like path in matlab, same as \code{\link{search}}
+}
+\seealso{
+\code{\link{ez.which}}, \code{\link{ez.env}} for the folder of the packages
 }

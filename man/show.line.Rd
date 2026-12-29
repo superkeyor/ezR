@@ -2,10 +2,13 @@
 % Please edit documentation in R/plot-theme.R
 \name{show.line}
 \alias{show.line}
-\title{show line}
+\title{draw all line types with their numbers, for line.style or lty}
 \usage{
 show.line()
 }
 \description{
-show line
+draw all line types with their numbers, for line.style or lty
+}
+\seealso{
+\code{\link{show.shape}}, \code{\link{show.color}}
 }

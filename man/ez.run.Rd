@@ -14,3 +14,6 @@ ez.run(cmd, ...)
 \description{
 run a command in the shell, wrapper of \code{\link{system}}
 }
+\examples{
+ez.run("echo hello")
+}

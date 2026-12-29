@@ -2,15 +2,25 @@
 % Please edit documentation in R/os.R
 \name{ez.esp}
 \alias{ez.esp}
-\title{eval sprintf}
+\title{run R code that is given as text, after filling in the values in braces}
 \usage{
 ez.esp(code, env = parent.frame())
 }
 \arguments{
-\item{code}{code as a string, values in braces are filled in by \code{\link{ez.sprintf}}}
+\item{code}{R code as text, values in braces are filled in as by \code{\link{ez.sprintf}}}
 
-\item{env}{where the code is evaluated}
+\item{env}{where the values are looked up and the code runs, by default where the function is called}
+}
+\value{
+the result of the code
 }
 \description{
-eval sprintf
+run R code that is given as text, after filling in the values in braces
+}
+\examples{
+name = "wt"
+ez.esp('mean(mtcars${name})')    # the same as mean(mtcars$wt)
+}
+\seealso{
+\code{\link{ez.eval}}
 }

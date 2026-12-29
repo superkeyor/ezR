@@ -43,15 +43,10 @@
     paste(deparse(e, width.cutoff=100), collapse='\n')
 }
 
-# the variables in a cmd like "y|x z a"
-.plot.vars = function(cmd, n, split='[~|, ]+') {
-    vars = strsplit(ez.trim(cmd), split)[[1]]
-    if (!length(vars) %in% n) stop(sprintf('cmd "%s" has %d variables, should be %s', cmd, length(vars), paste(unique(range(n)), collapse=' to ')))
-    vars
-}
-
 # pieces of code that several plots share
-.plot.legend = function(position, box, direction, size) {
+# title: of the legend. It is shown if there is one, also with the default size of 0
+.plot.legend = function(position, box, direction, size, title) {
+    if (!is.null(title) && size[1]==0) size[1] = 10
     inside = is.numeric(position)
     expr(theme(
         legend.position = !!(if (inside) 'inside' else position),
@@ -71,6 +66,18 @@
 .plot.facet = function(facet, var) {
     switch(facet, cols=expr(facet_grid(. ~ !!var)), rows=expr(facet_grid(!!var ~ .)), expr(facet_wrap(~ !!var)))
 }
+
+# groups stored as numbers, eg, 1 and 2, to factors: ggplot2 would treat them as a continuous scale. NULL if there are none
+.plot.factors = function(df, cols) {
+    cols = cols[vapply(df[cols], is.numeric, NA)]
+    if (length(cols)) expr({df = ez.2factor(df, !!unname(cols))})
+}
+
+# mean and standard error of y for each combination of the groups
+.plot.means = function(y, groups) expr({
+    means = dplyr::group_by(df, !!!syms(groups)) %>%
+        dplyr::summarise(avgAverage=mean(!!y), se=sd(!!y)/sqrt(dplyr::n()), .groups='drop')
+})
 
 # lower and upper end of the error bars
 .plot.errors = function(direction) {

@@ -2,16 +2,22 @@
 % Please edit documentation in R/os-file.R
 \name{ez.open}
 \alias{ez.open}
-\title{open a local file with default program (xlsx etc)}
+\title{open a file or folder with its default program, eg, xlsx in Excel}
 \usage{
 ez.open(path)
 }
 \arguments{
-\item{path}{path of the file}
+\item{path}{path of the file or folder}
 }
 \description{
-open a local file with default program (xlsx etc)
+open a file or folder with its default program, eg, xlsx in Excel
 }
-\note{
-\code{\link{browseURL}} does the same
+\examples{
+\dontrun{
+ez.open("result.xlsx")
+ez.open(".")    # the current folder in Finder or Explorer
+}
+}
+\seealso{
+\code{\link{browseURL}}, which also opens web pages
 }

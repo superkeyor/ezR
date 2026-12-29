@@ -2,7 +2,7 @@
 % Please edit documentation in R/frame.R
 \name{ez.reindex}
 \alias{ez.reindex}
-\title{reset the index of a data frame from 1...N}
+\title{number the rows of a data frame again from 1, eg, after rows were removed}
 \usage{
 ez.reindex(df)
 }
@@ -10,17 +10,16 @@ ez.reindex(df)
 \item{df}{a data frame}
 }
 \value{
-a new df
+a new data frame
 }
 \description{
-internally call row.names(df) <- NULL
+number the rows of a data frame again from 1, eg, after rows were removed
 }
 \examples{
-# occasionally, the index of a data frame could be broken, eg, after removing a row:
-# original row.names() is 1, 2, 3, then drop row 2
-# if not reindex, new index is 1, 3
-# if reindex, new index is 1, 2
+d = iris[c(1,3),]
+row.names(d)                # "1" "3"
+row.names(ez.reindex(d))    # "1" "2"
 }
 \seealso{
-\code{\link{ez.rnames}}
+\code{\link{ez.rownames}}
 }

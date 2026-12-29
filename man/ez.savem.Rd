@@ -3,46 +3,31 @@
 \name{ez.savem}
 \alias{ez.savem}
 \alias{ez.writem}
-\title{writes .mat files for exporting data to be used with Matlab, more similar to matlab save() syntax}
+\title{save variables to a mat file for matlab, wrapper of R.matlab::writeMat}
 \usage{
 ez.savem(vars, path)
 
 ez.writem(vars, path)
 }
 \arguments{
-\item{vars}{character vector containing a comma separated listing of
-variables to be saved in the matfile. The variables have to exist in the
-environment where the function was called from. eg. 'var1,var2,   var3' with or without (extra) space}
+\item{vars}{the names of the variables as one text, separated by commas, eg, 'var1, var2, var3'. They must exist where the function is called}
 
-\item{path}{file name, a character string, with or without '.mat'}
+\item{path}{path of the file, with or without '.mat'}
 }
 \description{
-Writes .mat files for exporting data to be used with Matlab, more similar to matlab save() syntax
-\cr
-\cr seems column in a data frame should be atomic if factor does not work well.
-\cr Writes .mat files to store R session data using the R.matlab package and
-\cr takes care that logicals and atomic vectors are saved properly: currently,
-\cr R.matlab does not write logicals and atomic vectors (not 1D arrays/ matrices)
-\cr in a way that they can be opened properly in Matlab (logicals will not be
-\cr stored and atomic vectors will be transposed in the Matlab session - but they
-\cr appear untransposed when read back from the .mat file into R using
-\cr R.matlab::readMat()). This function is a convenient wrapper for
-\cr R.matlab::writeMat() that stores logicals as 0 / 1 and that transposes atomic
-\cr vectors when saving the matfile.
+save variables to a mat file for matlab, wrapper of R.matlab::writeMat
+}
+\details{
+Logicals are saved as 0/1, and vectors as 1 x n, because R.matlab alone does not save them so that matlab can open them properly.
+A column of a data frame that is a factor may not work well, convert it to text or numbers before.
 }
 \examples{
-A       <- matrix(c(2,3,4,2, 1,1,2,6, 8,3,9,7), 3, 4, byrow = TRUE)
-b       <- c(3, 5, 1, 9, 18, 2) # atomic vector 1x6
-cc      <- array(b, c(1, length(b))) # array vector 1x6
-dd      <- t(cc) # array vector 6x1
-myChar  <- c("from", "R", "to", "Matlab")
-bool    <- TRUE # logical
-k       <- FALSE
-l       <- FALSE
-file      <- "mytestmat"
-vars    <- "A, b, cc, dd, myChar, bool, k, l"
-ez.savem(vars, file)
-unlink(paste(file, ".mat", sep = ""))
+A = matrix(c(2,3,4,2, 1,1,2,6, 8,3,9,7), 3, 4, byrow=TRUE)
+b = c(3, 5, 1, 9, 18, 2)        # vector, saved as 1x6
+words = c("from", "R", "to", "Matlab")
+bool = TRUE
+file = tempfile(fileext=".mat")
+ez.savem("A, b, words, bool", file)
 }
 \author{
 Christoph Schmidt <christoph.schmidt@med.uni-jena.de>

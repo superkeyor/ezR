@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.corrmap}
 \alias{ez.corrmap}
-\title{plot a correlation matrix map}
+\title{plot the correlations of all columns, or between two sets of columns, wrapper of \code{\link[corrplot]{corrplot}}}
 \usage{
 ez.corrmap(
   df,
@@ -28,47 +28,51 @@ ez.corrmap(
 \arguments{
 \item{df}{data frame in wide format, should be all numeric}
 
-\item{x}{cols in df, Both x y should be specified or be NULL. when specified, calculate correlation between cols x and cols y, get an asymmetric correlation matrix}
+\item{x, y}{two sets of columns, evaluated by \code{\link{ez.colsel}}: each x is correlated with each y. NULL for both=all columns with each other}
 
-\item{y}{cols in df}
+\item{cor.method}{"pearson" or "spearman"}
 
-\item{cor.method}{"pearson" or "spearman", pairwise deletion for NA}
+\item{sig.level}{correlations with a larger p are treated as insig says. 1=show all}
 
-\item{sig.level}{sig.level. make it 1 to essentially ignore param insig}
+\item{insig}{what to do with these: "blank" (default) leaves them out, "pch" shows a cross, "p-value" shows p, "n" shows them as all others}
 
-\item{insig}{how to treat insig values, one of "pch"(show x, corrplot default),"p-value","blank", "n"(no change, as is)}
+\item{type}{which part of the matrix, "lower" (default, below the diagonal), "upper" or "full". With x or y it is always "full"}
 
-\item{type}{Character, "full" (default), "upper" or "lower", display full matrix, lower triangular or upper triangular matrix.}
+\item{method}{what to draw, "ellipse" (default), "circle", "square", "number", "pie", "shade" or "color". The area of circles and squares is the size of the correlation}
 
-\item{method}{"circle", "square", "ellipse", "number", "pie", "shade" and "color". The areas of circles or squares show the absolute value of corresponding correlation coefficients. "color" = same areas}
+\item{tl.col}{color of the names of the variables}
 
-\item{tl.col}{color of text label}
+\item{tl.cex}{size of the names. With tl.pos='n' a larger size gives a larger margin}
 
-\item{tl.cex}{size of text label (can still be increased to gain some margins for the map when tl.pos='n')}
+\item{tl.pos}{where the names are: "lt" left and top (default for type "full"), "ld" left and diagonal (for "lower"), "td" top and diagonal (for "upper"), "d" diagonal, "n" none. NULL=the default for type}
 
-\item{tl.pos}{'n' for no text label. NULL=corrplot default=auto(??). Character or logical, position of text labels. If character, it must be one of "lt", "ld", "td", "d" or "n". "lt"(default if type=="full") means left and top, "ld"(default if type=="lower") means left and diagonal, "td"(default if type=="upper") means top and diagonal(near), "d" means diagonal, "n" means don't add textlabel.}
+\item{tl.srt}{angle of the names in degrees}
 
-\item{tl.srt}{Numeric, for text label string rotation in degrees.}
+\item{addgrid.col}{color of the grid. NA=no grid. NULL=no grid for the methods color and shade, otherwise grey}
 
-\item{addgrid.col}{grid color. The color of the grid. If NA, don't add grid. If NULL the default value is chosen. The default value depends on method, if method is color or shade, the color of the grid is NA, that is, not draw grid; otherwise "grey".}
+\item{addCoef.col}{color of the correlations as numbers, eg, 'black'. NULL=no numbers}
 
-\item{addCoef.col}{Color of coefficients added on the graph (eg, 'black'). If NULL (default), add no coefficients.}
+\item{diag}{whether to show the diagonal. With x or y nothing is left out}
 
-\item{diag}{Logical, whether display the correlation coefficients on the principal diagonal}
+\item{order}{order of the variables, "original" (default), "AOE" (angle of the eigenvectors), "FPC" (first principal component), "hclust" (hierarchical clustering), "alphabet"}
 
-\item{order}{"original" for original order (default).
-\cr "AOE" for the angular order of the eigenvectors.
-\cr "FPC" for the first principal component order.
-\cr "hclust" for the hierarchical clustering order.
-\cr "alphabet" for alphabetical order.}
+\item{col}{colors from -1 to 1. NULL=blue to red}
 
-\item{col}{Vector, the color of glyphs. NULL=corrplot default. Jerry auto generates a default one if NULL.}
-
-\item{...}{see \code{\link[corrplot]{corrplot}} for more parameters}
+\item{...}{passed to \code{\link[corrplot]{corrplot}}}
 }
 \value{
-a list (r, p) r: a matrix representing the corrmap (p > sig.level, set to NA/blank), p: all raw p values
+a list, invisibly: r, the correlations, with NA where p > sig.level, and p, all p values
 }
 \description{
-a wrapper of \code{\link[corrplot]{corrplot}}; the correlation and p values are calculated with \code{\link[Hmisc]{rcorr}}, in which Missing values are deleted in pairs rather than deleting all rows of x having any missing variables
+plot the correlations of all columns, or between two sets of columns, wrapper of \code{\link[corrplot]{corrplot}}
+}
+\details{
+Missing values are left out for each pair of columns (pairwise deletion). p values are not corrected for the number of correlations.
+}
+\examples{
+result = ez.corrmap(mtcars)
+result = ez.corrmap(mtcars, c("mpg","qsec"), c("wt","hp","disp"))
+}
+\seealso{
+\code{\link{ez.corrmatrix}} for a table, \code{\link{ez.scatterplots}}, \code{\link{ez.heatmap}}
 }

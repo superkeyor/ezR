@@ -2,31 +2,26 @@
 % Please edit documentation in R/stats.R
 \name{ez.se}
 \alias{ez.se}
-\alias{ez.sd}
-\title{standard error of mean}
+\title{standard error of the mean, without missing values}
 \usage{
 ez.se(x)
-
-ez.sd(...)
 }
 \arguments{
-\item{x}{a vector}
-
-\item{...}{not used}
+\item{x}{a vector of numbers}
+}
+\value{
+a number
 }
 \description{
-standard error of mean
+standard error of the mean, without missing values
 }
-\note{
-\cr na will be omitted before calculation, the formula is sqrt(var(x,na.rm=TRUE)/length(na.omit(x))) (equivalent to sd(x,na.rm=TRUE)/sqrt(length(na.omit(x))))
-\cr
-\cr \code{\link[stats]{sd}}, standard deviation (sigma or sd, s) is simply the (positive) square root of the variance (sigma^2, or s^2), \code{\link[stats]{var}}. Both sd(), var() use denominator n - 1, which gives an unbiased estimator of the (co)variance for i.i.d. observations.
-\cr
-\cr se = sd/sqrt(n). see https://www.statsdirect.com/help/basic_descriptive_statistics/standard_deviation.htm
-\cr
-\cr I wrote ez.se, ez.sd = \code{\link[stats]{sd}}
-\cr
-\cr\cr For zscore, (x-mean(x,na.rm=T))/sd(x,na.rm=T), or use \code{\link{ez.scale}}(x,center=TRUE,scale=TRUE) demean: ez.scale(x,center=TRUE,scale=FALSE). (ez.scale() auto NA ignored/returned in place. )
-\cr z-scores indeed have a mean of zero and a standard deviation of 1. Other than that, however, z-scores follow the exact same distribution as original scores. That is, standardizing scores doesn't make their distribution more or less "normal" in any way.
-see https://www.spss-tutorials.com/z-scores-what-and-why/
+\details{
+sd/sqrt(n), where n is the number of values that are not missing.
+\cr See https://www.statsdirect.com/help/basic_descriptive_statistics/standard_deviation.htm
+}
+\examples{
+ez.se(c(1,2,3,4,NA))    # 0.6454972
+}
+\seealso{
+\code{\link{ez.sd}} for the standard deviation, \code{\link{ez.scale}} for z scores
 }

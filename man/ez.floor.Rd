@@ -2,10 +2,10 @@
 % Please edit documentation in R/basic.R
 \name{ez.floor}
 \alias{ez.floor}
-\title{alias of \code{\link{floor}}}
+\title{round down to the next integer, same as \code{\link{floor}}}
 \usage{
 ez.floor()
 }
 \description{
-alias of \code{\link{floor}}
+round down to the next integer, same as \code{\link{floor}}
 }

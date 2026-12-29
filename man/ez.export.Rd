@@ -2,29 +2,31 @@
 % Please edit documentation in R/plot-device.R
 \name{ez.export}
 \alias{ez.export}
-\title{wrapper of \code{\link{dev.copy2pdf}}}
+\title{save the plot on the screen as a pdf file, wrapper of \code{\link{dev.copy2pdf}}}
 \usage{
 ez.export(path = "RPlot.pdf", width = 11, height = 8.5, ...)
 }
 \arguments{
 \item{path}{name of the pdf file}
 
-\item{width}{width in inches}
+\item{width}{width in inches. The default is US letter in landscape. A4 is 11.7 x 8.3}
 
 \item{height}{height in inches}
 
 \item{...}{passed to \code{\link{dev.copy2pdf}}}
 }
 \description{
-wrapper of \code{\link{dev.copy2pdf}}
+save the plot on the screen as a pdf file, wrapper of \code{\link{dev.copy2pdf}}
 }
-\note{
-internally also use \code{\link[extrafont]{embed_fonts}} to embed fonts
+\details{
+The fonts are embedded in the file if Ghostscript is installed, so that it looks the same on other computers.
 }
 \examples{
-# A4:     width 7(inches) height = 5
-# Letter: 8.5 x 11 (portrait default ie, 11 x 8.5)
+\dontrun{
+ez.barplot(iris, "Sepal.Length|Species")
+ez.export("barplot.pdf", width=7, height=5)
+}
 }
 \seealso{
-\code{\link{pdf}} \code{\link{ez.pdfon}} \code{\link{ez.pdfoff}}
+\code{\link{ez.pdfon}} to save without showing the plot, \code{\link[extrafont]{embed_fonts}}
 }

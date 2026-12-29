@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot-device.R
 \name{ez.pdfoff}
 \alias{ez.pdfoff}
-\title{wrapper of \code{\link{dev.off}}}
+\title{finish the pdf file that was started with \code{\link{ez.pdfon}}, same as \code{\link{dev.off}}}
 \usage{
 ez.pdfoff(...)
 }
@@ -10,15 +10,8 @@ ez.pdfoff(...)
 \item{...}{passed to \code{\link{dev.off}}}
 }
 \description{
-wrapper of \code{\link{dev.off}}
-}
-\note{
-additionally one can use \code{\link[extrafont]{embed_fonts}} to embed fonts after dev.off()
-}
-\examples{
-# A4:     width 7(inches) height = 5
-# Letter: 8.5 x 11
+finish the pdf file that was started with \code{\link{ez.pdfon}}, same as \code{\link{dev.off}}
 }
 \seealso{
-\code{\link{ez.export}} \code{\link{ez.pdfon}}
+\code{\link{ez.pdfon}}, \code{\link{ez.export}}
 }

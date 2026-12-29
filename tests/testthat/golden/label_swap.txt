@@ -1,3 +1,0 @@
-list(sex = list(label = "Sex of person", value.labels = c(male = 1, 
-female = 2)), score = NULL, grp = list(levels = c("a", "b", "c"
-), class = "factor"))

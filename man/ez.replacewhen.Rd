@@ -2,32 +2,29 @@
 % Please edit documentation in R/frame-recode.R
 \name{ez.replacewhen}
 \alias{ez.replacewhen}
-\title{replace when}
+\title{change values in the rows that fit a condition, eg, all with a certain id}
 \usage{
 ez.replacewhen(df, print2scr = TRUE, ...)
 }
 \arguments{
-\item{df}{df}
+\item{df}{a data frame}
 
-\item{print2scr}{print what is done}
+\item{print2scr}{print what is replaced}
 
-\item{...}{pt_num=1220,baby_num=3,baby_name='Bennnnnnn',the first element is used as condition to pinpoint the row(s) (multiple matched rows allowed), the rest as cols to be replaced. Quotes around col names are optional, 'pt_num'=1220.}
+\item{...}{name=value pairs. The first one says which rows, the others are the columns to change there with their new values. Write numbers without quotes}
 }
 \value{
-a new df
+a new data frame, invisibly
 }
 \description{
-replace a df: eg, when pt_num=1220, let baby_num=3,baby_name='Bennnnnnn'
-\cr keep data type whenever possible, var label and value labels are also kept, but notice that value labels might be incomplete because of the insertion of new unlabelled value
+change values in the rows that fit a condition, eg, all with a certain id
 }
 \details{
-smilar to \code{\link{ez.recode}}num->num (if get replaced with another num), numeric->char (if get replaced with a char), char->char, factor->factor (factor internally converted to char then back to factor)
-\cr wrapper of df[[col]][theRow] = new
-\cr df[theRow,col]=new  # this syntax works also, but df[145:146,2,drop=F]=4 says unused arg drop=F
-\cr whether the number in pt_num=1220 should be quoted or not, see \code{\link{ez.replace}} for comparison logic details. The conclusion is: alawys better to not quote numbers.
+The type of a column and its labels are kept as in \code{\link{ez.replace}}.
 }
 \examples{
-df=ez.replacewhen(nicu,pt_num=1220,baby_num=3,baby_name='Ben')
+d = data.frame(id=1:3, age=c(20,30,40), name=c("Al","Bo","Cy"))
+d = ez.replacewhen(d, id=2, age=31, name='Ben')    # in the row with id 2: age becomes 31, name Ben
 }
 \seealso{
 \code{\link{ez.replace}}

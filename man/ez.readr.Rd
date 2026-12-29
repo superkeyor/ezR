@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.readr}
 \alias{ez.readr}
-\title{read a rds file which contains only one obj}
+\title{read the R object in an rds file, same as \code{\link{readRDS}}}
 \usage{
 ez.readr(path, ...)
 }
@@ -11,10 +11,12 @@ ez.readr(path, ...)
 
 \item{...}{passed to \code{\link{readRDS}}}
 }
-\description{
-read a rds file which contains only one obj
+\value{
+the object. Assign it: obj = ez.readr(path)
 }
-\note{
-alias of \code{\link{readRDS}}
-\cr obj = ez.readr(path)
+\description{
+read the R object in an rds file, same as \code{\link{readRDS}}
+}
+\seealso{
+\code{\link{ez.saver}}
 }

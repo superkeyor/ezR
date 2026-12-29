@@ -2,22 +2,31 @@
 % Please edit documentation in R/stats.R
 \name{ez.p.apa}
 \alias{ez.p.apa}
-\title{format p value according to apa for report}
+\title{format p values for a report in APA style}
 \usage{
 ez.p.apa(p, prefix = 0, pe = FALSE, digits = 3)
 }
 \arguments{
-\item{p}{numeric vector}
+\item{p}{a vector of p values}
 
-\item{prefix}{-1,0,1,2,9}
+\item{prefix}{how to write them, eg, for .00001, .0005, .003, .2:
+\cr 0: < .0001, < .001, .003, .200
+\cr 1: < .0001, < .001, = .003, = .200
+\cr 2: p < .0001, p < .001, p = .003, p = .200
+\cr -1: ****, ***, **, ns (and * for p < .05)
+\cr 9: 1.000e-05, 5.000e-04, .003, .2, the numbers as they are. pe is ignored}
 
-\item{pe}{affects only p < .0001 or < .001. if T, would be sth like 3.14e-04; otherwise < .0001 or < .001}
+\item{pe}{how to write p < .001: FALSE as < .001 or < .0001, TRUE as a number like 5.00e-04}
 
-\item{digits}{3 or 2 decimal places}
+\item{digits}{3 or 2 decimal places. p < .005 and p close to .05 always get 3}
 }
 \value{
-character vector prefix -1 (****,***,**,*,ns); 0 (< .0001, < .001, .003, .2); 1 (< .0001, < .001, = .003, = .02); 2 (p < .0001, < .001, p = .003, p = .02); 9 (.2e if <.001, raw value--ignore pe=T/F)
+a vector of text
 }
 \description{
-format p value according to apa for report
+format p values for a report in APA style
+}
+\examples{
+ez.p.apa(c(.00001,.003,.2), prefix=2)              # "p < .0001" "p = .003" "p = .200"
+ez.p.apa(c(.00001,.003,.2), prefix=2, digits=2)    # "p < .0001" "p = .003" "p = .20"
 }

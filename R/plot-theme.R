@@ -1,11 +1,14 @@
 # themes, fonts, colors, shapes
 
-#' creat shorthand for Times New Roman cross-platform
+#' name of the font Times New Roman, in the way that this system needs it
+#' @examples
+#' RMN
 #' @export
 # from https://github.com/trinker/plotflow/
 RMN = ifelse(Sys.info()["sysname"]=="Windows", windowsFont("Times New Roman"), "Times New Roman")
 
-#' show shape
+#' draw all point shapes with their numbers, for point.shape or pch
+#' @seealso \code{\link{show.line}}, \code{\link{show.color}}
 #' @export
 show.shape = function(){
     # http://www.sthda.com/english/wiki/r-plot-pch-symbols-the-different-point-shapes-available-in-r
@@ -24,7 +27,8 @@ show.shape = function(){
     par(mar=opar$mar,font=opar$font)
 }
 
-#' show line
+#' draw all line types with their numbers, for line.style or lty
+#' @seealso \code{\link{show.shape}}, \code{\link{show.color}}
 #' @export
 show.line = function(){
     print(ez.sprintf('
@@ -51,12 +55,14 @@ show.line = function(){
     text(0, 6, "6. 'twodash'" ,  adj=c(0,.5))
 }
 
-#' show color
-#' @param x color vector to show, if not provided, show all colors in ez.palette
-#' @param name display name for the color v (optional)
-#' @param label T/F display actual color code for each v
+#' draw colors with their codes, or tips on colors and all palettes of \code{\link{ez.palette}}
+#' @param x a vector of colors. Leave it out for the tips and all palettes
+#' @param name title to show in the middle (optional)
+#' @param label whether to show the code of each color
 #' @examples
-#' # show.color(ez.palette('Zhu'),'Current') show.color("#89DAF7")
+#' show.color(ez.palette('Zhu'), 'Zhu')
+#' show.color("#89DAF7")
+#' @seealso \code{\link{ez.palette}}, \code{\link{show.shape}}, \code{\link{show.line}}
 #' @export
 show.color = function(x,name,label=TRUE){
     if (!missing(x)) {
@@ -95,50 +101,34 @@ show.color = function(x,name,label=TRUE){
 
         # Finally, ez.palette for my own color collections!
         # note the "n" scale_fill_gradientn
-        p + scale_fill_gradientn(colors=ez.palette("matlabcolor2",nn=100))
+        p + scale_fill_gradientn(colors=ez.palette("matlab2",nn=100))
     '))
 
     print(ez.palette())
     return(invisible(NULL))
 }
 
-#' palette generator
-#' @param name Name of desired palette. To see all colors, call ez.palette() with no parameter.
-#' @param n Number of colors desired. Unfortunately most palettes now only
-#'   have 4 or 5 colors. But hopefully we'll add more palettes soon. All color
-#'   schemes are derived from the most excellent Tumblr blog:
-#'   \href{http://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes}.
-#'   If omitted, uses all colors
-#' @param type Either "continuous" or "discrete". Use continuous if you want
-#'   to automatically interpolate between colors
-#' @param nn For a few palettes that natively support color interpolatation. See example below.
-#' @return A vector of colors. To see the colors, call show.color()
+#' colors of a palette, or a picture of all palettes
+#' @details Palettes: Zhu (default in the plots of ezR), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
+#' Paired, Dark2, Accent), and those of \href{http://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes} (Royal1, Zissou1, etc).
+#' @param name name of the palette. Leave it out to draw all palettes with their names
+#' @param n number of colors, all if left out. Most palettes have 4 to 12
+#' @param type "discrete" takes the first n colors, "continuous" mixes new ones between them, for more colors than there are in the palette
+#' @param nn number of colors for matlab1, matlab2 and ggplot2, which have any number of colors. Leave out n and type for these
+#' @return a vector of colors. Without name, the names of the palettes
 #' @examples
-#' ez.palette("Royal1")
-#' ez.palette("GrandBudapest1")
-#' ez.palette("Cavalcanti1")
-#' ez.palette("Cavalcanti1", 3)
+#' ez.palette("Zhu", 3)
 #' show.color(ez.palette("Cavalcanti1", 3))
+#' ez.palette('ggplot2', nn=10)
 #'
-#' # If you need more colours than normally found in a palette, you
-#' # can use a continuous palette to interpolate between existing
-#' # colours
-#' pal <- ez.palette(name = "Zissou1", 21, type = "continuous")
-#' image(volcano, col = pal)
+#' # more colors than there are in the palette
+#' image(volcano, col=ez.palette("Zissou1", 21, type="continuous"))
+#' image(volcano, col=ez.palette('matlab1', nn=100))
 #'
-#' ez.palette('matlabcolor',nn=100)  # do not specify n and type
-#' ez.palette('matlabcolor2',nn=100)
-#' ez.palette('ggcolor',nn=10)
-#' rep(ez.palette('ggcolor',nn=10),2)
-#'
-#' # in action
-#' qplot(Sepal.Length,
-#'       Petal.Length,
-#'       data = iris,
-#'       color = Species,
-#'       size = Petal.Width)+
-#' theme_bw()+
-#' scale_color_manual(values = ez.palette("GrandBudapest1",3))
+#' # in a plot of ezR
+#' ez.barplot(iris, "Sepal.Length|Species", colors=ez.palette("GrandBudapest1"))
+#' # in a plot of ggplot2: + scale_color_manual(values=ez.palette("GrandBudapest1", 3))
+#' @seealso \code{\link{show.color}}
 #' @export
 ez.palette = function(name, n, type = c("discrete", "continuous"), nn=10){
     # codes modified from https://github.com/karthik/wesanderson/blob/master/R/colors.R
@@ -224,13 +214,13 @@ ez.palette = function(name, n, type = c("discrete", "continuous"), nn=10){
     # structure(out, class = "palette", name = name)
 }
 
-#' calculate reverse color given an opacity
-#' @param fore top layer color in c(r,g,b) or #hex
-#' @param opacity 0...1
-#' @param back bottom layer color in c(r,g,b) or #hex default white background
-#' @return A vector of colors. To see the colors, call show.color()
+#' find the color that looks like fore, if it is drawn transparent over another color
+#' @param fore the color to look like, as c(r,g,b) with 0-255, a name or #hex
+#' @param opacity 0-1, how opaque the new color is drawn
+#' @param back the color behind it, as c(r,g,b), a name or #hex, white by default
+#' @return a color. Not exact if no such color exists, eg, for a dark fore on white with a low opacity
 #' @examples
-#' # ('#89DAF7')
+#' color.reverse('#89DAF7')    # "#13B5EF" with opacity 0.5 on white looks like #89DAF7
 #' @export
 color.reverse = function(fore,opacity=0.5,back=c(255,255,255)){
     # https://graphicdesign.stackexchange.com/a/113050/172669
@@ -244,20 +234,16 @@ color.reverse = function(fore,opacity=0.5,back=c(255,255,255)){
     return(rgb(res[1],res[2],res[3],maxColorValue=255))
 }
 
-#' convert colors to grey/grayscale so that you can see how your plot will look after photocopying or printing to a non-color printer
-#' @param color vector of any of the three kind of R colors, i.e., either a color name (an element of colors()), a hexadecimal string of the form "#rrggbb" or "#rrggbbaa" (see rgb), or an integer i meaning palette()[i]. Non-string values are coerced to integer.
-#' @return A vector of colors (greys) corresponding to the input colors.
-#' @note Converts colors to greyscale using the formula grey = 0.3*red + 0.59*green + 0.11*blue. This allows you to see how your color plot will approximately look when printed on a non-color printer or photocopied.
+#' convert colors to grey, to see how a plot looks when it is printed in black and white
+#' @param color a vector of colors: names, #hex, or numbers in palette()
+#' @return a vector of greys
+#' @note grey = 0.3*red + 0.59*green + 0.11*blue
 #' @examples
-#' par(mfcol=c(2,2))
-#' tmp <- 1:3
-#' names(tmp) <- c('red','green','blue')
-#'
-#' barplot(tmp, col=c('red','green','blue'))
-#' barplot(tmp, col=ColToGrey(c('red','green','blue')))
-#'
-#' barplot(tmp, col=c('red','#008100','#3636ff'))
-#' barplot(tmp, col=ColToGrey(c('red','#008100','#3636ff')))
+#' col2grey(c('red','green','blue'))
+#' par(mfcol=c(1,2))
+#' barplot(1:3, col=c('red','green','blue'))
+#' barplot(1:3, col=col2grey(c('red','green','blue')))
+#' par(mfcol=c(1,1))
 #' @export
 col2grey = function(color){
     # https://github.com/cran/DescTools/blob/master/R/DescTools.r
@@ -270,35 +256,24 @@ col2grey = function(color){
 #' @export
 col2gray = col2grey
 
-#' open Help Pages for ggplot2
-#' @description Open Help Pages for ggplot2
-#'
-#' \code{gghelp} - Open Hadely Wickham's ggplot2
-#' \href{https://ggplot2.tidyverse.org/reference/}{web page}.
-#' @param fun string, A particular ggplot function to reference.  Default is the index
-#' page.
-#' @return Opens a help web page.
+#' open help for ggplot2 in the browser: the reference, or the Cookbook for R
+#' @description gghelp opens the \href{https://ggplot2.tidyverse.org/reference/}{reference of ggplot2},
+#' ggcook the pages on plots of the \href{http://www.cookbook-r.com/Graphs/}{Cookbook for R}.
+#' @param fun name of a ggplot2 function, in quotes. Leave it out for the list of all
 #' @examples
 #' \dontrun{
 #' gghelp()
 #' gghelp("theme")
 #' ggcook()
 #' }
-#' @seealso \code{\link[utils]{browseURL}}
 #' @author \href{https://github.com/trinker/plotflow}{trinker/plotflow}
-#' @rdname help
 #' @export
 gghelp = function(fun) {
     if(missing(fun)) fun = "" else fun = paste0(fun, ".html")
     browseURL(sprintf("https://ggplot2.tidyverse.org/reference/%s", fun))
 }
 
-#' open Help Pages for ggplot2
-#' @description Open Help Pages for ggplot2
-#'
-#' \code{ggcook} - Open Winston Chang's ggplot2
-#' \href{http://www.cookbook-r.com/Graphs/}{Cookbook for R page}.
-#' @rdname help
+#' @rdname gghelp
 #' @export
 ggcook = function() {
     ## browseURL("http://www.cookbook-r.com/Graphs/#graphs-with-ggplot2")
@@ -338,53 +313,48 @@ ggcook = function() {
     )
 }
 
-#' ggplot2 Theme for APA Publications
-#' @description A ggplot2 theme with no background and Times New Roman font (legend size not affected).
-#' @param plot.box logical.  If \code{TRUE} a full box surrounds the plot area.  If \code{FALSE} only the x and y axis are shown.
-#' @param title.size default 20
-#' @param lab.size default 18
-#' @param text.size default 16
-#' @note In order for R (at least on Mac) to recognize Times New Roman font, \href{https://github.com/wch/extrafont/}{extrafont} required
-#' @seealso \code{\link[ggplot2]{theme}} \code{\link{theme_apa_nosize}}
+#' APA style for ggplot2: no background or grid, Times New Roman, and larger text
+#' @details The plots of ezR have it by default (theme.apa=TRUE). The size of the legend does not change.
+#' @param plot.box TRUE draws a box around the plot, FALSE only the x and y axis
+#' @param title.size font size of the title
+#' @param lab.size font size of the axis titles
+#' @param text.size font size of the axis texts
+#' @note R needs the fonts of the computer for Times New Roman, which \code{\link{ez.setup}} imports
+#' @examples
+#' library(ggplot2)
+#' p = ggplot(mtcars, aes(factor(cyl))) + geom_bar()
+#' p + theme_apa()
+#' @seealso \code{\link{theme_apa_nosize}}, \code{\link{theme_blackapa}}, \code{\link[ggplot2]{theme}}
 #' @author Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
 #' @export
 theme_apa = function(plot.box = FALSE, title.size = 20, lab.size = 18, text.size = 16){
     .theme_ink('black', plot.box, title.size, lab.size, text.size)
 }
 
-#' ggplot2 Theme for APA Publications
-#' @description A ggplot2 theme with no background and Times New Roman font (do not change font size).
-#' @param plot.box logical.  If \code{TRUE} a full box surrounds the plot area.  If \code{FALSE} only the x and y axis are shown.
-#' @note In order for R (at least on Mac) to recognize Times New Roman font, \href{https://github.com/wch/extrafont/}{extrafont} required
-#' @seealso \code{\link[ggplot2]{theme}} \code{\link{theme_apa}}
+#' APA style for ggplot2 as \code{\link{theme_apa}}, but without a change of the font sizes
+#' @param plot.box TRUE draws a box around the plot, FALSE only the x and y axis
+#' @note R needs the fonts of the computer for Times New Roman, which \code{\link{ez.setup}} imports
+#' @examples
+#' library(ggplot2)
+#' p = ggplot(mtcars, aes(factor(cyl))) + geom_bar()
+#' p + theme_apa_nosize()
+#' @seealso \code{\link{theme_apa}}, \code{\link[ggplot2]{theme}}
 #' @author Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
 #' @export
 theme_apa_nosize = function(plot.box = FALSE){
     .theme_ink('black', plot.box, lab.face=NULL)
 }
 
-#' A ggplot2 theme with no background and no gridlines
-#' @param plot.box logical.  If \code{TRUE} a full box surrounds the plot area.  If \code{FALSE} only the x and y axis are shown.
-#' @param lab.size default 18
-#' @param text.size default 16
+#' black style for ggplot2, eg, for slides: as \code{\link{theme_apa}}, but grey on black
+#' @details A theme cannot change the color of points, lines and bars. Give them a light color, eg, color='grey55'.
+#' @param plot.box TRUE draws a box around the plot, FALSE only the x and y axis
+#' @param lab.size font size of the axis titles. The title of the plot is 2 larger
+#' @param text.size font size of the axis texts
 #' @examples
-#' ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_black()
-#' dat <- data.frame(y = c(austres), time = time(austres))
-#' ggplot(dat, aes(time, y)) + scale_x_continuous() +
-#'     geom_line(color="lightblue", size=1) + theme_black()
-#'
-#' \dontrun{
-#' library(maps)
-#' crimes <- data.frame(state = tolower(rownames(USArrests)), USArrests)
-#' states_map <-map_data("state")
-#'
-#' ggplot(crimes, aes(map_id = state)) +
-#'     geom_map(aes(fill = Murder), map = states_map) +
-#'     expand_limits(x = states_map$long, y = states_map$lat) +
-#'     theme_black() +
-#'     scale_fill_gradient(low="grey10", high="white")
-#' }
-#' @seealso \code{\link[ggplot2]{theme}}
+#' library(ggplot2)
+#' ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_blackapa()
+#' ggplot(mtcars, aes(wt, mpg)) + geom_point(color="lightblue") + theme_blackapa()
+#' @seealso \code{\link{theme_blackapa_nosize}}, \code{\link{theme_apa}}, \code{\link[ggplot2]{theme}}
 #' @references \url{http://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
 #' @author Jon Lefcheck (\url{http://jonlefcheck.net}) Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
 #' @export
@@ -392,26 +362,12 @@ theme_blackapa = function(plot.box = TRUE, lab.size = 18, text.size = 16) {
     .theme_blackapa(plot.box, lab.size+2, lab.size, text.size)
 }
 
-#' A ggplot2 theme with no background and no gridlines
-#' @param plot.box logical.  If \code{TRUE} a full box surrounds the plot area.  If \code{FALSE} only the x and y axis are shown.
+#' black style for ggplot2 as \code{\link{theme_blackapa}}, but without a change of the font sizes
+#' @param plot.box TRUE draws a box around the plot, FALSE only the x and y axis
 #' @examples
-#' ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_black()
-#' dat <- data.frame(y = c(austres), time = time(austres))
-#' ggplot(dat, aes(time, y)) + scale_x_continuous() +
-#'     geom_line(color="lightblue", size=1) + theme_black()
-#'
-#' \dontrun{
-#' library(maps)
-#' crimes <- data.frame(state = tolower(rownames(USArrests)), USArrests)
-#' states_map <-map_data("state")
-#'
-#' ggplot(crimes, aes(map_id = state)) +
-#'     geom_map(aes(fill = Murder), map = states_map) +
-#'     expand_limits(x = states_map$long, y = states_map$lat) +
-#'     theme_black() +
-#'     scale_fill_gradient(low="grey10", high="white")
-#' }
-#' @seealso \code{\link[ggplot2]{theme}}
+#' library(ggplot2)
+#' ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_blackapa_nosize()
+#' @seealso \code{\link{theme_blackapa}}, \code{\link[ggplot2]{theme}}
 #' @references \url{http://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
 #' @author Jon Lefcheck (\url{http://jonlefcheck.net}) Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
 #' @export

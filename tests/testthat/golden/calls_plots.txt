@@ -2487,16 +2487,18 @@ NA_integer_, NA_integer_, NA_integer_, NA_integer_), orderedVar = c("Wind",
         "#80B1D3", "#BC80BD"), colour = c("royalblue", "royalblue", 
         "royalblue"), shape = c(18, 18, 18), PANEL = c("1", "1", 
         "1")), class = "data.frame", row.names = c(NA, -3L)), 
-        structure(list(x = c(1, 2, 3), y = c(26.664000000000001, 
-        19.742999999999999, 15.1), fill = c("#B3DE69", "#80B1D3", 
-        "#BC80BD"), colour = c("grey", "grey", "grey"), label = c("11 (n)", 
-        "7 (n)", "14 (n)"), PANEL = c("1", "1", "1")), class = "data.frame", row.names = c(NA, 
-        -3L)), structure(list(x = c(1, 2, 3), y = c(26.664000000000001, 
-        19.742999999999999, 15.1), ymin = c(NA_real_, NA_real_, 
-        NA_real_), ymax = c(NA_real_, NA_real_, NA_real_), fill = c("#B3DE69", 
-        "#80B1D3", "#BC80BD"), colour = c("royalblue", "royalblue", 
-        "royalblue"), label = c("26.66 (M)", "19.74 (M)", "15.10 (M)"
+        structure(list(x = c(0.55000000000000004, 1.55, 2.5499999999999998
+        ), y = c(26.664000000000001, 19.742999999999999, 15.1
+        ), fill = c("#B3DE69", "#80B1D3", "#BC80BD"), colour = c("grey", 
+        "grey", "grey"), label = c("11 (n)", "7 (n)", "14 (n)"
         ), PANEL = c("1", "1", "1")), class = "data.frame", row.names = c(NA, 
+        -3L)), structure(list(x = c(0.55000000000000004, 1.55, 
+        2.5499999999999998), y = c(26.664000000000001, 19.742999999999999, 
+        15.1), ymin = c(NA_real_, NA_real_, NA_real_), ymax = c(NA_real_, 
+        NA_real_, NA_real_), fill = c("#B3DE69", "#80B1D3", "#BC80BD"
+        ), colour = c("royalblue", "royalblue", "royalblue"), 
+            label = c("26.66 (M)", "19.74 (M)", "15.10 (M)"), 
+            PANEL = c("1", "1", "1")), class = "data.frame", row.names = c(NA, 
         -3L))), history = TRUE, df = c(32L, 11L)), character(0)), 
     list(NULL, character(0)), list(NULL, character(0)), list(
         NULL, character(0)), list(NULL, character(0)), list(NULL, 

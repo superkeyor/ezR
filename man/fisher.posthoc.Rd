@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats-tests.R
 \name{fisher.posthoc}
 \alias{fisher.posthoc}
-\title{pairwise tests of independence for nominal data}
+\title{posthoc tests for a table of counts: compare each pair of rows or columns}
 \usage{
 fisher.posthoc(
   x,
@@ -18,72 +18,46 @@ fisher.posthoc(
 )
 }
 \arguments{
-\item{x}{A two-way contingency table. At least one dimension should have
-more than two levels.}
+\item{x}{a two-way table of counts, eg, from table()}
 
-\item{compare}{If \code{"row"}, treats the rows as the grouping variable.
-If \code{"column"}, treats the columns as the grouping variable.}
+\item{compare}{"row" compares the rows with each other, "col" or "column" the columns}
 
-\item{fisher}{If \code{"TRUE"}, conducts fisher exact test.}
+\item{fisher}{whether to do Fisher's exact test}
 
-\item{gtest}{If \code{"TRUE"}, conducts G-test.}
+\item{gtest}{whether to do the G-test}
 
-\item{chisq}{If \code{"TRUE"}, conducts Chi-square test of association.}
+\item{chisq}{whether to do the chi-square test}
 
-\item{method}{The method to adjust multiple p-values.
-See \code{stats::p.adjust}.}
+\item{method}{how p is corrected for the number of pairs, see \code{\link{p.adjust.methods}}}
 
-\item{correct}{The correction method to pass to \code{DescTools::GTest}.}
+\item{correct}{correction for the G-test, passed to \code{DescTools::GTest}}
 
-\item{cramer}{If \code{"TRUE"}, includes and effect size, Cramer's V in the
-output.}
+\item{cramer}{whether to add the effect size Cramer's V}
 
-\item{digits}{The number of significant digits in the output.}
+\item{digits}{number of significant digits in the result}
 
-\item{...}{Additional arguments, passed to \code{stats::fisher.test},
-\code{DescTools::GTest}, or \code{stats::chisq.test}.}
+\item{...}{passed to all of the tests: \code{\link[stats]{fisher.test}}, \code{DescTools::GTest}, \code{\link[stats]{chisq.test}}}
 }
 \value{
-A data frame of comparisons, p-values, and adjusted p-values.
+a data frame with a row for each pair: p, and p.adj, the corrected p, of each test
 }
 \description{
-Conducts pairwise tests for a 2-dimensional matrix,
-             in which at at least one dimension has more than two
-             levels, as a post-hoc test. Conducts Fisher exact, Chi-square,
-             or G-test.
+Fisher's exact test, G-test and chi-square test for each pair, with corrected p values, for a table in which
+at least one variable has more than two levels.
 }
 \examples{
-# posthoc for fisher, essentially fisher and then apply fdr correction
-# pairwiseNominalIndependence from rcompansion
-# nbk \%>\% ez.factorelevel(c('dx','race'))->tmp
-# table(tmp$dx,tmp$race) \%>\% fisher.posthoc()
-# note: table(tmp$race,tmp$dx) \%>\% fisher.posthoc() is different
-# also similar function from RVAideMemoire::fisher.multcomp
-# but this funciton can do all (fisher, chisq and g-test)
-
-### Independence test for a 4 x 2 matrix
-data(Anderson)
-fisher.test(Anderson)
-Anderson = Anderson[(c("Heimlich", "Bloom", "Dougal", "Cobblestone")),]
-PT = fisher.posthoc(Anderson,
-                                 fisher = TRUE,
-                                 gtest  = FALSE,
-                                 chisq  = FALSE,
-                                 cramer = TRUE)
-PT
-cldList(comparison = PT$Comparison,
-        p.value    = PT$p.adj.Fisher,
-        threshold  = 0.05)
+counts = table(MASS::survey$Exer, MASS::survey$Smoke)
+fisher.test(counts)
+fisher.posthoc(counts)                                                    # pairs of exercise groups
+fisher.posthoc(counts, compare="column", gtest=FALSE, cramer=TRUE)        # pairs of smoking groups
 }
 \references{
 \url{http://rcompanion.org/handbook/H_04.html}
 }
 \seealso{
-\code{\link{pairwiseMcnemar}}, \code{\link{groupwiseCMH}},
-          \code{\link{nominalSymmetryTest}},
-          \code{\link{pairwiseNominalMatrix}}
+\code{\link{ez.fishers}}, which does this by itself
 }
 \author{
-Salvatore Mangiafico, \email{mangiafico@njaes.rutgers.edu}
+Salvatore Mangiafico, \email{mangiafico@njaes.rutgers.edu} (pairwiseNominalIndependence in the package rcompanion)
 }
 \concept{Chi-square G-test Fisher contingency table nominal}

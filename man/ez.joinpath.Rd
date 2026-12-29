@@ -3,7 +3,7 @@
 \name{ez.joinpath}
 \alias{ez.joinpath}
 \alias{ez.jp}
-\title{joinpath}
+\title{join parts of a path with /}
 \usage{
 ez.joinpath(...)
 
@@ -13,8 +13,11 @@ ez.jp(...)
 \item{...}{parts of the path, as they are: a relative path stays relative, and a slash at the end stays}
 }
 \description{
-joinpath
+join parts of a path with /
 }
 \note{
 a slash at the start of a later part is ignored, and double slashes become one
+}
+\examples{
+ez.joinpath("data/", "/raw", "a.csv")    # "data/raw/a.csv"
 }

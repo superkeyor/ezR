@@ -2,10 +2,10 @@
 % Please edit documentation in R/basic.R
 \name{ez.fix}
 \alias{ez.fix}
-\title{alias of \code{\link{trunc}}}
+\title{cut off the decimals, rounding toward 0, same as \code{\link{trunc}}}
 \usage{
 ez.fix()
 }
 \description{
-alias of \code{\link{trunc}}
+cut off the decimals, rounding toward 0, same as \code{\link{trunc}}
 }

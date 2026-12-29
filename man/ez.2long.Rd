@@ -2,61 +2,58 @@
 % Please edit documentation in R/frame.R
 \name{ez.2long}
 \alias{ez.2long}
-\title{reconstruct to long format, wrapper of \code{\link[stats]{reshape}}}
+\title{turn repeated measures from columns into rows (long format)}
 \usage{
 ez.2long(
   df,
   id,
   indexname,
-  index,
-  measurename = NULL,
-  measure = NULL,
+  measure,
+  index = NULL,
   drop = NULL,
-  ...
+  sep = "_",
+  print2scr = TRUE
 )
 }
 \arguments{
 \item{df}{a data frame}
 
-\item{id}{unique identification variable, or variable combination}
+\item{id}{column, or several columns together, that identify a row}
 
-\item{indexname}{variable name (column to be created) for timing/repetition/index variable, such as "session"}
+\item{indexname}{name of the new column that says which repetition it is, such as "session"}
 
-\item{index}{level name (value labels to be created) for each timing/repetition/index point, such as c("1,2"), c("Pre, Post")}
+\item{measure}{the measures:
+\cr "BDI", or c("BDI","HAM"): finds the columns that start with this name and sep, eg, BDI_Pre and BDI_Post
+\cr for columns with other names, a list with the columns of each new measure, in the order of index: list(BDI=c("depr1","depr_end"), HAM=c("h1","h2")).
+Each is evaluated by \code{\link{ez.colsel}}, eg, list(item="q1:q10")}
 
-\item{measurename}{variable name (column/columns to be created) for the measurement, such as "BDI"}
+\item{index}{values of the new column, eg, c("Pre","Post"). NULL=what comes after sep in the column names, or 1, 2, 3 for a list.
+With names of measures, only the columns of these repetitions are used}
 
-\item{measure}{column names (existing) that are the repeated measures, such as c("BDI_Pre","BDI_Post")}
+\item{drop}{columns to leave out, evaluated by \code{\link{ez.colsel}}}
 
-\item{drop}{variables to drop before reshaping}
+\item{sep}{text between the name of the measure and the repetition in the column names, eg, "_" in BDI_Pre. "" for q1, q2}
 
-\item{...}{passed to \code{\link[stats]{reshape}}}
+\item{print2scr}{print which columns were found}
 }
 \value{
-a new df, label attributes seem to be intact.
+a new data frame: first all rows of the first repetition. The new column with the repetition is a factor in the order of index, or a number.
+\cr The labels are kept. A measure gets the variable label of its first column, and value labels only if those of its columns do not contradict each other
 }
 \description{
-can handle one (similar to gather(), which does not require index input) or two repetitions
+turn repeated measures from columns into rows (long format)
 }
-\note{
-refer to my spss syntax 'Time(2) | Measure1(Pre1 Post1) | Measure2(Pre2 Post2) +/- Subject'
-\cr if index=c("Pre","Post"), then the character would not be viewed by ez.vx; index=1:2 will be int and fine.
+\details{
+For one or several measures that were each repeated, eg, BDI_Pre, BDI_Post, HAM_Pre, HAM_Post. \code{\link{ez.2wide}} with the same arguments does the reverse.
+In SPSS syntax: 'Time(2) | Measure1(Pre1 Post1) | Measure2(Pre2 Post2) +/- Subject'
+\cr The columns that were found are printed. If a measure has no column for a repetition, its values are NA there.
 }
 \examples{
-df <- data.frame(
-    id = 1:10,
-    time = as.Date('2009-01-01') + 0:9,
-    Q3.2.1. = rnorm(10, 0, 1),
-    Q3.2.2. = rnorm(10, 0, 1),
-    Q3.2.3. = rnorm(10, 0, 1),
-    Q3.3.1. = rnorm(10, 0, 1),
-    Q3.3.2. = rnorm(10, 0, 1),
-    Q3.3.3. = rnorm(10, 0, 1)
-)
-ez.2long(df, "id",
-       "loop_number",c(1:3),
-       c('Q3.2','Q3.3'),
-       list(c("Q3.2.1.","Q3.2.2.","Q3.2.3."),c("Q3.3.1.","Q3.3.2.","Q3.3.3.")))
+d = data.frame(id=1:3, BDI_Pre=c(20,25,30), BDI_Post=c(10,15,12), HAM_Pre=c(9,8,7), HAM_Post=c(5,4,6))
+ez.2long(d, "id", "session", c("BDI","HAM"))
+ez.2long(d, "id", "session", "BDI", drop=c("HAM_Pre","HAM_Post"))
+# any names
+ez.2long(d, "id", "session", list(depression=c("BDI_Pre","BDI_Post"), anxiety=c("HAM_Pre","HAM_Post")), c("before","after"))
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}
@@ -68,24 +65,15 @@ Other data transformation functions:
 \code{\link[=ez.2char]{ez.2char()}},
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2label]{ez.2label()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

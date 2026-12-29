@@ -2,26 +2,34 @@
 % Please edit documentation in R/stats.R
 \name{ez.r}
 \alias{ez.r}
-\title{r correlation}
+\title{correlation matrix (r values only)}
 \usage{
 ez.r(x, col = NULL, cor.method = "pearson", print2scr = TRUE)
 }
 \arguments{
-\item{x}{df or matrix}
+\item{x}{a data frame or matrix}
 
-\item{col}{col included for calculation, ignored if x is not a df}
+\item{col}{the columns if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
 \item{cor.method}{"pearson" or "spearman"}
 
-\item{print2scr}{print attention message, if NA present in r matrix; no effect if there is no NA}
+\item{print2scr}{print the message about NAs in the result}
 }
 \value{
-r matrix
+a matrix of r values
 }
 \description{
-r correlation
+correlation matrix (r values only)
 }
-\note{
-underlying uses \code{\link[Hmisc]{rcorr}}, which uses pairwise deletion. Pairs with fewer than 2 non-missing values, or too small variance, have the r values set to NA
-\cr In the r matrix you get, you may get some NAs in the marix without warning)
+\details{
+Uses \code{\link[Hmisc]{rcorr}}, which leaves out missing values for each pair of columns (pairwise deletion).
+\cr r is NA for a pair with fewer than 2 values, or if a column hardly varies. A message then tells how many,
+and the variable CorrNACounts in the workspace has the number for each column.
+\cr Factors and text are used by their values, or by the order of their levels.
+}
+\examples{
+ez.r(mtcars, c("mpg","wt","hp"))
+}
+\seealso{
+\code{\link{ez.corrmatrix}} for a table with stars, \code{\link{ez.corrmap}} for a plot and p values, \code{\link{ez.scatterplots}}
 }

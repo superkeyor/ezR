@@ -2,28 +2,26 @@
 % Please edit documentation in R/basic-date.R
 \name{ez.is.date.like}
 \alias{ez.is.date.like}
-\title{check if a vector of char, number is convertiable to date type}
+\title{check which values can be converted to a date}
 \usage{
 ez.is.date.like(x, format = "\%m/\%d/\%Y", ...)
 }
 \arguments{
-\item{x}{a vector of char, number}
+\item{x}{a vector of text or numbers}
 
-\item{format}{specify date format. see examples}
+\item{format}{how the date is written, see \code{\link{ez.date}}}
 
-\item{...}{other parameters passed to as.Date(...)}
+\item{...}{passed to \code{\link{as.Date}}}
 }
 \value{
-a vector of T/F (vectorized because of is.na() used).
+TRUE or FALSE for each element
 }
 \description{
-check if a vector of char, number is convertiable to date type as.Date(as.character(x), format)
+check which values can be converted to a date
 }
 \examples{
-mydate = c("10/11/2012","10-12-2012", 345)
-# format one of c("\%d/\%m/\%Y", "\%d-\%m-\%Y", "\%Y/\%m/\%d", "\%m/\%d/\%Y", "\%Y-\%m-\%d"). \%y for two year digits
-ez.is.date.like(mydate, format = "\%m/\%d/\%Y")  # T F F
+ez.is.date.like(c("10/11/2012","10-12-2012",345), format="\%m/\%d/\%Y")    # TRUE FALSE FALSE
 }
 \seealso{
-\code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}} \code{\link{ez.time}}
+\code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 }

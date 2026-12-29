@@ -2,10 +2,13 @@
 % Please edit documentation in R/plot-theme.R
 \name{RMN}
 \alias{RMN}
-\title{creat shorthand for Times New Roman cross-platform}
+\title{name of the font Times New Roman, in the way that this system needs it}
 \usage{
 RMN
 }
 \description{
-creat shorthand for Times New Roman cross-platform
+name of the font Times New Roman, in the way that this system needs it
+}
+\examples{
+RMN
 }

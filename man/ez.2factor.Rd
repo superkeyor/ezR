@@ -2,7 +2,7 @@
 % Please edit documentation in R/frame-recode.R
 \name{ez.2factor}
 \alias{ez.2factor}
-\title{ef->f, g/h->h, i=i, factor[x,y,z]<j/k}
+\title{convert numbers or text to a factor, and keep codes as levels}
 \usage{
 ez.2factor(
   x,
@@ -14,64 +14,50 @@ ez.2factor(
 )
 }
 \arguments{
-\item{x}{a data frame or a vector/col}
+\item{x}{a data frame or a vector}
 
-\item{col}{internally evaluated by eval('dplyr::select()')
-\cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only
-\cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all possible cols in x
-\cr        if x is not a data frame, col is ignored}
+\item{col}{the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
-\item{add.non.labelled}{Logical, if TRUE, non-labelled values also get value labels.}
+\item{add.non.labelled}{TRUE gives also values without a label one}
 
-\item{drop.na}{Logical, if TRUE, all types of missing value codes are converted into NA before x is converted as factor. If FALSE, missing values will be left as their original codes.}
+\item{drop.na}{TRUE turns user-defined missing values of SPSS into NA before, FALSE keeps their codes}
 
-\item{ref.lvl}{Numeric, specifies the reference level for the new factor. Use this parameter if a different factor level than the lowest value should be used as reference level. If NULL, lowest value will become the reference level. The codes do not change, only the order of the levels.}
+\item{ref.lvl}{the level that becomes the first one, eg, as the reference group in a regression. NULL=the lowest value. The codes do not change, only the order of the levels}
 
 \item{...}{not used}
 }
 \value{
-a factor with number as its levels or a data frame with changed col(s)
+a factor or a data frame with changed columns
 }
 \description{
-number e->f[(0/1)]|   attr number g(0/1)-->factor attr number h[0/1]   |factor char i[girl/boy]   |char j->k[(girl/boy)]
+convert numbers or text to a factor, and keep codes as levels
 }
 \details{
-Variable label will be kept. wrapper of \code{\link[sjlabelled]{as_factor}}
+Unlike \code{\link{ez.2label}}, codes with value labels stay codes. There is a table of what each of these functions does.
+\cr The variable label and value labels are kept.
 }
 \examples{
-e=c(1,2); f=factor(1:2)
-g=c(0,0,1,1,1,0); attr(g,'value.labels') <- c(boy=1,girl=0)
-h=factor(c(0,0,1,1,1,0)); attr(h,'labels') <- c(boy=1,girl=0)
-i=factor(c('girl','girl','boy','boy','boy','girl'))
-j=c('x','y'); k=factor(c('x','y'))
-
-# ez.2label: e=e, f=f, g/h/i->i, j=j, k=k
-# ez.2value: e=e, f(0,1)<-f[1,2], g<-g/h/i/j/k
-# ez.2factor: ef->f, g/h->h, i=i, factor[x,y,z]<j/k
+ez.2factor(c(1,2,2))
+ez.2factor(c(1,2,2), ref.lvl=2)    # levels 2, 1
+x = c(0,0,1,1); attr(x,'labels') = c(girl=0, boy=1)
+ez.2factor(x)                      # levels 0, 1, with the labels as attribute
 }
 \seealso{
+\code{\link{ez.2label}}, \code{\link{ez.2value}}
+
 Other data transformation functions:
 \code{\link[=ez.2char]{ez.2char()}},
 \code{\link[=ez.2label]{ez.2label()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

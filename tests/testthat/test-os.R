@@ -21,7 +21,7 @@ test_that("paths, folders and system information", {
     # Windows needs a special right for links
     if (ez.getos()!="Windows") {ez.lns("a.txt","link.txt"); expect_equal(readLines("link.txt"), "x")}
     expect_equal(ez.getos(), c(Darwin="Darwin",Windows="Windows",Linux="Linux")[[Sys.info()[["sysname"]]]])
-    expect_equal(ez.path(), search()); expect_equal(ez.which("lm"), find("lm")); expect_s3_class(ez.whos(), "sessionInfo")
+    expect_equal(ez.path(), search()); expect_equal(ez.which("lm"), find("lm")); expect_s3_class(ez.session(), "sessionInfo")
     expect_message(ez.env(), .libPaths()[1], fixed=TRUE); expect_error(ez.error("bad thing"), "bad thing")
     expect_equal(ez.run(paste(shQuote(file.path(R.home("bin"),"Rscript")), "-e 1+1"), intern=TRUE), "[1] 2")
     expect_match(printed(ez.ver("tools")), "file_ext", all=FALSE); out = printed(suppressMessages(ez.ver())); expect_match(out, "ggplot2", all=FALSE)
@@ -165,6 +165,12 @@ test_that("files are opened with the right program", {
 
 test_that("ez.warn reports R's default as off", {
     old = options(warn=0); on.exit(options(old)); expect_match(printed(ez.warn()), "Off")
+    for (w in 0:2) {options(warn=w); expect_equal(ez.warn(print2scr=FALSE), if (w==2) 1 else 0)}
+})
+
+test_that("profile with a model is the function of stats", {
+    calls = record("ez.run", "ezR"); m = nls(mpg~a+b*wt, mtcars, start=list(a=40,b=-5))
+    expect_equal(profile(m, alphamax=.05), stats::profile(m, alphamax=.05)); expect_equal(profile(fitted=m), stats::profile(m)); expect_length(calls$list, 0)
 })
 
 # runs in a new folder with files a.txt, b.txt and folders a (a/f.txt), old (old/a.txt)

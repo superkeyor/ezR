@@ -2,10 +2,10 @@
 % Please edit documentation in R/basic.R
 \name{ez.typeof}
 \alias{ez.typeof}
-\title{alias of \code{\link{class}}}
+\title{class of an object, same as \code{\link{class}} (not \code{\link{typeof}})}
 \usage{
 ez.typeof()
 }
 \description{
-alias of \code{\link{class}}
+class of an object, same as \code{\link{class}} (not \code{\link{typeof}})
 }

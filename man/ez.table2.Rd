@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats.R
 \name{ez.table2}
 \alias{ez.table2}
-\title{freq table}
+\title{table of counts for one, two or more variables, wrapper of \code{\link{ftable}}}
 \usage{
 ez.table2(
   x,
@@ -14,18 +14,27 @@ ez.table2(
 )
 }
 \arguments{
-\item{x, ...}{df followed by col names (df, col1, col2, col3), or vector, factor (eg, x,y,z)}
+\item{x, ...}{a data frame followed by names of columns without quotes (df, col1, col2, col3), or vectors (x, y, z)}
 
-\item{dnn}{c('col','row')}
+\item{dnn}{titles of the variables. NULL=their names}
 
-\item{exclude}{values to use in the exclude argument of factor when interpreting non-factor objects. could be NULL to include NA}
+\item{exclude}{values to leave out. NULL counts NA as well}
 
-\item{row.vars}{a vector of integers giving the numbers of the variables, or a character vector giving the names of the variables to be used for the rows of the flat contingency table.}
+\item{row.vars}{numbers or names of the variables for the rows}
 
-\item{col.vars}{a vector of integers giving the numbers of the variables, or a character vector giving the names of the variables to be used for the columns of the flat contingency table.}
+\item{col.vars}{numbers or names of the variables for the columns, by default the last one}
+}
+\value{
+the table, invisibly. It can be passed to prop.table() for proportions, or addmargins() for sums
 }
 \description{
-freq table, df followed by col names (df, col1, col2, col3), or vector, factor (eg, x,y,z), auto convert/reset factor
-\cr ez.table output is more beautiful, but must be two varibles/cols
-\cr result table can be further passed to prop.table(), addmargins(), addmargins(prop.table())
+table of counts for one, two or more variables, wrapper of \code{\link{ftable}}
+}
+\examples{
+ez.table2(mtcars, cyl)
+result = ez.table2(mtcars, cyl, gear, am)
+prop.table(result)
+}
+\seealso{
+\code{\link{ez.table}}, with percentages and tests for two variables
 }

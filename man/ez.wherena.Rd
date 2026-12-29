@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.wherena}
 \alias{ez.wherena}
-\title{visualize where all the NAs of a dataframe are}
+\title{show where a data frame has missing values, in two plots}
 \usage{
 ez.wherena(
   df,
@@ -17,21 +17,33 @@ ez.wherena(
 \arguments{
 \item{df}{data frame in wide format}
 
-\item{id}{a column name as id, will be shown as y axis, quoted "", eg, subject ID; if id not given, internally add row# as id}
+\item{id}{name of a column for the labels of the y axis, eg, subject ID. NULL=number of the row}
 
 \item{color}{color of missing values, eg, "red"}
 
-\item{xangle}{the x axis label angle, default=270 (vertical), suggests 330 if label is not too long}
+\item{xangle}{angle of the x axis labels, 270=vertical. 330 is good if the names are not too long}
 
 \item{basesize}{base font size}
 
-\item{xsize}{x axis label font relative size}
+\item{xsize}{relative size of the x axis labels}
 
-\item{ysize}{y axis label font relative size}
+\item{ysize}{relative size of the y axis labels}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot)
+the second plot, a ggplot object
 }
 \description{
-visualize where all the NAs of a dataframe are
+show where a data frame has missing values, in two plots
+}
+\details{
+The first plot has the variables with the most missing values on the left. The second one has all rows and columns in their order. Also prints
+the number of missing values of each column.
+}
+\examples{
+\dontrun{
+ez.wherena(airquality)
+}
+}
+\seealso{
+\code{\link{ez.maxnp}} to choose variables with few missing values, \code{\link{ez.dropna}}, \code{\link{ez.colrm}}
 }

@@ -2,10 +2,10 @@
 % Please edit documentation in R/os.R
 \name{exit}
 \alias{exit}
-\title{exit without prompt to save workspace image}
+\title{quit R at once, without saving the workspace and without asking}
 \usage{
 exit()
 }
 \description{
-exit without prompt to save workspace image
+quit R at once, without saving the workspace and without asking
 }

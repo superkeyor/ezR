@@ -2,27 +2,27 @@
 % Please edit documentation in R/plot-device.R
 \name{ez.pdfon}
 \alias{ez.pdfon}
-\title{wrapper of \code{\link{pdf}}, direct all plotting to a pdf file(s)}
+\title{draw all following plots into a pdf file, until \code{\link{ez.pdfoff}}, same as \code{\link{pdf}}}
 \usage{
 ez.pdfon(...)
 }
 \arguments{
-\item{...}{passed to \code{\link{pdf}}}
+\item{...}{passed to \code{\link{pdf}}: name of the file, width and height in inches (US letter is 8.5 x 11, A4 8.3 x 11.7), onefile=TRUE for all plots in one file}
 }
 \description{
-wrapper of \code{\link{pdf}}, direct all plotting to a pdf file(s)
+draw all following plots into a pdf file, until \code{\link{ez.pdfoff}}, same as \code{\link{pdf}}
 }
 \note{
-additionally one can use \code{\link[extrafont]{embed_fonts}} to embed fonts after dev.off()
+within a function, a loop or a script that is sourced, use print() around each plot
 }
 \examples{
-# A4:     width 7(inches) height = 5
-# Letter: 8.5 x 11
-ez.pdfon("Living_All.pdf",width=10,height=10,onefile=T)
-ez.plot(jd.result,"ageout_rural|group")
-ez.plot(jd.result,"n_rural|group")
+\dontrun{
+ez.pdfon("plots.pdf", width=10, height=10, onefile=TRUE)
+print(ez.barplot(iris, "Sepal.Length|Species"))
+print(ez.barplot(iris, "Sepal.Width|Species"))
 ez.pdfoff()
 }
+}
 \seealso{
-\code{\link{ez.export}} \code{\link{ez.pdfoff}}
+\code{\link{ez.pdfoff}}, \code{\link{ez.export}}, \code{\link[extrafont]{embed_fonts}} to embed the fonts afterwards
 }

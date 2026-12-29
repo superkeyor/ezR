@@ -2,23 +2,26 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.strreplace}
 \alias{ez.strreplace}
-\title{replace string or string vectors literally}
+\title{replace text as it is written, without regular expressions (case sensitive)}
 \usage{
 ez.strreplace(x, pattern, replacement, once = FALSE)
 }
 \arguments{
 \item{x}{a string or a vector of strings}
 
-\item{pattern}{what to look for}
+\item{pattern}{the text to look for}
 
 \item{replacement}{the replacement}
 
 \item{once}{TRUE replaces the first match only, FALSE all matches}
 }
 \description{
-support single string, vectors
-\cr case sensitive! wrapper of sub, gsub
+replace text as it is written, without regular expressions (case sensitive)
+}
+\examples{
+ez.strreplace("a.b.c", ".", "-")                # "a-b-c"
+ez.strreplace("a.b.c", ".", "-", once=TRUE)     # "a-b.c"
 }
 \seealso{
-\code{\link{ez.recode}}, \code{\link{ez.recode2}}, \code{\link{ez.replace}}, \code{\link{ez.replacewhen}}, \code{\link{ez.2label}}, \code{\link{ez.factorname}}, \code{\link{ez.strreplace}}, \code{\link{ez.strrev}}, \code{\link{ez.regexprep}}, \code{\link{ez.regexprepi}}
+\code{\link{ez.regexprep}}, \code{\link{ez.regexprepi}}, \code{\link{ez.strrev}}. For values in a data frame: \code{\link{ez.recode}}, \code{\link{ez.replace}}, \code{\link{ez.replacewhen}}, \code{\link{ez.factorname}}
 }

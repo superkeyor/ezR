@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.make.names}
 \alias{ez.make.names}
-\title{make.names, but replace . with _}
+\title{turn text into valid names for variables, with _ instead of . and other characters}
 \usage{
 ez.make.names(...)
 }
@@ -10,5 +10,8 @@ ez.make.names(...)
 \item{...}{passed to \code{\link{make.names}}}
 }
 \description{
-make.names, but replace . with _
+turn text into valid names for variables, with _ instead of . and other characters
+}
+\examples{
+ez.make.names(c("a b", "1c"))    # "a_b" "X1c"
 }

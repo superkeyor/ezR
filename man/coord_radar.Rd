@@ -2,17 +2,20 @@
 % Please edit documentation in R/plot.R
 \name{coord_radar}
 \alias{coord_radar}
-\title{define a new coordinate system}
+\title{coordinate system of a radar plot, for ggplot2, with straight lines between the points}
 \usage{
 coord_radar(theta = "x", start = 0, direction = 1)
 }
 \arguments{
 \item{theta}{variable mapped to the angle, "x" or "y"}
 
-\item{start}{offset of the starting point from 12 o'clock in radians}
+\item{start}{where the first variable starts, in radians from 12 o'clock}
 
 \item{direction}{1, clockwise; -1, anticlockwise}
 }
 \description{
-define a new coordinate system
+coordinate system of a radar plot, for ggplot2, with straight lines between the points
+}
+\seealso{
+\code{\link{ez.radarmap}}, \code{\link[ggplot2]{coord_polar}}
 }

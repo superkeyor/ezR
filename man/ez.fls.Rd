@@ -2,7 +2,7 @@
 % Please edit documentation in R/os-file.R
 \name{ez.fls}
 \alias{ez.fls}
-\title{fls, the files in a folder and all its subfolders}
+\title{list the files in a folder and all its subfolders}
 \usage{
 ez.fls(pattern = "*", folder = ".", regex = NULL, hidden = FALSE)
 }
@@ -19,5 +19,13 @@ ez.fls(pattern = "*", folder = ".", regex = NULL, hidden = FALSE)
 a char vector with 0, 1 or more full paths, sorted by name
 }
 \description{
-fls, the files in a folder and all its subfolders
+list the files in a folder and all its subfolders
+}
+\examples{
+\dontrun{
+ez.fls("*.csv", "~/Downloads")
+}
+}
+\seealso{
+\code{\link{ez.ls}} for one folder only
 }

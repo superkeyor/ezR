@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.hist}
 \alias{ez.hist}
-\title{plot continous data}
+\title{histogram or density curve of a continuous variable, also for several groups}
 \usage{
 ez.hist(
   x,
@@ -29,54 +29,62 @@ ez.hist(
 )
 }
 \arguments{
-\item{x}{df or vector, if vector cmd ignored}
+\item{x}{a data frame, or a vector (cmd is then ignored)}
 
-\item{cmd}{like "x, x|z, x|z a" where x z a are all discrete}
+\item{cmd}{like "x", "x|z", "x|z a" where x is continuous, z (colors) and a (panels) are discrete}
 
-\item{bins}{number of bins (alternatively pass bidwidth that depends on the scale of variable)}
+\item{bins}{number of bars (or pass binwidth, the width of a bar in units of x)}
 
-\item{density}{when true ignore bins, plot density (sort of smoothed histogram); when false plot normal histogram}
+\item{density}{TRUE draws a density curve (a smoothed histogram, bins is ignored), FALSE a histogram}
 
-\item{xline}{draw red line(s) on x axis, eg, 2.5 or c(2.5,4). NULL=mean(df[[xx]])}
+\item{xline}{position of red vertical lines, eg, 2.5 or c(2.5,4). NULL=the mean. Only without groups}
 
-\item{color}{"bw" or "color"  black/white or colorblind-friendly color}
+\item{color}{"color" uses colors, "bw" shades of grey}
 
-\item{colors}{colors of the groups}
+\item{colors}{colors of the groups, see \code{\link{ez.palette}}. Ignored if color="bw"}
 
-\item{alpha}{bar alpha value}
+\item{alpha}{transparency, 0-1}
 
-\item{ylab}{y label NULL}
+\item{ylab}{title of the y axis. NULL=count or density}
 
-\item{xlab}{x label NULL}
+\item{xlab}{title of the x axis. NULL=name of the variable}
 
-\item{zlab}{z/a/fill/legend label, only applicable when there is z provided NULL}
+\item{zlab}{title of the legend, only if there is a z. NULL=none, unless legend.size shows it}
 
-\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', c(x,y,two-element numeric vector)
-\cr         c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position.
-\cr         if no z/a (legend) provided, auto force to 'none'}
+\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+\cr         c(0,0) is the "bottom left" and c(1,1) the "top right"
+\cr         without z, there is no legend}
 
-\item{legend.direction}{horizontal or vertical}
+\item{legend.direction}{"horizontal" or "vertical"}
 
-\item{legend.box}{box of legend, T or F}
+\item{legend.box}{whether to draw a box around the legend}
 
-\item{legend.size}{c(0,10) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text}
+\item{legend.size}{c(title,text): font size of the title of the legend (0=hide), and of its text and symbols}
 
-\item{xangle}{angle of x text 0}
+\item{xangle}{angle of the text of the x axis}
 
-\item{vjust}{vjust of x text NULL}
+\item{vjust}{vertical adjustment of this text, 0-1. NULL=default}
 
-\item{hjust}{hjust of x text NULL}
+\item{hjust}{horizontal adjustment of this text, 0-1. NULL=default}
 
-\item{facet}{one of 'cols', 'rows', 'wrap'}
+\item{facet}{arrangement of the panels, one of 'cols', 'rows', 'wrap'}
 
 \item{theme.apa}{apply \code{\link{theme_apa}}}
 
 \item{...}{passed to \code{\link[ggplot2]{geom_histogram}} or \code{\link[ggplot2]{geom_density}}}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
+a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
 }
 \description{
-plot continous data
+histogram or density curve of a continuous variable, also for several groups
+}
+\examples{
+ez.hist(iris, "Sepal.Length", bins=20)
+ez.hist(iris, "Sepal.Length|Species", density=TRUE)
+ez.hist(iris$Sepal.Length, bins=20)
+}
+\seealso{
+\code{\link{ez.violinplot}}, \code{\link{ez.countplot}}, \code{\link{ez.vi}}
 }

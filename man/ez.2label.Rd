@@ -2,7 +2,7 @@
 % Please edit documentation in R/frame-recode.R
 \name{ez.2label}
 \alias{ez.2label}
-\title{e=e, f=f, g/h/i->i, j=j, k=k}
+\title{replace codes with their value labels, eg, 0 and 1 with girl and boy}
 \usage{
 ez.2label(
   x,
@@ -10,73 +10,66 @@ ez.2label(
   add.non.labelled = TRUE,
   drop.na = FALSE,
   prefix = FALSE,
-  ...
+  print2scr = TRUE
 )
 }
 \arguments{
 \item{x}{a data frame or a vector}
 
-\item{col}{internally evaluated by eval('dplyr::select()')
-\cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only
-\cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all possible cols in x
-\cr        if x is not a data frame, col is ignored}
+\item{col}{the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
-\item{add.non.labelled}{logical, if TRUE, values without associated value label (ie, more values than "labels", hence not all values are labelled.) will also be converted to labels (as is). If FALSE, non-labelled values are converted to NA}
+\item{add.non.labelled}{what happens to values without a label, if others have one: TRUE keeps them as they are, FALSE makes them NA}
 
-\item{drop.na}{(jerry: do not use) if TRUE, all types of missing value codes are converted (is_na attr) into NA before x is converted as factor. If FALSE, ignore is_na attr, missing values will be left as their original codes.}
+\item{drop.na}{(jerry: do not use) TRUE turns user-defined missing values of SPSS into NA before, FALSE keeps their codes}
 
-\item{prefix}{Logical, if \code{TRUE}, the value labels used as factor levels
-will be prefixed with their associated values.}
+\item{prefix}{TRUE puts the code before the label, eg, "[1] boy"}
 
-\item{...}{passed to \code{\link[sjlabelled]{as_label}}}
+\item{print2scr}{print a message if there are no value labels at all, so that nothing changed}
 }
 \value{
-a factor with string as its levels or a data frame with changed col(s)
+a factor or a data frame with changed columns
 }
 \description{
-number ef[(0/1)]|   \{attr number g(0/1) / factor attr number h[0/1]\}-->factor char i[girl/boy]   |char jk[(girl/boy)]
+replace codes with their value labels, eg, 0 and 1 with girl and boy
 }
 \details{
-Variable label will be kept, but value labels will be removed to avoid confusion after converting to factor.
-\cr wrapper of \code{\link[sjlabelled]{as_label}}
+The result is a factor whose levels are the labels. A factor without value labels, or numbers and text without them, do not change.
+\cr The variable label is kept. The value labels are removed, because they are now the values.
+\cr The levels are in the order of the codes, or in the order of the levels of a factor if this was changed. Labels of codes that
+are not in the data are levels too.
+
+\tabular{llll}{
+  x \tab ez.2label \tab ez.2factor \tab ez.2value \cr
+  1, 2 \tab no change \tab factor 1, 2 \tab no change \cr
+  factor 1, 2 \tab no change \tab no change \tab 1, 2 \cr
+  0, 1 with labels girl, boy \tab factor girl, boy \tab factor 0, 1 with labels \tab no change \cr
+  factor 0, 1 with labels girl, boy \tab factor girl, boy \tab no change \tab 0, 1 with labels \cr
+  factor boy, girl \tab no change \tab no change \tab 0, 1 with labels boy, girl \cr
+  text "x", "y" \tab no change \tab factor x, y \tab 0, 1 with labels x, y \cr
 }
-\note{
-See also \code{\link{ez.factorname}}
 }
 \examples{
-e=c(1,2); f=factor(1:2)
-g=c(0,0,1,1,1,0); attr(g,'value.labels') <- c(boy=1,girl=0)
-h=factor(c(0,0,1,1,1,0)); attr(h,'labels') <- c(boy=1,girl=0)
-i=factor(c('girl','girl','boy','boy','boy','girl'))
-j=c('x','y'); k=factor(c('x','y'))
-
-# ez.2label: e=e, f=f, g/h/i->i, j=j, k=k
-# ez.2value: e=e, f(0,1)<-f[1,2], g<-g/h/i/j/k
-# ez.2factor: ef->f, g/h->h, i=i, factor[x,y,z]<j/k
+x = c(0,0,1,1); attr(x,'labels') = c(girl=0, boy=1)
+ez.2label(x)     # girl girl boy boy
+ez.2factor(x)    # 0 0 1 1, a factor
+ez.2value(ez.2label(x))
 }
 \seealso{
+\code{\link{ez.label.val}} to set the labels, \code{\link{ez.2factor}}, \code{\link{ez.2value}}, \code{\link{ez.factorname}}
+
 Other data transformation functions:
 \code{\link[=ez.2char]{ez.2char()}},
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

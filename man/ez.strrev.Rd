@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.strrev}
 \alias{ez.strrev}
-\title{rev a str: 'abc'->'cba'}
+\title{reverse the characters of text}
 \usage{
 ez.strrev(x)
 }
@@ -10,5 +10,8 @@ ez.strrev(x)
 \item{x}{a string or a vector of strings}
 }
 \description{
-rev a str: 'abc'->'cba'
+reverse the characters of text
+}
+\examples{
+ez.strrev('abc')    # 'cba'
 }

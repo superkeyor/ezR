@@ -2,39 +2,25 @@
 % Please edit documentation in R/plot-theme.R
 \name{theme_blackapa_nosize}
 \alias{theme_blackapa_nosize}
-\title{A ggplot2 theme with no background and no gridlines}
+\title{black style for ggplot2 as \code{\link{theme_blackapa}}, but without a change of the font sizes}
 \usage{
 theme_blackapa_nosize(plot.box = TRUE)
 }
 \arguments{
-\item{plot.box}{logical.  If \code{TRUE} a full box surrounds the plot area.  If \code{FALSE} only the x and y axis are shown.}
+\item{plot.box}{TRUE draws a box around the plot, FALSE only the x and y axis}
 }
 \description{
-A ggplot2 theme with no background and no gridlines
+black style for ggplot2 as \code{\link{theme_blackapa}}, but without a change of the font sizes
 }
 \examples{
-ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_black()
-dat <- data.frame(y = c(austres), time = time(austres))
-ggplot(dat, aes(time, y)) + scale_x_continuous() +
-    geom_line(color="lightblue", size=1) + theme_black()
-
-\dontrun{
-library(maps)
-crimes <- data.frame(state = tolower(rownames(USArrests)), USArrests)
-states_map <-map_data("state")
-
-ggplot(crimes, aes(map_id = state)) +
-    geom_map(aes(fill = Murder), map = states_map) +
-    expand_limits(x = states_map$long, y = states_map$lat) +
-    theme_black() +
-    scale_fill_gradient(low="grey10", high="white")
-}
+library(ggplot2)
+ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_blackapa_nosize()
 }
 \references{
 \url{http://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
 }
 \seealso{
-\code{\link[ggplot2]{theme}}
+\code{\link{theme_blackapa}}, \code{\link[ggplot2]{theme}}
 }
 \author{
 Jon Lefcheck (\url{http://jonlefcheck.net}) Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}

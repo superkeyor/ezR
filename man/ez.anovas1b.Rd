@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats-tests.R
 \name{ez.anovas1b}
 \alias{ez.anovas1b}
-\title{anova or ancova 1b, aov(y~x+covar), for many y and/or many x}
+\title{one-way anova or ancova with posthoc tests, y~x+covar, for many y and/or many x}
 \usage{
 ez.anovas1b(
   df,
@@ -26,25 +26,25 @@ ez.anovas1b(
 )
 }
 \arguments{
-\item{df}{a data frame, Internally go through dropna --> ez.2value(y),ez.2factor(x). A covar that is a factor or text is dummy coded}
+\item{df}{a data frame}
 
-\item{y}{compatible with \code{\link{ez.selcol}}, or y could be cmd from \code{\link{ez.barplot}} where not necessary to specify x, covar. y|x or y|x+covar, y~x or y~x+covar. cmd format can only handel 1 y, 1 x (and covars)}
+\item{y}{the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y|x", "y|x+covar1+covar2" (or ~ instead of |), for one y and one x}
 
-\item{x}{compatible with \code{\link{ez.selcol}}}
+\item{x}{the predictor columns, evaluated by \code{\link{ez.colsel}}. Each one is tested in its own model}
 
-\item{covar}{NULL=no covar, compatible with \code{\link{ez.selcol}}}
+\item{covar}{covariates, evaluated by \code{\link{ez.colsel}}. NULL=none}
 
-\item{report}{print results (in APA format)}
+\item{report}{print the results (in APA format)}
 
 \item{reportF}{include F in the printed list of means}
 
-\item{view}{call View(result)}
+\item{view}{open the result in the data viewer}
 
-\item{plot}{T/F, the black dash line is bonferroni p = 0.05 (again for tests only with a non-NA p values), the grey black dash is uncorrected p = 0.05}
+\item{plot}{plot -log10(p) of each test against its effect size. The black line is p = 0.05 after Bonferroni correction (for the tests that have a p), the grey line is p = 0.05}
 
-\item{cols}{number of columns for multiplot. NULL=auto calculate}
+\item{cols}{number of columns of the figure if there are several plots. NULL=automatic}
 
-\item{pmethods}{c('bonferroni','fdr'), type p.adjust.methods for all methods. This correction applies for all possible tests that have been/could be done.}
+\item{pmethods}{methods to correct p for the number of tests in this call, see \code{\link{p.adjust.methods}}. Each one gives a column}
 
 \item{point.size}{size of the points}
 
@@ -54,7 +54,7 @@ ez.anovas1b(
 
 \item{text.size}{font size of the axis texts}
 
-\item{error}{whether show error message when error occurs (also result will have an empty row when error occurs)}
+\item{error}{whether to show a message if a test fails. Its row in the result is NA in any case}
 
 \item{prefix}{format of p, passed to \code{\link{ez.p.apa}}}
 
@@ -63,25 +63,35 @@ ez.anovas1b(
 \item{...}{passed to \code{\link[stats]{aov}}}
 }
 \value{
-an invisible data frame or list of data frame (if many y and many x)
-\cr the means column in excel can be split into mulitiple columns using Data >Text to Columns
-\cr dof: from F-statistic
+a data frame with a row for each test, sorted by p, invisibly. A list of data frames if there are several y and several x
+\cr petasq2: (partial) eta squared
+\cr dof: degrees of freedom of F
+\cr means, raw.adj.mean.sd: mean and SD of each group, adjusted for the covariates if there are any. In Excel, Data > Text to Columns splits them into columns
+\cr posthoc_tukey: p of each pair of groups
 }
 \description{
-anova or ancova 1b, aov(y~x+covar), for many y and/or many x
+one-way anova or ancova with posthoc tests, y~x+covar, for many y and/or many x
+}
+\details{
+For one between-subject factor x ("1b"). Rows with missing values are left out for each test, y becomes a number (\code{\link{ez.2value}}) and x a factor.
+A covariate that is a factor or text is dummy coded. Uses \code{\link[stats]{aov}} with type III sums of squares (\code{\link[car]{Anova}}),
+and Tukey posthoc tests.
+\cr
+\cr Repeated measures, mixed models and interactions are not possible here: see \code{\link[stats]{aov}}, \code{\link[nlme]{lme}}
 }
 \note{
-In R, \code{\link[stats]{aov}} for 1- or mutiple- way (use : * syntax to include interactions--not implemented in this function yet) between anova, it takes the output from \code{\link[stats]{lm}} and returns it to us in a way that is more in keeping with a traditional ANOVA approach.
+Eta squared is the share of the total variance of y that x explains: SSx/SStotal. In a one-way anova it is the same as partial eta squared and as R2 of lm. Like R2, it is biased and gets larger with each variable that is added.
 \cr
-\cr \code{\link[car]{Anova}} calculates type-II or type-III analysis-of-variance tables for model objects. Also, \code{\link[stats]{anova}} analyses the result of a model, producing type I (sequential) ANOVA table.
-\cr
-\cr Within and mixed anova use \code{\link[nlme]{lme}}, because Repeated-measures designs have dependent data, therefore dependent residuals, which can be handled by nlme::lme
-\cr
-\cr Eta squared measures the proportion of the total variance in a dependent variable Y that can be accounted for by knowledge of X (ie, the membership of different groups defined by an independent variable). For one-way anova, eta squared is the same as partial eta squared, and the same as R2 (these are true only for one-way anova, not the case for ancova or two-way anova). Eta squared is analogous to R2 in lm. Both are biased and have the weakness that each adding additional variable will automatically increase the value of Eta squared or R2. Eta squared for factor1 = SSfactor1/SStotal, where SStotal = SSfactor1 + SSfactor2 + SSinteraction + SSerror
-\cr
-\cr Partial eta squared is a similar measure in which the effects of other independent variables and interactions are partialled out (ie, the proportion of variance that a variable explains that is not explained by other variables in the analysis). Partial Eta squared for factor1 = SSfactor1/(SSfactor1+SSerror)
-\cr
-\cr If covariates provided, adjusted means with SD, partial eta squared. Otherwise, raw mean SD, and (partial) eta squared. se=sd/sqrt(n)
+\cr Partial eta squared is the share that x explains of what the other variables do not explain: SSx/(SSx+SSerror).
 \cr
 \cr posthoc results are very close to spss output, but may have tiny differences (e.g., R .304 vs. SPSS .310)
+}
+\examples{
+r = ez.anovas1b(iris, "Sepal.Length|Species")
+r = ez.anovas1b(iris, "Sepal.Length|Species+Petal.Width")       # ancova
+r = ez.anovas1b(iris, c("Sepal.Length","Sepal.Width"), "Species")
+r[c("y","x","p","petasq2","bonferroni")]
+}
+\seealso{
+\code{\link{ez.lms}} for a numeric x, \code{\link{ez.fishers}} for a categorical y, \code{\link{ez.barplot}}
 }

@@ -2,13 +2,20 @@
 % Please edit documentation in R/io.R
 \name{ez.xlcolconv}
 \alias{ez.xlcolconv}
-\title{excel-style column name converter: number from or to letters}
+\title{convert column numbers to the letters of Excel, or letters to numbers}
 \usage{
 ez.xlcolconv(col)
 }
 \arguments{
-\item{col}{number or letters, input a number (27), output letters ('AA'), vice versa. Vectorized. 1 = A, 26 = Z, 27 = AA, 703 = AAA}
+\item{col}{numbers or letters, one or several: 1 = A, 26 = Z, 27 = AA, 703 = AAA}
+}
+\value{
+letters for numbers, and numbers for letters
 }
 \description{
-Excel-style column name converter: number from or to letters. Vectorized.
+convert column numbers to the letters of Excel, or letters to numbers
+}
+\examples{
+ez.xlcolconv(27)      # "AA"
+ez.xlcolconv("AA")    # 27
 }

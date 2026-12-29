@@ -2,10 +2,10 @@
 % Please edit documentation in R/basic.R
 \name{ez.ceil}
 \alias{ez.ceil}
-\title{alias of \code{\link{ceiling}}}
+\title{round up to the next integer, same as \code{\link{ceiling}}}
 \usage{
 ez.ceil()
 }
 \description{
-alias of \code{\link{ceiling}}
+round up to the next integer, same as \code{\link{ceiling}}
 }

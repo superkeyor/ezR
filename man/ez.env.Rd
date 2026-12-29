@@ -2,16 +2,16 @@
 % Please edit documentation in R/os.R
 \name{ez.env}
 \alias{ez.env}
-\alias{ez.envr}
-\title{print env}
+\title{show the folder (library) that packages are installed into}
 \usage{
 ez.env()
-
-ez.envr()
 }
 \value{
-invisible NULL
+nothing
 }
 \description{
-print env
+show the folder (library) that packages are installed into
+}
+\seealso{
+\code{\link{ez.ver}} for more information
 }

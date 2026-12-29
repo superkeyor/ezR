@@ -9,8 +9,11 @@ ezr.sh - test ezR on the pinned R and packages, and upgrade it to newer ones.
 Usage:
     tools/ezr.sh COMMAND [ARGS]
     setup [MACHINE...]    install the pinned R where it is missing (default: vmm vmw orb)
-    test [MACHINE...]     install the pinned dependencies and ezR, run all tests (default: vmm vmw orb)
-    test -f AREA [MACHINE...]
+    test                  install the pinned dependencies and ezR, run all tests on vmm (macOS), and on vmw and orb only
+                          those that depend on the system (test-os.R). After every change, about 3 minutes
+    test --all            all tests on vmm, vmw and orb. Before publishing, about 9 minutes
+    test MACHINE...       all tests on these machines
+    test -f AREA [--all | MACHINE...]
                           only the test files with AREA in their name, eg, stats (default: vmm)
     baseline NAME...      accept the new results of these cases from the last test on vmm (--all for all)
     document [MACHINE]    regenerate NAMESPACE and man/ with the pinned roxygen2 (default: vmm)
@@ -27,12 +30,14 @@ Notes:
        without password) and Windows, and on Linux the portable build of Posit in the testkit folder, without admin rights.
     4. test leaves the results of each machine in tools/results/MACHINE.
        Look at a difference before accepting it with baseline: git diff shows what was accepted.
-    5. upgrade does not change the R version (edit DESCRIPTION, then setup), nor the ezR installed on this computer (publish.sh).
-       If it fails, fix the code and run test again, or go back with: upgrade OLD_DATE.
+    5. The machines are tested one after the other. vmw is the slowest: its R is made for Intel and emulated.
+    6. upgrade tests with --all. It does not change the R version (edit DESCRIPTION, then setup), nor the ezR
+       installed on this computer (publish.sh). If it fails, fix the code and run test again, or go back with: upgrade OLD_DATE.
 
 Example:
     tools/ezr.sh upgrade 2027-06-01
-    tools/ezr.sh test vmm
+    tools/ezr.sh test
+    tools/ezr.sh test -f stats vmw
     tools/ezr.sh baseline scatter
 HELP
 }
@@ -41,12 +46,11 @@ die() { echo "ezr.sh: $*" >&2; exit 1; }
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
 results=tools/results
-filter=
 machines_all=(vmm vmw orb)
 pin() { sed -n "s|^Config/ezR/$1: *||p" DESCRIPTION; }
 
 machine_os() {
-    testkit list | awk -v m="$1" '$1==m {print $2}'
+    testkit list | awk -v m="$1" 'NR==1 {for (i=1; i<=NF; i++) if ($i=="OS") os=i} $1==m {print $os}'
 }
 
 # copy the package to the testkit folder of a machine, as ezR/
@@ -83,7 +87,7 @@ Rscript $*"
 }
 
 test_on() {
-    local m=$1 status=0
+    local m=$1 filter=$2 status=0
     if [[ $m == local ]]; then
         Rscript tools/deps.R && EZR_RESULTS="$root/$results/local" Rscript tools/test.R $filter
         return
@@ -96,11 +100,18 @@ test_on() {
     return $status
 }
 
-start() {
+known() {
     local m
     for m in "$@"; do
+        [[ $m == local || -n $(machine_os "$m") ]] || die "unknown machine: $m (see testkit list)"
+    done
+}
+
+start() {
+    local m
+    known "$@"
+    for m in "$@"; do
         [[ $m == local ]] && continue
-        [[ -n $(machine_os "$m") ]] || die "unknown machine: $m (see testkit list)"
         testkit run "$m" --plain 'echo ok' >/dev/null 2>&1 && continue
         # win is a second account on vmw
         if [[ $m == win ]]; then testkit start vmw; else testkit start "$m"; fi >/dev/null
@@ -146,27 +157,36 @@ cmd_setup() {
 }
 
 cmd_test() {
-    if [[ ${1:-} == -f ]]; then
-        [[ ${2:-} =~ ^[A-Za-z0-9-]+$ ]] || die "test -f needs an AREA, eg, stats"
-        filter=$2; shift 2
-        [[ $# -gt 0 ]] || set -- vmm
-    fi
-    [[ $# -gt 0 ]] || set -- "${machines_all[@]}"
-    local m i pids=() machines=("$@") failed=()
-    start "$@"
-    mkdir -p "$results"
-    # machines run at the same time, each output is shown when all are done
-    for m in "$@"; do
-        test_on "$m" >"$results/$m.log" 2>&1 &
-        pids+=($!)
+    local all= filter= m job log jobs=() failed=()
+    while [[ ${1:-} == -* ]]; do
+        case $1 in
+            --all) all=1; shift ;;
+            -f) [[ ${2:-} =~ ^[A-Za-z0-9-]+$ ]] || die "test -f needs an AREA, eg, stats"
+                filter=$2; shift 2 ;;
+            *) die "unknown option: $1 (see -h)" ;;
+        esac
     done
-    for i in "${!pids[@]}"; do
-        wait "${pids[$i]}" || failed+=("${machines[$i]}")
-        echo "== ${machines[$i]}"
-        cat "$results/${machines[$i]}.log"
+    [[ -z $all || $# -eq 0 ]] || die "--all or MACHINE, not both"
+    if [[ $# -gt 0 ]]; then jobs=("$@")
+    elif [[ -n $all ]]; then jobs=("${machines_all[@]}")
+    elif [[ -n $filter ]]; then jobs=(vmm)
+    # what depended on the system so far was all in test-os.R
+    else jobs=(vmm vmw:os orb:os); fi
+    known "${jobs[@]%:*}"
+    mkdir -p "$results"
+    # one after the other: together they take longer, as the memory of this computer is too small for all
+    for job in "${jobs[@]}"; do
+        m=${job%:*}; [[ $job == *:* ]] && filter=${job#*:}
+        log=$results/$m.log
+        echo "== $m: ${filter:-all} tests"
+        start "$m"
+        # in the background, because set -e does not work in a function before ||
+        test_on "$m" "$filter" >"$log" 2>&1 &
+        wait $! || failed+=("$job")
+        cat "$log"
     done
     [[ ${#failed[@]} -eq 0 ]] || die "failed on: ${failed[*]}"
-    echo "passed on: $*"
+    echo "passed on: ${jobs[*]}"
 }
 
 cmd_baseline() {
@@ -211,7 +231,8 @@ cmd_upgrade() {
     sed "s|^Config/ezR/cran-snapshot:.*|Config/ezR/cran-snapshot: $date|" DESCRIPTION >DESCRIPTION.new
     mv DESCRIPTION.new DESCRIPTION
     echo "snapshot: $old -> $date"
-    cmd_test || die "fix the code and run: tools/ezr.sh test, or go back: tools/ezr.sh upgrade $old"
+    # as a command of its own, because set -e does not work in a function before ||
+    tools/ezr.sh test --all || die "fix the code and run: tools/ezr.sh test --all, or go back: tools/ezr.sh upgrade $old"
 }
 
 case "${1:-help}" in

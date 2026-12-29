@@ -2,21 +2,21 @@
 % Please edit documentation in R/plot.R
 \name{ggpass}
 \alias{ggpass}
-\title{pass through a ggplot object, see examples}
+\title{draw a plot in the middle of a pipe, and pass its data on to the next plot}
 \usage{
 ggpass(pp)
 }
 \arguments{
 \item{pp}{a ggplot object}
 }
-\description{
-pass through a ggplot object, see examples
+\value{
+the data of the plot: pp$df, or pp$data if there is no pp$df
 }
-\note{
-Assuming pp has $df (preferred to $data), or $data. Make sure $df/$data is what you intend to plot
+\description{
+draw a plot in the middle of a pipe, and pass its data on to the next plot
 }
 \examples{
-df \%>\% ggplot1() \%>\% ggpass() \%>\% ggplot2()
-#however, if "+" is used in ggplot, use the following format
-df \%>\% {ggplot1(.,)+xlab('')} \%>\% ggpass() \%>\% {ggplot2(.,)+ylab('')}
+library(ggplot2)
+p1 = ggplot(iris, aes(Sepal.Length, Petal.Length)) + geom_point()
+ggpass(p1) |> ggplot(aes(Species)) + geom_bar()
 }

@@ -3,7 +3,7 @@
 \name{ez.savexlist}
 \alias{ez.savexlist}
 \alias{ez.writexlist}
-\title{save multiple data frames to multiple sheets individually}
+\title{save several data frames as an Excel file (xlsx), each in its own sheet}
 \usage{
 ez.savexlist(
   data,
@@ -24,22 +24,33 @@ ez.writexlist(
 )
 }
 \arguments{
-\item{data}{a list of data frames. eg, list(sheetA=df1,sheetB=df2) where sheetA/B become sheet names; list(df1,df2) where it auto names Sheet1/2
-\cr Other parameters in \code{\link[openxlsx]{writeData}}}
+\item{data}{a list of data frames, eg, list(sheetA=df1,sheetB=df2). Without names, the sheets are Sheet1, Sheet2 etc.
+Names longer than 31 characters are cut off, because Excel does not allow them}
 
 \item{path}{path of the file}
 
-\item{filter}{auto add excel filter}
+\item{filter}{whether to add the filter buttons of Excel}
 
-\item{row.names}{save the row names}
+\item{row.names}{save the row names, as a first column "rowname". Unlike in \code{\link{ez.savex}}, TRUE by default}
 
 \item{col.names}{save the column names}
 
 \item{...}{passed to \code{\link[openxlsx]{writeData}}}
 }
 \value{
-file path
+the full path, invisibly
 }
 \description{
-save multiple data frames to multiple sheets individually
+save several data frames as an Excel file (xlsx), each in its own sheet
+}
+\details{
+An existing file is overwritten. TRUE/FALSE is saved as 1/0.
+}
+\examples{
+\dontrun{
+ez.savexlist(list(flowers=iris, cars=mtcars), "data.xlsx")
+}
+}
+\seealso{
+\code{\link{ez.savex}} for one sheet, \code{\link{ez.readxlist}}
 }

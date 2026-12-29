@@ -2,27 +2,35 @@
 % Please edit documentation in R/plot-theme.R
 \name{theme_apa}
 \alias{theme_apa}
-\title{ggplot2 Theme for APA Publications}
+\title{APA style for ggplot2: no background or grid, Times New Roman, and larger text}
 \usage{
 theme_apa(plot.box = FALSE, title.size = 20, lab.size = 18, text.size = 16)
 }
 \arguments{
-\item{plot.box}{logical.  If \code{TRUE} a full box surrounds the plot area.  If \code{FALSE} only the x and y axis are shown.}
+\item{plot.box}{TRUE draws a box around the plot, FALSE only the x and y axis}
 
-\item{title.size}{default 20}
+\item{title.size}{font size of the title}
 
-\item{lab.size}{default 18}
+\item{lab.size}{font size of the axis titles}
 
-\item{text.size}{default 16}
+\item{text.size}{font size of the axis texts}
 }
 \description{
-A ggplot2 theme with no background and Times New Roman font (legend size not affected).
+APA style for ggplot2: no background or grid, Times New Roman, and larger text
+}
+\details{
+The plots of ezR have it by default (theme.apa=TRUE). The size of the legend does not change.
 }
 \note{
-In order for R (at least on Mac) to recognize Times New Roman font, \href{https://github.com/wch/extrafont/}{extrafont} required
+R needs the fonts of the computer for Times New Roman, which \code{\link{ez.setup}} imports
+}
+\examples{
+library(ggplot2)
+p = ggplot(mtcars, aes(factor(cyl))) + geom_bar()
+p + theme_apa()
 }
 \seealso{
-\code{\link[ggplot2]{theme}} \code{\link{theme_apa_nosize}}
+\code{\link{theme_apa_nosize}}, \code{\link{theme_blackapa}}, \code{\link[ggplot2]{theme}}
 }
 \author{
 Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}

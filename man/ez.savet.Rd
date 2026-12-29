@@ -3,7 +3,7 @@
 \name{ez.savet}
 \alias{ez.savet}
 \alias{ez.writet}
-\title{wrapper of write.csv, but with row.names removed, alias of \code{\link{ez.write}}, wrapper of \code{\link{write.csv}}}
+\title{save data as a csv file or other text file, without row names, wrapper of \code{\link{write.csv}}}
 \usage{
 ez.savet(
   data,
@@ -26,27 +26,29 @@ ez.writet(
 \arguments{
 \item{data}{a data frame, matrix, list or vector}
 
-\item{path}{path of the file}
+\item{path}{path of the file. If it does not end with .csv, or with col.names=FALSE, \code{\link{write.table}} writes it:
+values are then separated by spaces, unless sep is given}
 
 \item{row.names}{save the row names}
 
 \item{col.names}{save the column names}
 
-\item{na}{the text for NA}
+\item{na}{the text for NA, empty by default}
 
-\item{...}{passed to \code{\link{write.csv}}}
+\item{...}{passed to \code{\link{write.csv}} or \code{\link{write.table}}, eg, sep="\\t", quote=FALSE, fileEncoding}
 }
 \value{
-file path
+the full path, invisibly
 }
 \description{
-wrapper of write.csv, but with row.names removed, alias of \code{\link{ez.write}}, wrapper of \code{\link{write.csv}}
+save data as a csv file or other text file, without row names, wrapper of \code{\link{write.csv}}
 }
 \examples{
-# (data, path="RData.csv", row.names=FALSE, col.names=TRUE, append = FALSE, quote = TRUE, sep = ",",
-#             na = "NA", dec = ".",
-#             col.names = TRUE, qmethod = c("escape", "double"),
-#             fileEncoding = "")
-# dec: decimal point
-# sep: not applicable when file is csv
+\dontrun{
+ez.savet(iris, "iris.csv")
+ez.savet(iris, "iris.txt", sep="\t", quote=FALSE)
+}
+}
+\seealso{
+\code{\link{ez.readt}}, \code{\link{ez.savex}} for Excel
 }

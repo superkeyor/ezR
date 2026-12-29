@@ -2,26 +2,34 @@
 % Please edit documentation in R/frame.R
 \name{ez.match}
 \alias{ez.match}
-\title{kinda like filter(), but the order of rows are in the order of values}
+\title{get the rows whose column has certain values, in the order of these values}
 \usage{
-ez.match(df, col, values, nomatch = 0)
+ez.match(df, col, values, nomatch = 0, all = FALSE, print2scr = TRUE)
 }
 \arguments{
 \item{df}{a data frame}
 
-\item{col}{a single col name}
+\item{col}{name of one column}
 
-\item{values}{elements; see note}
+\item{values}{the values to look for. A value that is given twice gives its rows twice}
 
-\item{nomatch}{if 0, not return a row for the nomatch; if NA/NULL, return NA.}
+\item{nomatch}{0=no row for a value that is not found, NA=a row with NAs}
+
+\item{all}{if several rows have the same value: FALSE=only the first of them, TRUE=all, in their order}
+
+\item{print2scr}{print how many rows are left out because of all=FALSE}
 }
 \value{
-a new data frame with rows in df[[col]] matching the elements of values. row names are normal (1:nrow)
+a new data frame. The row names are the old ones, and 1.1 etc for a row that is there twice
 }
 \description{
-kinda like filter(), but the order of rows are in the order of values
+get the rows whose column has certain values, in the order of these values
 }
-\note{
-works best if values contains exactly the same elements as df[[col]], and neither contain duplicate values
-\cr Actually, duplicated elements in values OK, will be mathched multiple times. Duplicates in df[[col]] will be picked using first match. For example, df[[col]] has two rows id1_col2, id1_col1, values = c(id1,id1), then returns two rows id1_col2, id1_col2.
+\examples{
+d = data.frame(id=c(1,1,2), v=c("a","b","c"))
+ez.match(d, "id", c(2,1))              # c, a, and a message that one row is left out
+ez.match(d, "id", c(2,1), all=TRUE)    # c, a, b
+}
+\seealso{
+\code{\link{ez.select}}
 }

@@ -2,23 +2,23 @@
 % Please edit documentation in R/plot-theme.R
 \name{color.reverse}
 \alias{color.reverse}
-\title{calculate reverse color given an opacity}
+\title{find the color that looks like fore, if it is drawn transparent over another color}
 \usage{
 color.reverse(fore, opacity = 0.5, back = c(255, 255, 255))
 }
 \arguments{
-\item{fore}{top layer color in c(r,g,b) or #hex}
+\item{fore}{the color to look like, as c(r,g,b) with 0-255, a name or #hex}
 
-\item{opacity}{0...1}
+\item{opacity}{0-1, how opaque the new color is drawn}
 
-\item{back}{bottom layer color in c(r,g,b) or #hex default white background}
+\item{back}{the color behind it, as c(r,g,b), a name or #hex, white by default}
 }
 \value{
-A vector of colors. To see the colors, call show.color()
+a color. Not exact if no such color exists, eg, for a dark fore on white with a low opacity
 }
 \description{
-calculate reverse color given an opacity
+find the color that looks like fore, if it is drawn transparent over another color
 }
 \examples{
-# ('#89DAF7')
+color.reverse('#89DAF7')    # "#13B5EF" with opacity 0.5 on white looks like #89DAF7
 }

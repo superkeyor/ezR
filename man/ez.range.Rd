@@ -2,23 +2,27 @@
 % Please edit documentation in R/basic.R
 \name{ez.range}
 \alias{ez.range}
-\title{similar to python range (python: left inclusive, right exclusive), wrapper of \code{\link{seq}}, may also consider 1:3}
+\title{numbers from start to stop with a fixed step, wrapper of \code{\link{seq}}}
 \usage{
 ez.range(start, stop, step = 1)
 }
 \arguments{
 \item{start}{the first number}
 
-\item{stop}{the last number}
+\item{stop}{the last number, included if a step ends there (unlike range in python)}
 
 \item{step}{the distance between numbers}
 }
 \value{
-a vector (both ends inclusive)
+a vector
 }
 \description{
-similar to python range (python: left inclusive, right exclusive), wrapper of \code{\link{seq}}, may also consider 1:3
+numbers from start to stop with a fixed step, wrapper of \code{\link{seq}}
 }
 \examples{
-ez.range(1,3) # 1 2 3, equivalent to 1:3
+ez.range(1,3)       # 1 2 3, the same as 1:3
+ez.range(0,1,.25)
+}
+\seealso{
+\code{\link{ez.linspace}}, which takes how many numbers instead of the step
 }

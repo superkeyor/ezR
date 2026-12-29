@@ -2,10 +2,10 @@
 % Please edit documentation in R/basic.R
 \name{ez.round}
 \alias{ez.round}
-\title{alias of \code{\link{round}}}
+\title{round to a number of digits, same as \code{\link{round}}, where 0.5 becomes 0 (see \code{\link{round2}})}
 \usage{
 ez.round()
 }
 \description{
-alias of \code{\link{round}}
+round to a number of digits, same as \code{\link{round}}, where 0.5 becomes 0 (see \code{\link{round2}})
 }

@@ -2,13 +2,16 @@
 % Please edit documentation in R/os.R
 \name{ez.getos}
 \alias{ez.getos}
-\title{detect os}
+\title{name of the operating system}
 \usage{
 ez.getos()
 }
 \value{
-'Darwin','Linux', 'Windows', test with ==
+'Darwin' (macOS), 'Linux' or 'Windows'
 }
 \description{
-detect os
+name of the operating system
+}
+\examples{
+if (ez.getos()=='Darwin') cat('this is a Mac')
 }

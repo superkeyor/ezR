@@ -2,10 +2,16 @@
 % Please edit documentation in R/frame.R
 \name{ez.play}
 \alias{ez.play}
-\title{generate a predefine data frame for testing, debugging, playing and etc}
+\title{create a small data frame to try things out}
 \usage{
 ez.play()
 }
+\value{
+a data frame with 4 rows, and columns of text, factor, numbers, and missing values
+}
 \description{
-Generate a predefine frame for testing, debugging, playing and etc
+create a small data frame to try things out
+}
+\examples{
+ez.play()
 }

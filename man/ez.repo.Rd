@@ -2,14 +2,29 @@
 % Please edit documentation in R/os.R
 \name{ez.repo}
 \alias{ez.repo}
-\title{print out or set the repo}
+\title{show or set the repository that packages are installed from}
 \usage{
 ez.repo(repo = NULL)
 }
 \arguments{
-\item{repo}{NULL=print out current repo; 'default'='https://cloud.r-project.org' (standard CRAN); 'latest'='https://packagemanager.posit.co/cran/latest'; else like '2016-08-01'='https://packagemanager.posit.co/cran/2016-08-01'
-\cr 'pinned'=the dated snapshot this version of ezR was tested with}
+\item{repo}{NULL shows the current one, otherwise until R is closed:
+\cr 'default': standard CRAN, https://cloud.r-project.org
+\cr 'latest': https://packagemanager.posit.co/cran/latest
+\cr a date like '2024-01-15': CRAN as it was on this day, https://packagemanager.posit.co/cran/2024-01-15
+\cr 'pinned': the date with which this version of ezR was tested}
+}
+\value{
+nothing
 }
 \description{
-print out or set the repo
+show or set the repository that packages are installed from
+}
+\examples{
+ez.repo()
+\dontrun{
+ez.repo('pinned')
+}
+}
+\seealso{
+\code{\link{ez.install}}, whose repo is for one call only
 }

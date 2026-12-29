@@ -2,21 +2,28 @@
 % Please edit documentation in R/stats.R
 \name{ez.corrmatrix}
 \alias{ez.corrmatrix}
-\title{calculate correlation matrix (for publication)}
+\title{correlation table for a publication, with stars, means and standard deviations}
 \usage{
 ez.corrmatrix(df, path = "CorrMatrix.xlsx")
 }
 \arguments{
-\item{df}{data frame}
+\item{df}{a data frame}
 
-\item{path}{if not NULL, save matrix to an excel file}
+\item{path}{Excel file to save the table in. NULL=do not save}
 }
 \value{
-invisible, save an excel file with results
+a data frame, invisibly: the correlations below the diagonal, and mean (SD) in the last column
 }
 \description{
-calculate correlation matrix (for publication)
+correlation table for a publication, with stars, means and standard deviations
 }
-\note{
-*** p < .001, ** p < .01, * < .05
+\details{
+Pearson correlations, missing values are left out for each pair of columns.
+\cr *** p < .001, ** p < .01, * p < .05
+}
+\examples{
+print(ez.corrmatrix(mtcars[1:4], path=NULL))
+}
+\seealso{
+\code{\link{ez.r}}, \code{\link{ez.corrmap}}
 }

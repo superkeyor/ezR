@@ -1,13 +1,18 @@
 # strings, regular expressions, printing
 
-#' alias of \code{\link[glue]{glue}}
+#' fill values into text, where they stand in braces, same as \code{\link[glue]{glue}}
 #' @param ... passed to \code{\link[glue]{glue}}
 #' @param .envir where the values in braces are looked up
+#' @examples
+#' n = 3
+#' ez.sprintf('{n} files, {n*2} pages')
 #' @export
 ez.sprintf = function(..., .envir=parent.frame()) glue::glue(..., .envir=.envir)
 
-#' make.names, but replace . with _
+#' turn text into valid names for variables, with _ instead of . and other characters
 #' @param ... passed to \code{\link{make.names}}
+#' @examples
+#' ez.make.names(c("a b", "1c"))    # "a_b" "X1c"
 #' @export
 ez.make.names = function(...){
     r = make.names(...)
@@ -15,29 +20,35 @@ ez.make.names = function(...){
     return(r)
 }
 
-#' wrap each element of a vector around ""
+#' put double quotes around each element of a vector
 #' @param x a vector
-#' @return a vector
+#' @return a vector of text
+#' @examples
+#' ez.quoted(c("a","b"))
+#' @seealso \code{\link{ez.vv}}, which makes one text of all elements
 #' @export
 ez.quoted = function(x){
     base::strsplit(paste0('"', x, '"',collapse = '/|||/'), split = '/|||/',fixed = TRUE)[[1]]
 }
 
-#' rev a str: 'abc'->'cba'
+#' reverse the characters of text
 #' @param x a string or a vector of strings
+#' @examples
+#' ez.strrev('abc')    # 'cba'
 #' @export
 ez.strrev = function(x) {
     vapply(strsplit(as.character(x), ""), function(e) if (anyNA(e)) NA_character_ else paste(rev(e), collapse = ""), "")
 }
 
-#' compare if s1 exact the same as s2, but ignore case, space, punctuation
-#' @param x string, supports vectorization
-#' @param y string, supports vectorization
-#' @param ignore.case ignore case
-#' @param ignore.space ignore space
+#' compare text without regard to case, spaces and punctuation
+#' @param x a string or a vector of strings
+#' @param y a string or a vector of strings
+#' @param ignore.case ignore the difference between upper and lower case
+#' @param ignore.space ignore spaces
 #' @param ignore.punct ignore punctuation
-#' @return logic
-#' @note internally strip the space, punct, and convert case, then use "==" to compare
+#' @return TRUE or FALSE for each pair
+#' @examples
+#' ez.strcomp("Mini-Mental State", "mini mental state")    # TRUE
 #' @export
 ez.strcomp = function(x,y,ignore.case=TRUE,ignore.space=TRUE,ignore.punct=TRUE) {
     if (ignore.space) {
@@ -55,18 +66,21 @@ ez.strcomp = function(x,y,ignore.case=TRUE,ignore.space=TRUE,ignore.punct=TRUE) 
     return(x==y)
 }
 
-#' find with regular expression (case sensitive)
-#' @param x string
-#' @param pattern regular expression pattern
+#' find what matches a regular expression, and where (case sensitive)
+#' @param x one string
+#' @param pattern the regular expression to look for
 #' @param ignore.case ignore the difference between upper and lower case
-#' @param once match once or many times
-#' @param split split or not (see below)
-#' @return a list ($start, $end, $match, $split)
-#' \cr $start and $end as numeric vectors indicating the start and end positions of the matches.
-#' \cr $match contains each exact match
-#' \cr $split contains the character vector of splitted strings (split by the matched pattern, ie, the rest that do not match).
-#' \cr If no match is found and split=FALSE, all components will be NULL
-#' \cr If no match is found and split=TRUE, all components will be NULL except that split will contain the whole string
+#' @param once TRUE finds the first match only, FALSE all matches
+#' @param split whether to return also the text between the matches
+#' @return a list:
+#' \cr $start and $end: positions of the first and last character of each match
+#' \cr $match: the text of each match
+#' \cr $split: the pieces of text that do not match, NULL if split=FALSE
+#' \cr Without any match, all are NULL, but with split=TRUE $split is the whole string
+#' @examples
+#' ez.regexp("a1b22c", "[0-9]+")$match               # "1" "22"
+#' ez.regexp("a1b22c", "[0-9]+", split=TRUE)$split    # "a" "b" "c"
+#' @seealso \code{\link{ez.regexpi}}, \code{\link{ez.regexprep}}
 #' @export
 ez.regexp = function (x, pattern, ignore.case = FALSE, once = FALSE, split = FALSE) {
     stopifnot(is.character(pattern), is.character(x))
@@ -113,14 +127,12 @@ ez.regexp = function (x, pattern, ignore.case = FALSE, once = FALSE, split = FAL
     list(start = rstart, end = rend, match = rmatch, split = rsplit)
 }
 
-#' find with regular expression (case insensitive)
+#' find what matches a regular expression, and where (case insensitive)
 #' @inheritParams ez.regexp
-#' @return a list ($start, $end, $match, $split)
-#' \cr $start and $end as numeric vectors indicating the start and end positions of the matches.
-#' \cr $match contains each exact match
-#' \cr $split contains the character vector of splitted strings (split by the matched pattern, ie, the rest that do not match).
-#' \cr If no match is found and split=FALSE, all components will be NULL
-#' \cr If no match is found and split=TRUE, all components will be NULL except that split will contain the whole string
+#' @return a list, as in \code{\link{ez.regexp}}
+#' @examples
+#' ez.regexpi("aBAb", "a")$match    # "a" "A"
+#' @seealso \code{\link{ez.regexp}}, \code{\link{ez.regexprepi}}
 #' @export
 ez.regexpi = function (x, pattern, ignore.case = TRUE, once = FALSE, split = FALSE) {
     # A list with components start and end as numeric vectors indicating the start and end positions of the matches.
@@ -130,32 +142,37 @@ ez.regexpi = function (x, pattern, ignore.case = TRUE, once = FALSE, split = FAL
     ez.regexp(x, pattern, ignore.case, once, split)
 }
 
-#' merge multiple spaces to single space in the middle, and remove trailing/leading spaces
-#' @description underlying function is \code{\link{gsub}} with regular expression
-#' @param x a string or a data frame. if data frame, how will be ignored/forced to be 'both'
-#' @param how a num 1=left only; 2=right only; 3=left and right; 4 (default)=left and right and merge middle
+#' remove spaces at both ends of text, and make several spaces within it one
+#' @param x a string, a vector of strings or a data frame. A space is also a tab or a line break
+#' @param how 1=left only, 2=right only, 3=left and right, 4=left and right, and several spaces in the middle become one.
+#' Ignored for a data frame: text and factors are always trimmed left and right only. Factors keep the order of their levels, without those that are not in the data
 #' @examples
-#' # "Hi        buddy        what's up    Bro"  --> "Hi buddy what's up bro"
-#' # For portability, whitespace is taken as the character class [ \\t\\r\\n] (space, horizontal tab, line feed, carriage return).
+#' ez.trim("  Hi    buddy   what's up    Bro ")    # "Hi buddy what's up Bro"
 #' @seealso \code{\link{trimws}}
 #' @export
 ez.trim = function (x, how=4){
     if (is.data.frame(x)) {
-        return(.each.col(x, NULL, function(x) if (is.factor(x)) factor(trimws(x)) else if (is.character(x)) trimws(x) else x))
+        return(.each.col(x, NULL, function(e) {
+            if (!is.factor(e) && !is.character(e)) return(e)
+            e = .haven.labels(e); labs = .value.labels(e)
+            if (is.character(labs)) labs[] = trimws(labs)
+            .put.labels(if (is.factor(e)) .trimmed.factor(trimws(e), e) else trimws(e), labs, ez.label.var(e))
+        }))
     }
     # http://stackoverflow.com/a/25734388/2292993
     if (how==4) return(gsub("(?<=[\\s])\\s*|^\\s+|\\s+$", "", x, perl=TRUE))
     trimws(x, c("left","right","both")[how])
 }
 
-#' replace string or string vectors literally
-#' @description support single string, vectors
-#' \cr case sensitive! wrapper of sub, gsub
+#' replace text as it is written, without regular expressions (case sensitive)
 #' @param x a string or a vector of strings
-#' @param pattern what to look for
+#' @param pattern the text to look for
 #' @param replacement the replacement
 #' @param once TRUE replaces the first match only, FALSE all matches
-#' @seealso \code{\link{ez.recode}}, \code{\link{ez.recode2}}, \code{\link{ez.replace}}, \code{\link{ez.replacewhen}}, \code{\link{ez.2label}}, \code{\link{ez.factorname}}, \code{\link{ez.strreplace}}, \code{\link{ez.strrev}}, \code{\link{ez.regexprep}}, \code{\link{ez.regexprepi}}
+#' @examples
+#' ez.strreplace("a.b.c", ".", "-")                # "a-b-c"
+#' ez.strreplace("a.b.c", ".", "-", once=TRUE)     # "a-b.c"
+#' @seealso \code{\link{ez.regexprep}}, \code{\link{ez.regexprepi}}, \code{\link{ez.strrev}}. For values in a data frame: \code{\link{ez.recode}}, \code{\link{ez.replace}}, \code{\link{ez.replacewhen}}, \code{\link{ez.factorname}}
 #' @export
 ez.strreplace = function (x, pattern, replacement, once = FALSE){
     if (once) {
@@ -166,13 +183,15 @@ ez.strreplace = function (x, pattern, replacement, once = FALSE){
     }
 }
 
-#' replace string or string vectors using regular expression (case sensitive)
+#' replace what matches a regular expression (case sensitive)
 #' @param x a string or a vector of strings
 #' @param pattern the regular expression to look for
-#' @param replacement the replacement
+#' @param replacement the replacement. \\1 stands for what the first parentheses of pattern matched
 #' @param ignore.case ignore the difference between upper and lower case
 #' @param once TRUE replaces the first match only, FALSE all matches
-#' @seealso \code{\link{ez.strreplace}}
+#' @examples
+#' ez.regexprep("a1b22c", "[0-9]+", "-")    # "a-b-c"
+#' @seealso \code{\link{ez.strreplace}}, \code{\link{ez.regexprepi}}
 #' @export
 ez.regexprep = function (x, pattern, replacement, ignore.case = FALSE, once = FALSE){
     if (!is.character(x))
@@ -187,44 +206,41 @@ ez.regexprep = function (x, pattern, replacement, ignore.case = FALSE, once = FA
     }
 }
 
-#' replace string or string vectors using regular expression (case insensitive)
+#' replace what matches a regular expression (case insensitive)
 #' @inheritParams ez.regexprep
-#' @seealso \code{\link{ez.strreplace}}
+#' @examples
+#' ez.regexprepi("aBAb", "a", "-")    # "-B-b"
+#' @seealso \code{\link{ez.strreplace}}, \code{\link{ez.regexprep}}
 #' @export
 ez.regexprepi = function (x, pattern, replacement, ignore.case = TRUE, once = FALSE){
     ez.regexprep(x, pattern, replacement, ignore.case, once)
 }
 
-#' mimic python join, supports vectorization, wrapper of \code{\link{paste}}
-#' @param sep default is nothing
-#' @param ... strings or vectors to join
+#' join strings with a separator, which comes first as in python, wrapper of \code{\link{paste}}
+#' @param sep what to put between the strings, nothing by default
+#' @param ... strings or vectors to join. Vectors are joined element by element
 #' @examples
-#' ez.join('','a',' x ','b') # "a x b"
+#' ez.join('','a',' x ','b')     # "a x b"
+#' ez.join('_',c('a','b'),1:2)    # "a_1" "b_2"
 #' @export
 ez.join = function(sep='',...){
     paste(...,sep=sep)
 }
 
-#' wrapper of \code{\link{cat}}, cat(x, "\\n", sep="")
-#' @details do not use R \code{\link{print}}, not actually printing \\n
-#' @param x a single character vector, other types will be auto converted with as.character() by cat()
-#' \cr        ez.print(factor(4:5))        --> 12
-#' \cr        ez.print(c(pi,'=',3))        --> 3.14159265358979=3
-#' \cr        ez.print(c('var','\\t','p')) --> var\\tp
-#' @param path filepath, default ''=print to console only; if provided, save to a file and print to console
-#' @param append T/F
-#' @param sep default empty. a character vector of strings to append after each element.
-#' @param fill a logical or (positive) numeric controlling how the output is
-#' broken into successive lines. If FALSE (default), only newlines created
-#' explicitly by "\\n" are printed. Otherwise, the output is broken into lines
-#' with print width equal to the option width if fill is TRUE, or the value of
-#' fill if this is numeric. Non-positive fill values are ignored, with a
-#' warning.
-#' @param labels character vector of labels for the lines printed. Ignored if fill is FALSE.
-#' @return each print generates a new line automatically
+#' print a vector in one line without quotes and [1], and optionally write it to a file, wrapper of \code{\link{cat}}
+#' @param x a vector. A factor is printed as its codes: ez.print(factor(4:5)) gives 1 2
+#' @param path a file to write to as well. ''=none
+#' @param append TRUE adds to the end of the file, FALSE overwrites it
+#' @param sep what to put between the elements in the file, nothing by default. On the screen it is always a space
+#' @param fill for the file: FALSE starts a new line only at "\\n", TRUE also at the width of the screen, a number at this width
+#' @param labels text at the start of the lines in the file. Ignored if fill is FALSE
+#' @return nothing. Each call prints one line
 #' @examples
-#' # cat("hello","world",file="output.txt",sep="\n",append=TRUE)
-#' @seealso \code{\link{sprintf}}, \code{\link{ez.log}}, \code{\link{ez.join}}
+#' ez.print(c('p','=',.05))    # p = 0.05
+#' \dontrun{
+#' ez.print('done', 'output.txt')
+#' }
+#' @seealso \code{\link{ez.pprint}}, \code{\link{ez.logon}}, \code{\link{sprintf}}, \code{\link{ez.join}}
 #' @export
 # above \\ used, because of Rd compilation, not because the actual syntax
 ez.print = function(x, path = '', append = TRUE, sep='', fill = FALSE, labels = NULL){
@@ -232,9 +248,12 @@ ez.print = function(x, path = '', append = TRUE, sep='', fill = FALSE, labels = 
     cat(x, "\n")
 }
 
-#' colorful print
+#' print text in color
 #' @param text what to print
-#' @param color string, eg, bold, italic, underline, strikethrough, black, red, green, yellow, blue, magenta, cyan, white, silver, bgWhite, bgGreen, bgCyan etc
+#' @param color a color or style of crayon: black, red, green, yellow, blue, magenta, cyan, white, silver, bgWhite, bgGreen, bgCyan, bold, italic, underline, strikethrough etc
+#' @examples
+#' ez.pprint('careful', 'red')
+#' @seealso \code{\link{ez.print}}
 #' @export
 ez.pprint = function(text,color='green') {
     paint = getExportedValue("crayon", color)

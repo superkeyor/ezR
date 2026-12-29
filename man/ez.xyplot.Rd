@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.xyplot}
 \alias{ez.xyplot}
-\title{mimic xyplot with ggplot (slightly horizontally jittered)}
+\title{line for each person across conditions, eg, before and after}
 \usage{
 ez.xyplot(
   df,
@@ -19,27 +19,36 @@ ez.xyplot(
 \arguments{
 \item{df}{data frame in long format}
 
-\item{cmd}{like "y|x,g", "y|x z,g", or "y|x z a,g" where y is continous or discrete (e.g., dx), x z a are discrete, g is individual/grouping variable
+\item{cmd}{like "y|x,g", "y|x z,g", or "y|x z a,g" where y is continuous or discrete (e.g., dx), x (axis), z and a (panels) are discrete, and g is the person, or whatever a line connects
 \cr 'FinalMem|Attention, SubjectID'     'FinalMem|Attention Condition, SubjectID'}
 
-\item{ylab}{y label NULL}
+\item{ylab}{title of the y axis. NULL=name of the variable}
 
-\item{xlab}{x label NULL}
+\item{xlab}{title of the x axis. NULL=name of the variable}
 
-\item{xangle}{angle of x-axis text 0}
+\item{xangle}{angle of the text of the x axis}
 
-\item{vjust}{vjust of x-axis text NULL. hjust and vjust are only defined between 0 and 1, 0 means left-justified, 1 means right-justified}
+\item{vjust}{vertical adjustment of this text, 0-1. NULL=default}
 
-\item{hjust}{hjust of x-axis text NULL}
+\item{hjust}{horizontal adjustment of this text: 0=left, 1=right. NULL=default}
 
-\item{facet}{one of 'cols', 'rows', 'wrap'}
+\item{facet}{arrangement of the panels, one of 'cols', 'rows', 'wrap'}
 
 \item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
+a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
 }
 \description{
-mimic xyplot with ggplot (slightly horizontally jittered)
+line for each person across conditions, eg, before and after
+}
+\details{
+The points are moved a little to the side, so that they do not cover each other.
+}
+\examples{
+ez.xyplot(sleep, "extra|group,ID")
+}
+\seealso{
+\code{\link{ez.lineplot}}
 }

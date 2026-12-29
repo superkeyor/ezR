@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic.R
 \name{ez.is.numeric.like}
 \alias{ez.is.numeric.like}
-\title{check numeric}
+\title{check which values are numbers, also when they are stored as text}
 \usage{
 ez.is.numeric.like(
   x,
@@ -11,23 +11,25 @@ ez.is.numeric.like(
 )
 }
 \arguments{
-\item{x}{a str vector, or a factor of str vector, or numeric vector. x will be coerced and trimws.}
+\item{x}{a vector or a factor. Spaces around a value are ignored}
 
-\item{na.as.true}{whether NA (including actual NA and na.strings) will be treated as numeric like}
+\item{na.as.true}{whether missing values, including na.strings, count as numbers}
 
-\item{na.strings}{case sensitive strings that will be treated to NA.}
+\item{na.strings}{text that counts as missing, case sensitive}
 }
 \value{
-a logical vector (vectorized).
+TRUE or FALSE for each element
 }
 \description{
-check if a str obj is actually numeric
+check which values are numbers, also when they are stored as text
 }
-\note{
-Using regular expression
-\cr TRUE for any actual numeric c(3,4,5,9.9) or c("-3","+4.4",   "-42","4L","9L",   "1.36e4","1.36E4",    NA, "NA", "","NaN", NaN):
-\cr positive or negative numbers with no more than one decimal c("-3","+4.4") OR
-\cr positive or negative integers (e.g., c("-42","4L","39L")) OR
-\cr positive or negative numbers in scientific notation c("1.36e4","1.36e-4","1.36e+4","1.36E4")
-\cr NA, or na.strings
+\details{
+Numbers are, eg:
+\cr with or without sign and decimals: "-3", "+4.4", ".5"
+\cr integers as R writes them: "-42", "4L"
+\cr scientific notation: "1.36e4", "1.36E-4"
+}
+\examples{
+ez.is.numeric.like(c("-3", "1.36e4", "4L", "a", "N/A", NA))                      # TRUE TRUE TRUE FALSE TRUE TRUE
+ez.is.numeric.like(c("-3", "1.36e4", "4L", "a", "N/A", NA), na.as.true=FALSE)    # TRUE TRUE TRUE FALSE FALSE FALSE
 }

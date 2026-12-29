@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.reads2}
 \alias{ez.reads2}
-\title{read spss}
+\title{read an SPSS file (sav) with the foreign package, for files that \code{\link{ez.reads}} cannot read}
 \usage{
 ez.reads2(
   path,
@@ -19,37 +19,40 @@ ez.reads2(
 \arguments{
 \item{path}{path of the file}
 
-\item{atm2fac}{c(1,2,3). atomic means logic,numeric/double,integer,character/string etc. Char to factor controlled separately by stringsAsFactors.
-\cr 1: atomic with a value labels attribute kept as is (eg, gender 1/2 numeric). SPSS value label kept as R attribute (Male/Female).
-\cr 2: atomic with a value labels attribute converted to factor (eg, gender 1/2 factor). SPSS value label kept as R attribute (Male/Female). Should be desirable most of time.
-\cr 3: atomic with a value labels attribute converted to factor, also factor values replaced by value labels (eg, gender Male/Female factor). No R attribute. Useful for plotting.}
+\item{atm2fac}{what to do with a variable that has value labels, eg, gender 1/2 with the labels Male/Female:
+\cr 1: numbers 1/2, the labels are kept as an attribute
+\cr 2: factor 1/2, the labels are kept as an attribute. Best most of the time
+\cr 3: factor Male/Female, without the attribute. Useful for plots}
 
-\item{usrna}{if TRUE, honor/convert user-defined missing values in SPSS to NA after reading into R; if FALSE, keep user-defined missing values in SPSS as their original codes after reading into R. Should generally be TRUE, because most R stuff does not auto recognize attr well.}
+\item{usrna}{TRUE turns the values that are defined as missing in SPSS into NA, FALSE keeps their codes. Should generally be TRUE, because most R functions do not know about these codes}
 
 \item{tolower}{whether to convert all column names to lower case}
 
-\item{stringsAsFactors}{T/F}
+\item{stringsAsFactors}{whether text becomes a factor}
 
-\item{blanks.as.na}{T/F, converts factor or character vector elements to NA if matching na.strings}
+\item{blanks.as.na}{whether text that is one of na.strings becomes NA}
 
-\item{na.strings}{only applicable if blanks.as.na=TRUE. e.g., c('','.','NA','na','N/A','n/a','NaN','nan')}
+\item{na.strings}{the text that becomes NA, case sensitive, eg, c('','.','NA','na','N/A','n/a','NaN','nan')}
 
-\item{makenames}{not effective for this function, kept for compatiablity with other functions}
+\item{makenames}{has no effect here, because foreign has changed the names already}
 
 \item{...}{passed to \code{\link[foreign]{read.spss}}}
 }
+\value{
+a data frame. See \code{\link{ez.label.var}} and \code{\link{ez.label.val}} for the labels
+}
 \description{
-ez.reads:  haven, usrna always to NA, col width >255 characters OK, Date, Time -> Date, hms/difftime
+read an SPSS file (sav) with the foreign package, for files that \code{\link{ez.reads}} cannot read
+}
+\details{
+Wrapper of \code{\link[foreign]{read.spss}}. Prefer \code{\link{ez.reads}}, which has a table of the differences.
 \cr
-\cr ez.reads2: foreign, perserve initial usrna if necessary, col width >255 characters Bad, Date, Time -> numeric.
-\cr
-\cr internally trim (leading and trailing) string spaces (The leading could be previously added by user, the trailing could come from SPSS padding to Width).
-\cr SPSS numeric -> R numeric
-\cr SPSS string (could be string of num) -> R character...then, when stringsAsFactors=T... -> R factor.
-\cr SPSS Type (numeric, string) matters, but Measure (scale, ordinal, nominal) seems to not matter
-\cr See param for more other details.
-\cr Also somehow auto replace irregular chars in the col names (eg, @-->.)
+\cr The type in SPSS (numeric, string) matters: a string stays text, also if it has only numbers. The measure (scale, ordinal, nominal) does not matter.
+\cr Spaces at the start and end of text are removed. Characters such as @ in column names become "."
 }
 \note{
-As of Nov, 2017, haven package eariler version is somewhat buggy, less powerful, but has been evolving a lot. I am not going to update haven right now. So stick with foreign. Potentially, one can also use SPSS R plugin to pass data between SPSS and R. see the "extra-variable" bug https://stackoverflow.com/a/7724879/2292993
+foreign can add variables that are not in the file, see https://stackoverflow.com/a/7724879/2292993
+}
+\seealso{
+\code{\link{ez.reads}}
 }

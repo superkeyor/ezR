@@ -2,13 +2,19 @@
 % Please edit documentation in R/stats-view.R
 \name{ez.describe}
 \alias{ez.describe}
-\title{print out summary statistics about a data frame or other object, alias of \code{\link[Hmisc]{describe}}}
+\title{summary of each variable: missing values, number of different values, mean, quantiles, counts, by \code{\link[Hmisc]{describe}}}
 \usage{
 ez.describe(x)
 }
 \arguments{
-\item{x}{a data frame or a vector or sth else that can be converted into a data frame}
+\item{x}{a data frame, a vector, or what can be converted into a data frame}
 }
 \description{
-print out summary statistics about a data frame or other object, alias of \code{\link[Hmisc]{describe}}
+summary of each variable: missing values, number of different values, mean, quantiles, counts, by \code{\link[Hmisc]{describe}}
+}
+\examples{
+ez.describe(iris)
+}
+\seealso{
+\code{\link{ez.vi}}, \code{\link{ez.vx}}
 }

@@ -2,43 +2,34 @@
 % Please edit documentation in R/frame.R
 \name{ez.countif}
 \alias{ez.countif}
-\title{conditionally count the occurrence of a single value in data frame columnwise, or rowwise, or both}
+\title{count the values that meet a condition, in a vector or in the rows or columns of a data frame}
 \usage{
 ez.countif(x, condition, col = NULL, dim = 3, na.rm = FALSE)
 }
 \arguments{
-\item{x}{data frame or vector, if vector, parameters col, dim are ignored}
+\item{x}{a data frame or a vector. For a vector, col and dim are ignored}
 
-\item{condition}{a string like '.>=3', '.=="M"', 'is.na(.)', 'ifelse()'
-\cr must use . to refer to each column of data frame (vectorized)
-\cr must be able to be evaluated as TRUE/FALSE (essentially sum up TRUE)
-\cr wrapper of mutate_all(funs(condition)), so the same syntax
-\cr Note, may not differentiate 5.0 and 5, ie. 5.0==5 TRUE
-\cr > < etc, not meaningful for factors, return NA
-\cr na.rm=FALSE to catch NA returned above}
+\item{condition}{R code as text, in which . stands for each column, eg, '.>=3', '.=="M"', 'is.na(.)'. It must give TRUE or FALSE
+\cr > and < do not work for factors and give NA. 5 and 5.0 are the same}
 
-\item{col}{column evaluated by eval('dplyr::select()'), single or vector. If NULL, all columns used}
+\item{col}{the columns to look in, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
-\item{dim}{1=along row (rowwise), 2=along col (colwse), 3=area, both, grand total (within specified cols/rows)}
+\item{dim}{1=for each row, 2=for each column, 3=in total}
 
-\item{na.rm}{leave out NA in the evaluated condition, otherwise a count with NA is NA}
+\item{na.rm}{TRUE leaves out values for which the condition is NA, FALSE makes the count NA}
 }
 \value{
-a data frame, if dim=1/2; a single value if dim=3.
-\cr vector input x always outputs a single value.
+a number for a vector or dim=3, otherwise a data frame
 }
 \description{
-count within one or more than one columns/rows, or entire data frame (ie, all columns/rows)
+count the values that meet a condition, in a vector or in the rows or columns of a data frame
 }
 \examples{
-sx = c("F", "F", "F", "M", "M", "M")
-ht = c(69, 64, 67, 68, 72, 71)
-wt = c(148, 132, 142, 149, 167, 165)
-people = data.frame(sx, ht, wt)
-ez.countif(people,'.=="M"','wt', dim=2)  # wt 0
-ez.countif(people,'.>150', dim=2)   # sx ht wt   NA  0  2
-ez.countif(people$wt, '.==165')
+ez.countif(c(1,4,5), '.>3')                # 2
+people = data.frame(sex=c("F","F","M"), height=c(69,64,72))
+ez.countif(people, '.>65', 'height')       # 2
+ez.countif(people, '.=="M"', dim=2)
 }
 \seealso{
-\code{\link{ez.countif}}
+\code{\link{ez.count}}
 }

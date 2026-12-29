@@ -2,12 +2,12 @@
 % Please edit documentation in R/stats-tests.R
 \name{ez.logistics}
 \alias{ez.logistics}
-\title{glm(y~x+covar,family=binomial), for many y and/or many x}
+\title{logistic regression with odds ratios, y~x+covar, for many y and/or many x}
 \usage{
 ez.logistics(
   df,
   y,
-  x,
+  x = NULL,
   covar = NULL,
   report = TRUE,
   view = FALSE,
@@ -24,29 +24,26 @@ ez.logistics(
 )
 }
 \arguments{
-\item{df}{a data frame. Internally go through dropna (no ez.2value, scale)
-\cr glm can handel X factor by default (dummy coding), a Y factor with 2 levels is converted to 0/1 in the order of its levels
-\cr I do not do standarization here, because
-\cr While standardized coefficients in classic linear regression are well-defined,
-\cr logistic regression, like other generalized linear models, present additional complexity as a result of
-\cr the non-linear link function (logit), and non-normal error function (binomial).
-\cr https://think-lab.github.io/d/205/}
+\item{df}{a data frame}
 
-\item{y}{compatible with \code{\link{ez.selcol}}, 0/1, or a factor or text with 2 levels (the odds of the second level)}
+\item{y}{the outcome columns, evaluated by \code{\link{ez.colsel}}: 0/1, or a factor, text or other numbers
+with 2 values, eg, 1/2 (the odds of the second one).
+Or everything in one text: "y~x", "y~x+covar1+covar2"}
 
-\item{x}{compatible with \code{\link{ez.selcol}}, can auto dummy coding factors (3 or more levels: only the second vs. the first level is returned)}
+\item{x}{the predictor columns, evaluated by \code{\link{ez.colsel}}. Each one is tested in its own model.
+A factor is dummy coded. With 3 or more levels, only the second vs. the first level is returned}
 
-\item{covar}{NULL=no covar, compatible with \code{\link{ez.selcol}}}
+\item{covar}{covariates that are in every model, evaluated by \code{\link{ez.colsel}}. NULL=none}
 
-\item{report}{print results (in APA format)}
+\item{report}{print the results (in APA format)}
 
-\item{view}{call View(result)}
+\item{view}{open the result in the data viewer}
 
-\item{plot}{T/F, the black dash line is bonferroni p = 0.05 (again for tests only with a non-NA p values), the grey black dash is uncorrected p = 0.05}
+\item{plot}{plot -log10(p) of each test against its effect size. The black line is p = 0.05 after Bonferroni correction (for the tests that have a p), the grey line is p = 0.05}
 
-\item{pmethods}{c('bonferroni','fdr'), type p.adjust.methods for all methods. This correction applies for all possible tests that have been/could be done.}
+\item{pmethods}{methods to correct p for the number of tests in this call, see \code{\link{p.adjust.methods}}. Each one gives a column}
 
-\item{cols}{number of columns for multiplot. NULL=auto calculate}
+\item{cols}{number of columns of the figure if there are several plots. NULL=automatic}
 
 \item{point.size}{size of the points}
 
@@ -56,21 +53,29 @@ ez.logistics(
 
 \item{text.size}{font size of the axis texts}
 
-\item{error}{whether show error message when error occurs}
+\item{error}{whether to show a message if a test fails. Its row in the result is NA in any case}
 
 \item{pe}{print the exact p in scientific notation when it is very small, eg, 3.14e-04 instead of < .001}
 
 \item{...}{passed to \code{\link[stats]{glm}}}
 }
 \value{
-an invisible data frame or list of data frame (if many y and many x)
-\cr odds_ratio: odds ratio=exp(b), one unit increase in x result in the odds of being 1 for y "OR" times the odds of being 0 for y
-\cr so that the variances of dependent and independent variables are 1.
-\cr Therefore, standardized coefficients refer to how many standard deviations a dependent variable will change,
-\cr per standard deviation increase in the predictor variable.
-\cr
-\cr dof
+a data frame with a row for each test, sorted by p, invisibly. A list of data frames if there are several y and several x
+\cr odds_ratio: exp(b), the odds of y=1 are multiplied by this number if x increases by one unit. 1=no effect
+\cr dof: degrees of freedom of the residuals
 }
 \description{
-glm(y~x+covar,family=binomial), for many y and/or many x
+logistic regression with odds ratios, y~x+covar, for many y and/or many x
+}
+\details{
+Rows with missing values are left out for each test. Unlike in \code{\link{ez.lms}}, the variables are not standardized,
+because standardized coefficients are not well-defined for logistic regression, see https://think-lab.github.io/d/205/
+}
+\examples{
+r = ez.logistics(mtcars, "am~wt+hp")                      # hp is a covariate
+r = ez.logistics(mtcars, "am", "wt", covar="hp")           # the same
+r = ez.logistics(mtcars, "am", c("wt","hp","qsec"))
+}
+\seealso{
+\code{\link{ez.lms}} for a numeric y, \code{\link{ez.fishers}}
 }

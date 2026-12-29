@@ -2,25 +2,21 @@
 % Please edit documentation in R/os.R
 \name{ez.ver}
 \alias{ez.ver}
-\alias{ez.verr}
-\title{print the version of a package}
+\title{show the version and the functions of a package, or R and all installed packages}
 \usage{
-ez.ver(package = NULL, all = FALSE, character.only = FALSE)
-
-ez.verr(package = NULL, all = FALSE, character.only = FALSE)
+ez.ver(package = NULL, all = FALSE)
 }
 \arguments{
-\item{package}{package name in quotes, default is NULL}
+\item{package}{name of the package in quotes. NULL shows the version of R, the repository, the library and all installed packages with their versions}
 
-\item{all}{logical.  If \code{TRUE} all of the functions from the package
-will be displayed regardless of whether they're exported or not.}
-
-\item{character.only}{logical. If \code{TRUE} the input is a variable
-containing the package name.}
-}
-\value{
-if package not provided, prints R version, installed packages/versions and etc
+\item{all}{TRUE lists all functions of the package, FALSE only those for users (exported)}
 }
 \description{
-print the version of a package
+show the version and the functions of a package, or R and all installed packages
+}
+\examples{
+ez.ver('glue')
+}
+\seealso{
+\code{\link{ez.session}} for the packages in use
 }

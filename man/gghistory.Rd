@@ -2,13 +2,22 @@
 % Please edit documentation in R/plot.R
 \name{gghistory}
 \alias{gghistory}
-\title{print out a ggplot object's history, cat(pp$gghistory)}
+\title{show the ggplot2 or lattice code of a plot of ezR, to copy and adapt it, and draw the plot}
 \usage{
 gghistory(pp)
 }
 \arguments{
-\item{pp}{a ggplot object made by ezR}
+\item{pp}{a plot made by ezR}
+}
+\value{
+the code as text, invisibly. The same as pp$gghistory
 }
 \description{
-print out a ggplot object's history, cat(pp$gghistory)
+show the ggplot2 or lattice code of a plot of ezR, to copy and adapt it, and draw the plot
+}
+\examples{
+\dontrun{
+pp = ez.barplot(iris, "Sepal.Length|Species")
+gghistory(pp)
+}
 }

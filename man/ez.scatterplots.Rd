@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot-scatter.R
 \name{ez.scatterplots}
 \alias{ez.scatterplots}
-\title{corrmap with scatterplot}
+\title{scatter plots, correlations and histograms of all pairs of columns in one figure}
 \usage{
 ez.scatterplots(
   x,
@@ -33,56 +33,70 @@ ez.scatterplots(
 )
 }
 \arguments{
-\item{x}{a data.frame or matrix (pairwise deletion for NA)}
+\item{x}{a data frame or matrix}
 
-\item{group}{factor col name, eg 'Species', to show different groups with different colors in scatterplot. This col will be excluded in the calcuation of r and scatterplot}
+\item{group}{name of a column with groups, eg, 'Species', that get different colors. It is not used for the correlations}
 
-\item{histogram}{Plot the middle diagonal histogram or show only variable name}
+\item{histogram}{TRUE draws histograms on the diagonal, FALSE shows only the names}
 
-\item{smooth}{TRUE draws loess smooths}
+\item{smooth}{whether to draw a smooth (loess) line}
 
-\item{scale}{TRUE scales the correlation font by the size of the absolute correlation.}
+\item{scale}{whether to make the text of a correlation larger the stronger it is}
 
-\item{density}{TRUE shows the density plots as well as histograms}
+\item{density}{whether to add density curves to the histograms}
 
-\item{ellipses}{TRUE draws correlation ellipses}
+\item{ellipses}{whether to draw correlation ellipses}
 
-\item{digits}{the number of digits to show}
+\item{digits}{number of digits of the correlations}
 
-\item{cor.method}{method parameter for the correlation ("pearson","spearman","kendall")}
+\item{cor.method}{"pearson", "spearman" or "kendall"}
 
-\item{point.shape}{The plot character (defaults to 16 which is a '.').}
+\item{point.shape}{shape of the points, see \code{\link[graphics]{pch}}. With group, each one gets another shape}
 
 \item{colors}{colors of the groups}
 
-\item{lm}{Plot the linear fit rather than the LOESS smoothed fits.}
+\item{lm}{TRUE draws a straight regression line instead of the smooth line}
 
-\item{cor}{If plotting regressions, should correlations be reported?}
+\item{cor}{TRUE shows correlations below the diagonal, FALSE the scatter plots again}
 
-\item{jiggle}{Should the points be jittered before plotting?}
+\item{jiggle}{whether to jitter the points}
 
-\item{factor}{factor for jittering (1-5)}
+\item{factor}{how much to jitter them (1-5)}
 
-\item{hist.col}{What color should the histogram on the diagonal be? eg, cyan, light grey, "#00AFBB"}
+\item{hist.col}{color of the histograms, eg, cyan, light grey, "#00AFBB"}
 
-\item{show.points}{If FALSE, do not show the data points, just the data ellipses and smoothed functions}
+\item{show.points}{FALSE shows only the lines and ellipses}
 
-\item{rug}{if TRUE (default) draw a rug under the histogram, if FALSE, don't draw the rug}
+\item{rug}{whether to draw small lines for each value under the histograms}
 
-\item{breaks}{If specified, allows control for the number of breaks in the histogram (see the hist function)}
+\item{breaks}{number of bars of the histograms, or a method to find it, see \code{\link{hist}}}
 
-\item{cex.cor}{If this is specified, this will change the size of the text in the correlations. this allows one to also change the size of the points in the plot by specifying the normal cex values. If just specifying cex, it will change the character size, if cex.cor is specified, then cex will function to change the point size.}
+\item{cex.cor}{size of the text of the correlations. For the size of the points, use cex=}
 
-\item{smoother}{If TRUE, then smooth.scatter the data points  -- slow but pretty with lots of subjects}
+\item{smoother}{TRUE shows the density of points as colors instead of the points, slow but pretty for a lot of data}
 
-\item{stars}{For those people who like to show the significance of correlations by using magic astricks, set stars=TRUE p-values(0, 0.001, 0.01, 0.05, 1) <=> symbols("***", "**", "*", ".", " ")}
+\item{stars}{whether to add stars for p: *** < .001, ** < .01, * < .05}
 
-\item{ci}{Draw confidence intervals for the linear model or for the loess fit, defaults to ci=FALSE. If confidence intervals are not drawn, the fitting function is lowess.}
+\item{ci}{whether to draw the confidence band of the line}
 
-\item{alpha}{The alpha level for the confidence regions, defaults to .05}
+\item{alpha}{1 - confidence level of the band, eg, .05 for 95\%}
 
-\item{...}{other options for pairs}
+\item{...}{passed to \code{\link{pairs}}}
+}
+\value{
+nothing
 }
 \description{
-corrmap with scatterplot
+scatter plots, correlations and histograms of all pairs of columns in one figure
+}
+\details{
+Scatter plots are above the diagonal, correlations below it, and a histogram of each column on it.
+Missing values are left out for each pair of columns.
+}
+\examples{
+ez.scatterplots(iris, "Species")
+ez.scatterplots(mtcars[1:4], lm=TRUE, ci=TRUE)
+}
+\seealso{
+\code{\link{ez.corrmap}}, \code{\link{ez.scatterplot}} for one pair
 }

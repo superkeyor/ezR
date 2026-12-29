@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.countplot}
 \alias{ez.countplot}
-\title{plot count data}
+\title{bar plot of counts and percentages of categorical variables}
 \usage{
 ez.countplot(
   df,
@@ -28,53 +28,65 @@ ez.countplot(
 )
 }
 \arguments{
-\item{df}{data frame in long format (but be careful that standard error might be inaccurate depending on grouping in the long format)
+\item{df}{a data frame with a row for each case, eg, person
 \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format}
 
-\item{cmd}{like "x", c("x1", "x2", "x3"), "x|z", "x|z a" where x z a are all discrete.}
+\item{cmd}{like "x", c("x1", "x2", "x3"), "x|z", "x|z a" where x z a are all discrete.
+\cr "x": one bar, divided by the values of x
+\cr "x|z": a bar for each x, divided by z, and "x|z a" with a panel for each a
+\cr c("x1", "x2", "x3"): a bar for each of several variables with the same values, eg, answers of a questionnaire}
 
-\item{position}{so far can only be "stack", "fill", "both". ('dodge' not supported yet)}
+\item{position}{"stack" for counts, "fill" for percentages (each bar is 100\%), "both" (default) for both plots, one above the other}
 
-\item{color}{"bw" or "color"  black/white or colorblind-friendly color}
+\item{color}{"color" uses colors, "bw" shades of grey}
 
-\item{colors}{colors of the groups}
+\item{colors}{colors of the groups, see \code{\link{ez.palette}}. Ignored if color="bw"}
 
-\item{alpha}{bar alpha value}
+\item{alpha}{transparency of the bars, 0-1}
 
 \item{title.size}{font size of the title}
 
-\item{n.size}{set to 0 to hide count/percentage}
+\item{n.size}{font size of the counts and percentages, 0 to hide}
 
-\item{n.angle}{0, 45, 90, 180, 270}
+\item{n.angle}{angle of this text}
 
-\item{n.type}{1 = n for stack, pct for fill; 2 = pct for stack, n for fill; 3 = n (pct) for stack, pct (n) for fill; 4 = pct (n) for stack, n (pct) for fill}
+\item{n.type}{what this text shows for stack (and for fill): 1 = n (pct); 2 = pct (n); 3 = n and pct in parentheses (pct and n); 4 = pct and n in parentheses (n and pct)}
 
-\item{width}{the width of bar/bin itself}
+\item{width}{width of the bars}
 
-\item{ylab}{y label NULL}
+\item{ylab}{title of the axis of the counts. NULL=Count or Percentage}
 
-\item{xlab}{x label NULL}
+\item{xlab}{title of the axis of x. NULL=name of the variable}
 
-\item{zlab}{z/a/fill/legend label, only applicable when there is z provided NULL}
+\item{zlab}{title of the legend. NULL=none, unless legend.size shows it}
 
-\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', c(x,y,two-element numeric vector)
-\cr         c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position.
-\cr         if no z/a (legend) provided, auto force to 'none'}
+\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+\cr         c(0,0) is the "bottom left" and c(1,1) the "top right"}
 
-\item{legend.direction}{horizontal or vertical}
+\item{legend.direction}{"horizontal" or "vertical"}
 
-\item{legend.box}{box of legend, T or F}
+\item{legend.box}{whether to draw a box around the legend}
 
-\item{legend.size}{c(0,10) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text}
+\item{legend.size}{c(title,text): font size of the title of the legend (0=hide), and of its text and symbols}
 
-\item{facet}{one of 'cols', 'rows', 'wrap'}
+\item{facet}{arrangement of the panels, one of 'cols', 'rows', 'wrap'}
 
 \item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none), +theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
+a ggplot object (for position="both" nothing, the plots are only drawn), which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
 }
 \description{
-plot count data, eg, ez.countplot(iris, 'Species'). See also \code{\link{ez.piechart}} \code{\link{ez.hist}}
+bar plot of counts and percentages of categorical variables
+}
+\details{
+For "x|z", the title has the p value of Fisher's exact test.
+}
+\examples{
+ez.countplot(MASS::survey, 'Exer|Sex')
+ez.countplot(MASS::survey, 'Smoke', position='stack')
+}
+\seealso{
+\code{\link{ez.piechart}}, \code{\link{ez.hist}}, \code{\link{ez.fishers}}
 }

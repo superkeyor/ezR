@@ -2,15 +2,18 @@
 % Please edit documentation in R/frame.R
 \name{ez.transpose}
 \alias{ez.transpose}
-\title{alias of \code{\link[data.table]{transpose}}}
+\title{swap the rows and columns of a data frame, same as \code{\link[data.table]{transpose}}}
 \usage{
 ez.transpose(x, ...)
 }
 \arguments{
 \item{x}{a data frame or a list}
 
-\item{...}{passed to \code{\link[data.table]{transpose}}}
+\item{...}{passed to \code{\link[data.table]{transpose}}, eg, keep.names="name" to keep the column names as a column}
 }
 \description{
-alias of \code{\link[data.table]{transpose}}
+swap the rows and columns of a data frame, same as \code{\link[data.table]{transpose}}
+}
+\examples{
+ez.transpose(data.frame(a=1:2, b=3:4), keep.names="name")
 }

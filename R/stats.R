@@ -1,8 +1,12 @@
 # p values, correlation, tables, effect sizes, d prime, citations, sample size
 
-#' round2 always round half up (R's native round/sprintf may round .055 -> .05); vectorized
+#' round half up, as taught in school: 0.055 to 0.06, 2.5 to 3
+#' @details R's own \code{\link{round}} gives 2 for 2.5, and round and sprintf may give .05 for .055.
 #' @param x a number or a vector of numbers
 #' @param digits number of digits
+#' @examples
+#' round2(2.5, 0)    # 3
+#' round(2.5, 0)     # 2
 #' @export
 round2 = function(x,digits) {
     # https://stackoverflow.com/a/62546554/2292993
@@ -47,21 +51,33 @@ p.apa = function(p,prefix=0,pe=FALSE,digits=3){
     return(value)
 }
 
-#' format p value according to apa for report
-#' @param p numeric vector
-#' @param prefix -1,0,1,2,9
-#' @param pe affects only p < .0001 or < .001. if T, would be sth like 3.14e-04; otherwise < .0001 or < .001
-#' @param digits 3 or 2 decimal places
-#' @return character vector prefix -1 (****,***,**,*,ns); 0 (< .0001, < .001, .003, .2); 1 (< .0001, < .001, = .003, = .02); 2 (p < .0001, < .001, p = .003, p = .02); 9 (.2e if <.001, raw value--ignore pe=T/F)
+#' format p values for a report in APA style
+#' @param p a vector of p values
+#' @param prefix how to write them, eg, for .00001, .0005, .003, .2:
+#' \cr 0: < .0001, < .001, .003, .200
+#' \cr 1: < .0001, < .001, = .003, = .200
+#' \cr 2: p < .0001, p < .001, p = .003, p = .200
+#' \cr -1: ****, ***, **, ns (and * for p < .05)
+#' \cr 9: 1.000e-05, 5.000e-04, .003, .2, the numbers as they are. pe is ignored
+#' @param pe how to write p < .001: FALSE as < .001 or < .0001, TRUE as a number like 5.00e-04
+#' @param digits 3 or 2 decimal places. p < .005 and p close to .05 always get 3
+#' @return a vector of text
+#' @examples
+#' ez.p.apa(c(.00001,.003,.2), prefix=2)              # "p < .0001" "p = .003" "p = .200"
+#' ez.p.apa(c(.00001,.003,.2), prefix=2, digits=2)    # "p < .0001" "p = .003" "p = .20"
 #' @export
 ez.p.apa = Vectorize(p.apa)
 
-#' compare two vectors, two dataframes
+#' compare two vectors or data frames: how many values or rows are in both, or only in one
+#' @details Prints the size of the union (Union) and the intersection (Inter), the number of all and of different values in x (LH) and y (RH),
+#' how many are only in x (LH>) or only in y (<RH), and whether both have the same values. Duplicates count once in union and intersection.
 #' @param x a vector or a data frame
 #' @param y the vector or data frame to compare it with
-#' @param value T/F, print out setdiff results
+#' @param value TRUE also prints the values that are only in x or only in y
 #' @param ... passed to \code{\link[dplyr]{union}}, \code{\link[dplyr]{intersect}}, \code{\link[dplyr]{setdiff}}
-#' @note nrow() for data frame, length() for vector. union/intersect remove duplication
+#' @return nothing
+#' @examples
+#' ez.compare(1:3, 2:5, value=TRUE)
 #' @export
 ez.compare = function(x,y,value=FALSE,...) {
     if (is.data.frame(x)) {
@@ -92,52 +108,58 @@ ez.compare = function(x,y,value=FALSE,...) {
     return(invisible(NULL))
 }
 
-#' setdiff2(x,y)=setdiff(y,x)
+#' values that are in y but not in x, the reverse of setdiff(x,y)
 #' @param x a vector or a data frame
 #' @param y a vector or a data frame
 #' @param ... passed to \code{\link[dplyr]{setdiff}}
+#' @examples
+#' setdiff2(1:3, 2:5)    # 4 5
 #' @export
 setdiff2 = function(x, y, ...) {
     return(dplyr::setdiff(y,x,...))
 }
 
-#' standard error of mean
-#' @param x a vector
-#' @param ... not used
-#' @note
-#' \cr na will be omitted before calculation, the formula is sqrt(var(x,na.rm=TRUE)/length(na.omit(x))) (equivalent to sd(x,na.rm=TRUE)/sqrt(length(na.omit(x))))
-#' \cr
-#' \cr \code{\link[stats]{sd}}, standard deviation (sigma or sd, s) is simply the (positive) square root of the variance (sigma^2, or s^2), \code{\link[stats]{var}}. Both sd(), var() use denominator n - 1, which gives an unbiased estimator of the (co)variance for i.i.d. observations.
-#' \cr
-#' \cr se = sd/sqrt(n). see https://www.statsdirect.com/help/basic_descriptive_statistics/standard_deviation.htm
-#' \cr
-#' \cr I wrote ez.se, ez.sd = \code{\link[stats]{sd}}
-#' \cr
-#' \cr\cr For zscore, (x-mean(x,na.rm=T))/sd(x,na.rm=T), or use \code{\link{ez.scale}}(x,center=TRUE,scale=TRUE) demean: ez.scale(x,center=TRUE,scale=FALSE). (ez.scale() auto NA ignored/returned in place. )
-#' \cr z-scores indeed have a mean of zero and a standard deviation of 1. Other than that, however, z-scores follow the exact same distribution as original scores. That is, standardizing scores doesn't make their distribution more or less "normal" in any way.
-#' see https://www.spss-tutorials.com/z-scores-what-and-why/
+#' standard error of the mean, without missing values
+#' @details sd/sqrt(n), where n is the number of values that are not missing.
+#' \cr See https://www.statsdirect.com/help/basic_descriptive_statistics/standard_deviation.htm
+#' @param x a vector of numbers
+#' @return a number
+#' @examples
+#' ez.se(c(1,2,3,4,NA))    # 0.6454972
+#' @seealso \code{\link{ez.sd}} for the standard deviation, \code{\link{ez.scale}} for z scores
 #' @export
 ez.se = function(x) {
     # http://stackoverflow.com/a/7220087/2292993
     sqrt(var(x,na.rm=TRUE)/length(na.omit(x)))
 }
 
-#' @rdname ez.se
+#' standard deviation, same as \code{\link[stats]{sd}}
+#' @details The square root of the variance, with the denominator n - 1.
+#' @param ... passed to \code{\link[stats]{sd}}: a vector of numbers, and na.rm=TRUE to leave out missing values. Otherwise the result is NA if there are any
+#' @return a number
+#' @examples
+#' ez.sd(c(1,2,3,4,NA), na.rm=TRUE)    # 1.290994
+#' @seealso \code{\link{ez.se}} for the standard error of the mean, which always leaves out missing values, \code{\link{ez.scale}} for z scores
 #' @export
 ez.sd = function(...) stats::sd(...)
 
-#' r correlation
-#' @param x df or matrix
-#' @param col col included for calculation, ignored if x is not a df
+#' correlation matrix (r values only)
+#' @details Uses \code{\link[Hmisc]{rcorr}}, which leaves out missing values for each pair of columns (pairwise deletion).
+#' \cr r is NA for a pair with fewer than 2 values, or if a column hardly varies. A message then tells how many,
+#' and the variable CorrNACounts in the workspace has the number for each column.
+#' \cr Factors and text are used by their values, or by the order of their levels.
+#' @param x a data frame or matrix
+#' @param col the columns if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns
 #' @param cor.method "pearson" or "spearman"
-#' @param print2scr print attention message, if NA present in r matrix; no effect if there is no NA
-#' @return r matrix
-#' @note underlying uses \code{\link[Hmisc]{rcorr}}, which uses pairwise deletion. Pairs with fewer than 2 non-missing values, or too small variance, have the r values set to NA
-#' \cr In the r matrix you get, you may get some NAs in the marix without warning)
+#' @param print2scr print the message about NAs in the result
+#' @return a matrix of r values
+#' @examples
+#' ez.r(mtcars, c("mpg","wt","hp"))
+#' @seealso \code{\link{ez.corrmatrix}} for a table with stars, \code{\link{ez.corrmap}} for a plot and p values, \code{\link{ez.scatterplots}}
 #' @export
 ez.r = function(x,col=NULL,cor.method="pearson",print2scr=TRUE) {
     if (is.data.frame(x) & !is.null(col)) {
-        col=(ez.selcol(x,col))
+        col=(ez.colsel(x,col))
         x=x[col]
     }
 
@@ -165,15 +187,13 @@ ez.r = function(x,col=NULL,cor.method="pearson",print2scr=TRUE) {
     return(result)
 }
 
-#' table xy
-#' @description (df, x, y) or (x, y), \code{\link[gmodels]{CrossTable}},  auto convert/reset factor
-#' \cr ez.table2 input could be one, two, or more varibles/cols
+#' cross table of two variables with percentages, optionally with tests, wrapper of \code{\link[gmodels]{CrossTable}}
 #' @param df a data frame, or a vector (then x is the second vector)
-#' @param x column name for the rows
-#' @param y column name for the columns
-#' @param prop.r show row proportions
-#' @param prop.c show column proportions
-#' @param prop.t show proportions of the total
+#' @param x name of the column for the rows of the table
+#' @param y name of the column for the columns of the table
+#' @param prop.r show row percentages
+#' @param prop.c show column percentages
+#' @param prop.t show percentages of the total
 #' @param digits number of digits
 #' @param max.width columns printed side by side for a table with one variable
 #' @param expected show expected counts
@@ -186,10 +206,13 @@ ez.r = function(x,col=NULL,cor.method="pearson",print2scr=TRUE) {
 #' @param asresid show adjusted standardized residuals
 #' @param missing.include count NA as a level
 #' @param format "SPSS" or "SAS"
-#' @param dnn names of the row and column, c('row','col')
+#' @param dnn titles of the rows and columns, eg, c('Smoking','Sex'). NULL=the names of the variables
 #' @param ... passed to \code{\link[gmodels]{CrossTable}}
+#' @return the counts, percentages and tests as a list, invisibly
 #' @examples
-#' # dnn=c('row','col')
+#' ez.table(mtcars, 'cyl', 'gear', fisher=TRUE)
+#' ez.table(mtcars$cyl, mtcars$gear)
+#' @seealso \code{\link{ez.table2}} for a simple table of one, two or more variables, \code{\link{ez.fishers}}
 #' @export
 ez.table = function(df, x, y=NULL, prop.r=TRUE, prop.c=TRUE, prop.t=TRUE, digits=1, max.width = 1,
                        expected=FALSE, prop.chisq=FALSE, chisq = FALSE, fisher=FALSE, mcnemar=FALSE,
@@ -213,15 +236,18 @@ ez.table = function(df, x, y=NULL, prop.r=TRUE, prop.c=TRUE, prop.t=TRUE, digits
     return(invisible(result))
 }
 
-#' freq table
-#' @description freq table, df followed by col names (df, col1, col2, col3), or vector, factor (eg, x,y,z), auto convert/reset factor
-#' \cr ez.table output is more beautiful, but must be two varibles/cols
-#' \cr result table can be further passed to prop.table(), addmargins(), addmargins(prop.table())
-#' @param x,... df followed by col names (df, col1, col2, col3), or vector, factor (eg, x,y,z)
-#' @param dnn c('col','row')
-#' @param exclude values to use in the exclude argument of factor when interpreting non-factor objects. could be NULL to include NA
-#' @param row.vars    a vector of integers giving the numbers of the variables, or a character vector giving the names of the variables to be used for the rows of the flat contingency table.
-#' @param col.vars    a vector of integers giving the numbers of the variables, or a character vector giving the names of the variables to be used for the columns of the flat contingency table.
+#' table of counts for one, two or more variables, wrapper of \code{\link{ftable}}
+#' @param x,... a data frame followed by names of columns without quotes (df, col1, col2, col3), or vectors (x, y, z)
+#' @param dnn titles of the variables. NULL=their names
+#' @param exclude values to leave out. NULL counts NA as well
+#' @param row.vars numbers or names of the variables for the rows
+#' @param col.vars numbers or names of the variables for the columns, by default the last one
+#' @return the table, invisibly. It can be passed to prop.table() for proportions, or addmargins() for sums
+#' @examples
+#' ez.table2(mtcars, cyl)
+#' result = ez.table2(mtcars, cyl, gear, am)
+#' prop.table(result)
+#' @seealso \code{\link{ez.table}}, with percentages and tests for two variables
 #' @export
 ez.table2 = function(x, ..., dnn=NULL, exclude = c(NA, NaN), row.vars = NULL,col.vars = NULL) {
     dots = as.list(substitute(list(...)))[-1L]
@@ -241,19 +267,26 @@ ez.table2 = function(x, ..., dnn=NULL, exclude = c(NA, NaN), row.vars = NULL,col
     return(invisible(theTable))
 }
 
-#' maximize np by checking recursively various variable combinations (PCA trick)
+#' show how many complete cases are left with each number of variables, to choose which variables to keep
+#' @details The variables are put in an order in which those with similar missing values are together (by the first principal component).
+#' Then one variable after the other is left out from the end, and the cases without missing values are counted.
 #' @param df a data frame
-#' @param target a single outcome var, will calculate its mean in each completed subsamples
-#' @param fixed vars you must have remained. (does not matter if it includes target or not)
+#' @param target one outcome variable that is always kept. Its mean in the complete cases is shown in a second plot, to notice when these differ
+#' @param fixed variables that are always kept
 #' @param point.size size of the points
 #' @param point.shape shape of the points, see \code{\link[graphics]{pch}}
 #' @param lab.size font size of the axis titles
 #' @param text.size font size of the axis texts
-#' @return a new data frame
+#' @return a data frame, invisibly, with a row for each number of variables: sampleNum (complete cases), variableNum, targetMean,
+#' and orderedVar, the variable that is added in this row
+#' @examples
+#' result = ez.maxnp(airquality, target="Temp")
+#' result
+#' @seealso \code{\link{ez.wherena}}
 #' @export
 ez.maxnp = function(df,target=NULL,fixed=NULL,point.size=10,point.shape=16,lab.size=18,text.size=16) {
-    if (!is.null(target)) {target=ez.selcol(df,target); df %<>% ez.move(sprintf('%s first',target))}
-    if (!is.null(fixed)) {fixed = ez.selcol(df,fixed); fixed = dplyr::setdiff(fixed,target)}
+    if (!is.null(target)) {target=ez.colsel(df,target); df %<>% ez.colorder(sprintf('%s first',target))}
+    if (!is.null(fixed)) {fixed = ez.colsel(df,fixed); fixed = dplyr::setdiff(fixed,target)}
 
     # c() works even if target=NULL
     df01 = dplyr::select(df, -dplyr::any_of(c(target,fixed)))
@@ -264,8 +297,8 @@ ez.maxnp = function(df,target=NULL,fixed=NULL,point.size=10,point.shape=16,lab.s
     # get rid of constant 1, for scale and proper pca solution
     # according to my test, if constant 1 into pca, you cannot scale and pca seems strange:
     # the constant var get loading of 0, in the middle of positive and negative laodings
-    completedVars = ez.selcol(df01, which(colSums(df01) == nrow(df01)))
-    zeroVars  = ez.selcol(df01, which(colSums(df01) == 0))
+    completedVars = ez.colsel(df01, which(colSums(df01) == nrow(df01)))
+    zeroVars  = ez.colsel(df01, which(colSums(df01) == 0))
     if (!is.null(completedVars)) {df01 %<>% dplyr::select(-dplyr::all_of(completedVars))}
     if (!is.null(zeroVars)) {df01 %<>% dplyr::select(-dplyr::all_of(zeroVars))}
 
@@ -357,28 +390,27 @@ dprime = function(hit, fa, miss, cr, adjusted=TRUE) {
     return(list(dprime = dprime, beta = beta, c = c, cprime = cprime, hr = hr, far = far, correct = correct, aprime = a, bppd = bppd))
 }
 
-#' computes Signal Detection Theory indices (percent of correct, d', beta, A', B''D, c, c')
-#' @param hit Number of hits.
-#' @param fa Number of false alarms.
-#' @param miss Number of misses.
-#' @param cr Number of correct rejections.
-#' @param adjusted Should it use the Hautus (1995) adjustments for extreme values (hit rate of 1 and false alarm rate of 0). Note: only affects dprime, beta, c, cprime; all other results have nothing to do with adjustment. This script adjusts both extreme and non-extreme values when adjusted = T. See for more the following notes and \href{https://stats.stackexchange.com/questions/134779}{stackexchange}
-#' @return Returns a data frame:
-#' (summary: aprime, bppd are nonparametric version of dprime, beta, nonparemetric not subjective to assumptions/extreme values)
-#' \itemize{
-#'  \item{\strong{hr}: }{hit rate, calculated with raw data, the unadjusted one returned}
-#'  \item{\strong{far}: }{false alarm rate, the unadjusted one returned}
-#'  \item{\strong{correct}: }{correct = (Hits + CR)/(Hits+Misses+FA+CR) , but it cannot disentangle the two components, ie, discriminability and bias (The major contribution of SDT to psychology is the separation of these two). Intuitively, the best subject maximizes H (and thus minimizes the Miss rate) and minimizes F (and thus maximizes the Correct Rejection rate); hit rate H = hit / (hit+miss); false alarm rate F = FA / (FA + CR); targets = hit + miss; distractors= fa + cr.}
-#'  \item{\strong{dprime (d')}: }{The sensitivity, discriminability index. Reflects the mean/peak distance (in standard deviation unit) between the signal and noise distributions (d' = z(H) - z(F), other sensitivity measures include a transform other than z, or even no transform at all). The larger the difference between H and F, the better the subject's sensitivity. A value of 0 indicates an inability to distinguish signals from noise, whereas larger values indicate a correspondingly greater ability to distinguish signals from noise. Negative d' values indicate *below chance* (F > H) performance due to response confusion (responding yes when intending to respond no, and vice versa), misunderstanding the task or other (unknown) factors. Though Z values can have any real value, normally distributed ones are between -2 and 2 about 95 percent of the time. SDT states that d' is unaffected by response bias (i.e., is a pure measure of sensitivity) if two assumptions are met regarding the decision variable: (1) The signal and noise distributions are both normal, and (2) the signal and noise distributions have the same standard deviation. We call these the d' assumptions. If either assumption is violated, d' will vary with response bias. Because of this, some researchers prefer to use nonparametric measures of sensitivity. The most popular is A'. }
-#'  \item{\strong{beta}: }{The decision bias, response bias, bias/criterion. Use of this measure assumes that responses are based on a likelihood ratio. Suppose the decision variable achieves a value of x on a given trial. The numerator for the ratio is the likelihood of obtaining x on a signal trial (i.e., the height of the signal distribution at x), whereas the denominator for the ratio is the likelihood of obtaining x on a noise trial (i.e., the height of the noise distribution at x). Formula is exp(-(zH-zF) x (zH+zF)/2). When subjects favor neither the yes response nor the no response, beta=1. Values less than 1 signify a bias toward responding yes (liberal), whereas values of beta greater than 1 signify a bias toward the no (conservative) response. Because beta is based on a ratio, the natural logarithm of beta is often analyzed in place of beta itself. This script gives beta, not ln(beta).}
-#'  \item{\strong{aprime (A')}: }{Non-parametric estimate of discriminability. A' typically ranges from .5, which indicates that signals cannot be distinguished from noise, to 1, which corresponds to perfect performance. Values less than .5 may arise from sampling error or response confusion; the minimum possible value is 0.}
-#'  \item{\strong{bppd (B''D)}: }{Non-parametric estimate of bias. B''D ranges from -1 (extreme bias in favor of yes/liberal responses) to 1 (extreme bias in favor of no/conservative responses). A value of 0 signifies no response bias.}
-#'  \item{\strong{c}: }{Another index of bias, criterion c. c is defined as the distance (the number/unit of standard deviations) between the criterion and the neutral/midpoint point between these two distributions, where neither response is favored (beta=1). If the criterion is located at this point, c has a value of 0. Negative values of c signify a bias toward responding yes (the criterion lies to the left of the neutral point), whereas positive values signify a bias toward the no response (the criterion lies to the right of the neutral point). One advantage of c is that it is unaffected by changes in d', whereas beta is not.}
-#'  \item{\strong{cprime}: }{Normalized c, which is c/dprime}
+#' signal detection theory: d', beta, c and other indices from hits and false alarms
+#' @param hit number of hits, one number or a vector with one for each subject
+#' @param fa number of false alarms
+#' @param miss number of misses
+#' @param cr number of correct rejections
+#' @param adjusted whether to use the adjustment of Hautus (1995), so that a hit rate of 1 or a false alarm rate of 0 does not give infinite values. It is applied to all values, not only to extreme ones, and affects only dprime, beta, c, cprime. See more below and \href{https://stats.stackexchange.com/questions/134779}{stackexchange}
+#' @return a data frame with a row for each subject:
+#' (aprime and bppd are the nonparametric versions of dprime and beta, which do not depend on assumptions about distributions)
+#' \describe{
+#'  \item{hr}{hit rate, calculated with raw data, the unadjusted one returned}
+#'  \item{far}{false alarm rate, the unadjusted one returned}
+#'  \item{correct}{correct = (Hits + CR)/(Hits+Misses+FA+CR) , but it cannot disentangle the two components, ie, discriminability and bias (The major contribution of SDT to psychology is the separation of these two). Intuitively, the best subject maximizes H (and thus minimizes the Miss rate) and minimizes F (and thus maximizes the Correct Rejection rate); hit rate H = hit / (hit+miss); false alarm rate F = FA / (FA + CR); targets = hit + miss; distractors= fa + cr.}
+#'  \item{dprime (d')}{The sensitivity, discriminability index. Reflects the mean/peak distance (in standard deviation unit) between the signal and noise distributions (d' = z(H) - z(F), other sensitivity measures include a transform other than z, or even no transform at all). The larger the difference between H and F, the better the subject's sensitivity. A value of 0 indicates an inability to distinguish signals from noise, whereas larger values indicate a correspondingly greater ability to distinguish signals from noise. Negative d' values indicate *below chance* (F > H) performance due to response confusion (responding yes when intending to respond no, and vice versa), misunderstanding the task or other (unknown) factors. Though Z values can have any real value, normally distributed ones are between -2 and 2 about 95 percent of the time. SDT states that d' is unaffected by response bias (i.e., is a pure measure of sensitivity) if two assumptions are met regarding the decision variable: (1) The signal and noise distributions are both normal, and (2) the signal and noise distributions have the same standard deviation. We call these the d' assumptions. If either assumption is violated, d' will vary with response bias. Because of this, some researchers prefer to use nonparametric measures of sensitivity. The most popular is A'. }
+#'  \item{beta}{The decision bias, response bias, bias/criterion. Use of this measure assumes that responses are based on a likelihood ratio. Suppose the decision variable achieves a value of x on a given trial. The numerator for the ratio is the likelihood of obtaining x on a signal trial (i.e., the height of the signal distribution at x), whereas the denominator for the ratio is the likelihood of obtaining x on a noise trial (i.e., the height of the noise distribution at x). Formula is exp(-(zH-zF) x (zH+zF)/2). When subjects favor neither the yes response nor the no response, beta=1. Values less than 1 signify a bias toward responding yes (liberal), whereas values of beta greater than 1 signify a bias toward the no (conservative) response. Because beta is based on a ratio, the natural logarithm of beta is often analyzed in place of beta itself. This script gives beta, not ln(beta).}
+#'  \item{aprime (A')}{Non-parametric estimate of discriminability. A' typically ranges from .5, which indicates that signals cannot be distinguished from noise, to 1, which corresponds to perfect performance. Values less than .5 may arise from sampling error or response confusion; the minimum possible value is 0.}
+#'  \item{bppd (B''D)}{Non-parametric estimate of bias. B''D ranges from -1 (extreme bias in favor of yes/liberal responses) to 1 (extreme bias in favor of no/conservative responses). A value of 0 signifies no response bias.}
+#'  \item{c}{Another index of bias, criterion c. c is defined as the distance (the number/unit of standard deviations) between the criterion and the neutral/midpoint point between these two distributions, where neither response is favored (beta=1). If the criterion is located at this point, c has a value of 0. Negative values of c signify a bias toward responding yes (the criterion lies to the left of the neutral point), whereas positive values signify a bias toward the no response (the criterion lies to the right of the neutral point). One advantage of c is that it is unaffected by changes in d', whereas beta is not.}
+#'  \item{cprime}{Normalized c, which is c/dprime}
 #'  }
 #'
-#'
-#' Note that for d', beta, c, cprime, adjustement for extreme values are made following the loglinear recommandations of Hautus (1995). These extreme values are particularly likely to arise when signals differ markedly from noise, few trials are presented (so that sampling error is large), or subjects adopt extremely liberal or conservative criteria (as might occur if, for example, the consequences of a false alarm are severe). Advocates of this loglinear approach recommend using it regardless of whether or not extreme rates are obtained. This script adjusts both extreme and non-extreme values when adjusted = T.
+#' Note that for d', beta, c, cprime, adjustments for extreme values are made following the loglinear recommendations of Hautus (1995). These extreme values are particularly likely to arise when signals differ markedly from noise, few trials are presented (so that sampling error is large), or subjects adopt extremely liberal or conservative criteria (as might occur if, for example, the consequences of a false alarm are severe). Advocates of this loglinear approach recommend using it regardless of whether or not extreme rates are obtained.
 #' @examples
 #' hit <- 9
 #' fa <- 2
@@ -410,108 +442,82 @@ ez.dprime = function(hit, fa, miss, cr, adjusted=TRUE){
         result = data.frame(t(result))
         # convert each column to numeric from list inherited from Vectorize
         result[] = lapply(result,unlist)
-        result[] = lapply(result,ez.nan2na)
+        result[] = lapply(result,.nan2na)
     } else {
         # return a data frame
         result = dprime(hit, fa, miss, cr, adjusted)
-        result = data.frame(result)
+        result = data.frame(lapply(result,.nan2na))
     }
     return(result)
 }
 
-.report.d = function(d) {
-    output = sprintf("d = %0.2f", d)
-    cat(output, "\n", sep = "")
+#' Cohen's d from the numbers of a t test, eg, in an article or in the output of SPSS
+#' @details What is given decides which formula is used. r means that the data are paired.
+#' \tabular{ll}{
+#'  two independent groups \tab \cr
+#'  \code{t, n1, n2} \tab \code{t*sqrt(1/n1+1/n2)}\cr
+#'  \code{m1, s1, n1, m2, s2, n2} \tab \code{(m1-m2)/sp}, where sp is the pooled standard deviation\cr
+#'  paired data \tab \cr
+#'  \code{t, n, r} \tab \code{t*sqrt(2*(1-r)/n)}\cr
+#'  \code{m12, s12, r} \tab \code{m12/s12*sqrt(2*(1-r))}\cr
+#'  \code{m1, s1, m2, s2, r} \tab the same, with \code{m12=m1-m2} and \code{s12=sqrt(s1^2+s2^2-2*r*s1*s2)}\cr
+#' }
+#' For paired data there are several kinds of d. This one is d_rm, which can be compared with the d of independent groups.
+#' It is not d_z, which is t/sqrt(n). Say in a report which one it is.
+#' @param t t of the test. For independent groups the one that assumes equal variances, not Welch's t, which \code{\link{t.test}} gives by default
+#' @param n1,n2 number of subjects in each group
+#' @param m1,m2 mean of each group or measure
+#' @param s1,s2 standard deviation of each group or measure
+#' @param n number of pairs, which is df + 1 of the test
+#' @param m12,s12 mean and standard deviation of the differences (in SPSS, table Paired Samples Test)
+#' @param r correlation between the two measures (in SPSS, table Paired Samples Correlations), see note
+#' @return d, invisibly
+#' @note If r is unknown: with m1, s1, m2, s2, r=0 gives the difference divided by the average standard deviation (the root of the mean variance).
+#' With t or m12, r=0 would give a d that is too large if r is positive. If s1, s2 and s12 are known, r=(s1^2+s2^2-s12^2)/(2*s1*s2).
+#' @examples
+#' # two independent groups
+#' ez.es.t(t=2.5, n1=20, n2=20)                       # 0.79
+#' ez.es.t(m1=10, s1=2, n1=20, m2=8, s2=2.5, n2=22)   # 0.88
+#' # paired data
+#' ez.es.t(t=2.5, n=20, r=.5)                         # 0.56
+#' ez.es.t(m12=1.5, s12=3, r=.5)                      # 0.50
+#' ez.es.t(m1=10, s1=2, m2=8, s2=2.5, r=.5)           # 0.87
+#' @references Dunlap et al. (1996). Meta-analysis of experiments with matched groups or repeated measures designs. Psychological Methods, 1, 170-177.
+#' \cr Lakens (2013) compares the kinds of d: https://doi.org/10.3389/fpsyg.2013.00863
+#' \cr Calculator with the same formula for paired data: https://www.psychometrica.de/effect_size.html
+#' @export
+# internal note: in the case of ancova, use adjusted means??
+ez.es.t = function(t=NULL, n1=NULL, n2=NULL, m1=NULL, s1=NULL, m2=NULL, s2=NULL, n=NULL, m12=NULL, s12=NULL, r=NULL) {
+    given = mget(names(formals(ez.es.t)), envir=environment()); given = names(.compact(given))
+    has = function(...) setequal(given, c(...))
+    if (!is.null(r) && any(abs(r)>1, na.rm=TRUE)) stop('r must be from -1 to 1')
+    paired = function(m12, s12) m12/s12*sqrt(2*(1-r))
+    d = if (has('t','n1','n2')) t*sqrt(1/n1+1/n2)
+        else if (has('m1','s1','n1','m2','s2','n2')) (m1-m2)/sqrt(((n1-1)*s1^2+(n2-1)*s2^2)/(n1+n2-2))
+        # t = m12/(s12/sqrt(n))
+        else if (has('t','n','r')) paired(t, sqrt(n))
+        else if (has('m12','s12','r')) paired(m12, s12)
+        else if (has('m1','s1','m2','s2','r')) paired(m1-m2, sqrt(s1^2+s2^2-2*r*s1*s2))
+        else stop(sprintf('cannot calculate d from %s. Give one of these:\n%s', if (length(given)) toString(given) else 'nothing',
+            'independent groups: t, n1, n2 / m1, s1, n1, m2, s2, n2\npaired data: t, n, r / m12, s12, r / m1, s1, m2, s2, r'))
+
+    cat(sprintf("d = %0.2f", d), "\n", sep = "")
     cat('d [0.20 0.50) = small, [0.50 0.80) = medium, [0.80 ) = large. The sign of d is arbitrary.\n')
     return(invisible(d))
 }
 
-#' calculate effect size
-#' @param m1 mean
-#' @param s1 standard deviation
-#' @param n1 numbers/subjects/samples group 1
-#' @param m2 mean
-#' @param s2 standard deviation
-#' @param n2 numbers/subjects/samples group 2
-#' @return invisible
-#' @export
-# internal note: in the case of ancova, use adjusted means??
-ez.es.t.independent.msn = function(m1,s1,n1,m2,s2,n2) {
-    # simply sd weighted by sample size
-    s_pooled = sqrt( (((n1-1)*s1*s1)+((n2-1)*s2*s2)) / (n1+n2-2) )
-    d = (m1-m2)/s_pooled
-
-    .report.d(d)
-}
-
-#' calculate effect size
-#' @param t t (equal variances assumed in SPSS), numbers/subjects/samples group 1 and 2
-#' @param n1 number of subjects in group 1
-#' @param n2 number of subjects in group 2
-#' @return invisible
-#' @export
-# internal note: in the case of ancova, use adjusted means??
-ez.es.t.independent.tn = function(t,n1,n2) {
-    # this formula could be derived from t formula for independent t-test
-    # equivalently sqrt((n1+n2)/(n1*n2))
-    d = t*( sqrt((1/n1+1/n2)) )
-
-    .report.d(d)
-}
-
-#' calculate effect size
-#' @param t t for paired samples t test, available in SPSS paired samples Test output table
-#' @param n number of pairs, in SPSS paired samples Test output table, n=df+1
-#' @param r correlation, In case, the correlation is unknown, please fill in 0.
-#' @return invisible
-#' @note formula from Dunlap 1996: Meta-analysis of experiments with matched groups or repeated measures designs. And notes from Section 5 https://www.psychometrica.de/effect_size.html
-#' @export
-# internal note: in the case of ancova, use adjusted means??
-ez.es.t.paired.tnr = function(t,n,r) {
-    d = t*sqrt( 2.0*(1.0-r)/n )
-
-    .report.d(d)
-}
-
-#' calculate effect size
-#' @param m12 the mean of differences that equals the difference of means (m1-m2), available in SPSS paired samples Test output table
-#' @param s12 the standard deviation of the difference score, available in SPSS paired samples Test output table
-#' @param r correlation, In case, the correlation is unknown, please fill in 0.
-#' @return invisible
-#' @export
-# internal note: in the case of ancova, use adjusted means??
-ez.es.t.paired.m12s12r = function(m12,s12,r) {
-    # derive the following formulas, based on t = m12/se12 = m12/(s12/sqrt(n)), therefore
-    # d = t*sqrt(2.0*(1.0-r)/n) = ( m12/(s12/sqrt(n)) ) * sqrt(2.0*(1.0-r)/n) = m12*sqrt(2*(1-r))/s12
-    d = m12*sqrt(2*(1-r))/s12
-
-    .report.d(d)
-}
-
-#' calculate effect size
-#' @param m1 mean
-#' @param s1 standard deviation
-#' @param m2 mean
-#' @param s2 standard deviation
-#' @param r correlation, In case, the correlation is unknown, please fill in 0.
-#' @return invisible
-#' @export
-# internal note: in the case of ancova, use adjusted means??
-ez.es.t.paired.msr = function(m1,s1,m2,s2,r) {
-    s12 = sqrt( s1*s1 + s2*s2 - 2*r*s1*s2 )
-    m12 = m1 - m2
-    d = m12*sqrt(2*(1-r))/s12
-
-    .report.d(d)
-}
-
-#' retrieve article citation numbers from pubmed
-#' @param path EndNote library file, contains exported articles with correct titles
-#' @param out.file an excel file to store the results, if not provided, same base name as file
-#' @param index 1:10, same syntax titles[index] to choose a subset of titles in file to process, NULL=all
-#' @return invisible, save an excel file with results
+#' count how often articles are cited in PubMed, for a list of titles from EndNote
+#' @param path xml file exported from EndNote, with correct titles of the articles
+#' @param out.file Excel file for the results. NULL=the same name as path, with xlsx instead of xml
+#' @param index which titles in the file to look up, eg, 1:10. NULL=all
+#' @return a data frame, invisibly, that is also saved in out.file
 #' @note pmcrefcount is the number of articles in pubmed known to cite it (mostly from pubmed central), so it is lower than in Google Scholar
 #' \cr TitleMatch 0 means that the article is not found. The most similar one is shown to check, without its citations
+#' \cr The titles are sent to PubMed.
+#' @examples
+#' \dontrun{
+#' ez.citen("my_articles.xml")
+#' }
 #' @export
 ez.citen = function(path,out.file=NULL,index=NULL){
 
@@ -564,11 +570,15 @@ ez.citen = function(path,out.file=NULL,index=NULL){
     return(invisible(results))
 }
 
-#' calculate correlation matrix (for publication)
-#' @param df data frame
-#' @param path if not NULL, save matrix to an excel file
-#' @return invisible, save an excel file with results
-#' @note *** p < .001, ** p < .01, * < .05
+#' correlation table for a publication, with stars, means and standard deviations
+#' @details Pearson correlations, missing values are left out for each pair of columns.
+#' \cr *** p < .001, ** p < .01, * p < .05
+#' @param df a data frame
+#' @param path Excel file to save the table in. NULL=do not save
+#' @return a data frame, invisibly: the correlations below the diagonal, and mean (SD) in the last column
+#' @examples
+#' print(ez.corrmatrix(mtcars[1:4], path=NULL))
+#' @seealso \code{\link{ez.r}}, \code{\link{ez.corrmap}}
 #' @export
 ez.corrmatrix = function(df,path='CorrMatrix.xlsx'){
     # https://stackoverflow.com/a/56902023/2292993
@@ -579,6 +589,7 @@ ez.corrmatrix = function(df,path='CorrMatrix.xlsx'){
         p = corr$P
 
         mystars = ifelse(p < .001, "***", ifelse(p < .01, "** ", ifelse(p < .05, "* ", " ")))
+        mystars[is.na(p)] = ""
 
         R = format(round2(cbind(rep(-1.11, ncol(x)), R), 2))[,-1]
         # remove leading 0, such that 0.34 -> .34

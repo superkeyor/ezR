@@ -2,12 +2,9 @@
 % Please edit documentation in R/frame-recode.R
 \name{ez.recode}
 \alias{ez.recode}
-\alias{ez.recode2}
 \title{change values of a column by rules}
 \usage{
-ez.recode(df, col, recodes)
-
-ez.recode2(df, col, recodes)
+ez.recode(df, col, recodes, keep.old = FALSE)
 }
 \arguments{
 \item{df}{data frame}
@@ -15,13 +12,14 @@ ez.recode2(df, col, recodes)
 \item{col}{name of one column, in quotes}
 
 \item{recodes}{the rules, see details}
+
+\item{keep.old}{TRUE also keeps the old column, eg, sex as sex_old right after it}
 }
 \value{
 a new df, the old one does not change
 }
 \description{
-ez.recode replaces the column, ez.recode2 also keeps the old one as col_ori. For single values,
-\code{\link{ez.replace}} does it without rules.
+For single values, \code{\link{ez.replace}} does it without rules.
 }
 \details{
 The rules are one string, like in SPSS: \code{"old=new; old=new"}. \code{->} can be used instead of \code{=}.
@@ -49,7 +47,7 @@ ez.recode(d, "age", "lo thru 17=1; 18 thru 64=2; 65 thru hi=3")   # still numeri
 ez.recode(d, "age", "lo:17='minor'; NA=NA; else='adult'")         # now text
 ez.recode(d, "sex", "'f'='female'; 'm'='male'")
 ez.recode(d, "dose", "'mid':'high'='some'")                       # levels low, some
-ez.recode2(d, "sex", "'f'=0; 'm'=1")                              # sex is "0" and "1", sex_ori the old column
+ez.recode(d, "sex", "'f'=0; 'm'=1", keep.old=TRUE)                # sex is "0" and "1", sex_old the old column
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}
@@ -62,23 +60,14 @@ Other data transformation functions:
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2label]{ez.2label()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

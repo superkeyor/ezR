@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.readp}
 \alias{ez.readp}
-\title{read a parquet (a columnar storage file format) file}
+\title{read a parquet file (a compact, fast format for large tables), same as \code{\link[arrow]{read_parquet}}}
 \usage{
 ez.readp(path, ...)
 }
@@ -12,8 +12,8 @@ ez.readp(path, ...)
 \item{...}{passed to \code{\link[arrow]{read_parquet}}}
 }
 \description{
-read a parquet (a columnar storage file format) file
+read a parquet file (a compact, fast format for large tables), same as \code{\link[arrow]{read_parquet}}
 }
-\note{
-alias of \code{\link[arrow]{read_parquet}}
+\seealso{
+\code{\link{ez.readplist}} for several files, \code{\link{ez.savep}}
 }

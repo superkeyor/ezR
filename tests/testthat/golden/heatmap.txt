@@ -13,5 +13,5 @@ list(list(title = NULL, layers = list(structure(list(x = c(1,
     "1", "1", "1")), class = "data.frame", row.names = c(NA, 
     -4L)), structure(list(x = c(1, 1, 2, 2), y = c(2, 1, 2, 1
     ), colour = c("black", "black", "black", "black"), label = c(".1", 
-    "-.5", "<.01", "1"), PANEL = c("1", "1", "1", "1")), class = "data.frame", row.names = c(NA, 
+    "-.5", "0", "1"), PANEL = c("1", "1", "1", "1")), class = "data.frame", row.names = c(NA, 
     -4L))), history = TRUE, df = 2:3))

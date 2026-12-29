@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.barplot}
 \alias{ez.barplot}
-\title{barplot with ggplot}
+\title{bar plot of group means with standard errors and posthoc tests}
 \usage{
 ez.barplot(
   df,
@@ -62,57 +62,57 @@ ez.barplot(
 )
 }
 \arguments{
-\item{df}{data frame in long format (but be careful that standard error might be inaccurate depending on grouping in the long format)
+\item{df}{data frame in long format. If a person has several rows, the standard error may be wrong, because all rows count as independent
 \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format}
 
-\item{cmd}{like "y|x, y|x z, y|x z a", where y (axis) is continous, x (axis) z/a (legend) are discrete; during plot x z a ->x za(combined)
-\cr or "y|x+covar1+covar2+..." (currently only supports anovas1b with/without covar)}
+\item{cmd}{like "y|x, y|x z, y|x z a", where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete
+\cr or "y|x+covar1+covar2+..." with covariates, for one x}
 
-\item{color}{"bw" or "color"  black/white or colorblind-friendly color}
+\item{color}{"color" uses colors, "bw" shades of grey}
 
-\item{colors}{colors of the groups}
+\item{colors}{colors of the groups, see \code{\link{ez.palette}}. Ignored if color="bw"}
 
-\item{bar.gap}{the gap between bars}
+\item{bar.gap}{distance between the bars of one x, from center to center}
 
 \item{bar.width}{the width of bar itself}
 
 \item{error.size}{the thickness of error bar (vertical and horizontal lines)}
 
-\item{error.gap}{the location of errorbar, should be equal to bar.width(?)}
+\item{error.gap}{distance between the error bars of one x, should be equal to bar.gap}
 
-\item{error.width}{the width of error bar (horizontal lines), could be 0 to show only vertical lines}
+\item{error.width}{the width of error bar (horizontal lines), 0 shows only vertical lines}
 
-\item{error.direction}{"both", "max", "min"}
+\item{error.direction}{"both", "max" (up only), "min" (down only)}
 
-\item{ylimits}{or ylim, e.g.,c(0,0.5). ylimits does not require ybreaks set}
+\item{ylimits}{both ends of the y axis, e.g., c(0,0.5). NULL=automatic}
 
-\item{ybreaks}{e.g.,seq(0,0.5,by=0.1). ybreaks requires ylimits set}
+\item{ybreaks}{numbers on the y axis, e.g., seq(0,0.5,by=0.1). Only used if ylimits is set}
 
-\item{ylab}{y label NULL}
+\item{ylab}{title of the y axis. NULL=name of the variable}
 
-\item{xlab}{x label NULL}
+\item{xlab}{title of the x axis. NULL=name of the variable}
 
-\item{zlab}{z/a/fill/legend label, only applicable when there is z provided NULL}
+\item{zlab}{title of the legend, only if there is a z. NULL=none, unless legend.size shows it}
 
-\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', c(x,y,two-element numeric vector)
-\cr         c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position.
-\cr         if no z/a (legend) provided, auto force to 'none'}
+\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+\cr         c(0,0) is the "bottom left" and c(1,1) the "top right"
+\cr         without z, there is no legend}
 
-\item{legend.direction}{horizontal or vertical}
+\item{legend.direction}{"horizontal" or "vertical"}
 
-\item{legend.box}{box of legend, T or F}
+\item{legend.box}{whether to draw a box around the legend}
 
-\item{legend.size}{c(0,10) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text}
+\item{legend.size}{c(title,text): font size of the title of the legend (0=hide), and of its text and symbols}
 
-\item{xangle}{angle of x text 0}
+\item{xangle}{angle of the text of the x axis}
 
-\item{vjust}{vjust of x text NULL}
+\item{vjust}{vertical adjustment of this text, 0-1. NULL=default}
 
-\item{hjust}{hjust of x text NULL}
+\item{hjust}{horizontal adjustment of this text, 0-1. NULL=default}
 
-\item{print2scr}{print the statistics (in APA format)}
+\item{print2scr}{print the anova (in APA format), only for "y|x" with or without covariates}
 
-\item{point}{add the data points}
+\item{point}{add the data points (not adjusted for covariates)}
 
 \item{point.jitter}{how much the points are spread horizontally}
 
@@ -124,82 +124,73 @@ ez.barplot(
 
 \item{theme.apa}{apply \code{\link{theme_apa}}}
 
-\item{reorder}{T/F whether to reorder x by the group means (raw means if no covar, adjusted means if covar)}
+\item{reorder}{whether to sort x by the means shown}
 
-\item{reorder.direction}{'az' or 'za'}
+\item{reorder.direction}{'az' from the smallest to the largest mean, 'za' the reverse}
 
-\item{signif}{add signif to the plot (only works for anovas1b with/without covar)}
+\item{signif}{add brackets with the posthoc tests, only for "y|x" with or without covariates}
 
-\item{prefix}{-1 (****,***,**,*,ns); 0 (< .0001, < .001, .003, .2); 1 (< .0001, < .001, = .003, = .02); 2 (p < .0001, < .001, p = .003, p = .02)}
+\item{prefix}{how p is written at the brackets: -1 as stars (****,***,**,*,ns), 0 as .003, 1 as = .003, 2 as p = .003, see \code{\link{ez.p.apa}}}
 
-\item{pe}{affects only p < .0001 or < .001. if T, would be sth like 3.14e-04; otherwise < .0001 or < .001}
+\item{pe}{how p < .001 is written: TRUE like 3.14e-04, FALSE as < .001 or < .0001}
 
-\item{showns}{if T, show ns or .2; F, only display significant ones}
+\item{showns}{TRUE shows all brackets, FALSE only those with p <= .05}
 
-\item{comparisons}{A list of length-2 vectors. The entries in the vector are
-either the names of 2 values on the x-axis or the 2 integers that
-correspond to the index of the columns of interest. if NULL, permute all combinations.
+\item{comparisons}{which pairs of groups get a bracket: a list of vectors with two names or two numbers of groups.
+NULL=all pairs. With this, also give annotations, a text for each pair.
 e.g., comparisons = list(c("compact", "pickup"), c("subcompact", "suv"))}
 
-\item{annotations}{character vector with alternative annotations. if NULL, auto compute
+\item{annotations}{text at each bracket. NULL=p values or stars of the posthoc tests, eg,
 annotations = c("First", "Second"), formatC(0.92, digits=1)}
 
-\item{map_signif_level}{NOT WORKING (because I manually pass in annotations?)--Use prefix=-1,
-Boolean value, if the p-value are directly written as
-annotation or asterisks are used instead. Alternatively one can provide a
-named numeric vector to create custom mappings from p-values to annotation:
-For example: `c("***"=0.001, "**"=0.01, "*"=0.05)`.
-Alternatively, one can provide a function that takes a numeric argument
-(the p-value) and returns a string.
-map_signif_level = function(p) sprintf("p = \%.2g", p)}
+\item{map_signif_level}{has no effect, because the text is already in annotations. Use prefix=-1 for stars}
 
-\item{y_position}{numeric vector with the y positions of the brackets}
+\item{y_position}{y positions of the brackets. NULL=automatic}
 
-\item{xmin, xmax}{numeric vector with the positions of the left and right
-sides of the brackets, respectively}
+\item{xmin, xmax}{positions of the left and right ends of the brackets. NULL=automatic}
 
-\item{margin_top}{controls distance between the bar and the line. numeric vector how much higher that the maximum value that
-bars start as fraction of total height}
+\item{margin_top}{distance between the highest value and the first bracket, as a fraction of the total height}
 
-\item{step_increase}{numeric vector with the increase in fraction of total
-height for every additional comparison to minimize overlap.}
+\item{step_increase}{distance between one bracket and the next, as a fraction of the total height}
 
-\item{extend_line}{Numeric that allows to shorten (negative values) or extend
-(positive value) the horizontal line between groups for each comparison;
-defaults to 0.
-bar goes down to indicate the precise column}
+\item{extend_line}{makes the horizontal line of a bracket longer, or shorter if negative}
 
-\item{tip_length}{numeric vector with the fraction of total height that the}
+\item{tip_length}{length of the ends of a bracket that point down to the bars, as a fraction of the total height}
 
-\item{size}{change the thickness of the lines of the bracket}
+\item{size}{width of the lines of the brackets}
 
-\item{textsize}{change the size of the text}
+\item{textsize}{size of the text at the brackets}
 
-\item{family}{change the font used for the text}
+\item{family}{font of this text}
 
-\item{vjust2}{move the text up or down relative to the bracket (+down,-up)}
+\item{vjust2}{moves this text down (positive) or up (negative)}
 
-\item{parse}{If `TRUE`, the labels will be parsed into expressions and
-displayed as described in `?plotmath`.}
+\item{parse}{whether this text is math notation, see \code{\link{plotmath}}}
 
-\item{manual}{Boolean flag that indicates that the parameters are provided
-with a data.frame. This option is necessary if one wants to plot different
-annotations per facet.}
+\item{manual}{passed to \code{\link[ggsignif]{geom_signif}}, for different annotations in each panel}
 
-\item{orientation}{The orientation of the layer. The default ('NA')
-automatically determines the orientation from the aesthetic mapping.
-In the rare event that this fails it can be given explicitly by setting
-'orientation' to either "x" or "y"}
+\item{orientation}{direction of the brackets, "x" or "y". NA=automatic}
 
-\item{na.rm}{If `FALSE`, removes missing values with
-a warning.  If `TRUE` silently removes missing values.}
+\item{na.rm}{TRUE leaves out brackets without a text silently, FALSE with a warning}
 
-\item{...}{additional params to \code{\link[ggsignif]{geom_signif}}}
+\item{...}{passed to \code{\link[ggsignif]{geom_signif}}}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
+a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
 }
 \description{
-barplot with ggplot
+bar plot of group means with standard errors and posthoc tests
+}
+\details{
+With "y|x" and covariates, it also prints an anova or ancova (\code{\link{ez.anovas1b}}) and draws brackets with its posthoc tests.
+With covariates, the bars are adjusted means.
+}
+\examples{
+ez.barplot(iris, "Sepal.Length|Species")
+ez.barplot(iris, "Sepal.Length|Species+Petal.Width", prefix=2)    # adjusted means, p as text
+ez.barplot(mtcars, "mpg|cyl am", zlab="Transmission", ylimits=c(0,35))
+}
+\seealso{
+\code{\link{ez.lineplot}}, \code{\link{ez.violinplot}}, \code{\link{ez.anovas1b}}, \code{\link{ez.palette}}, \code{\link{ez.gallery}}
 }

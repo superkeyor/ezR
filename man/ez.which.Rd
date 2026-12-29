@@ -2,7 +2,7 @@
 % Please edit documentation in R/os.R
 \name{ez.which}
 \alias{ez.which}
-\title{alias of \code{\link{find}}}
+\title{find which attached package a function or variable is in, same as \code{\link{find}}}
 \usage{
 ez.which(...)
 }
@@ -10,5 +10,8 @@ ez.which(...)
 \item{...}{passed to \code{\link{find}}}
 }
 \description{
-alias of \code{\link{find}}
+find which attached package a function or variable is in, same as \code{\link{find}}
+}
+\examples{
+ez.which("lm")    # "package:stats"
 }

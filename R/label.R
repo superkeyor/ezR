@@ -1,201 +1,183 @@
 # variable labels and value labels
 
-# SPSS-like variable and value labels, on top of the sjlabelled package.
-# haven style: attributes "label" (variable) and "labels" (values) of a column
+# SPSS-like variable and value labels, stored as attributes.
+# haven style, used everywhere in ezR: attributes "label" (variable) and "labels" (values) of a column
 # foreign style: attribute "variable.labels" of the data frame and "value.labels" of a column
 
-.rename.attr = function(x,old,new){
-    value = attr(x, old, exact = TRUE)
-    attr(x, old) = NULL
-    attr(x, new) = value
+# foreign style to haven style, for a vector or a data frame
+.haven.labels = function(x) {
+    if (is.data.frame(x)) {
+        # by name: it may have columns that were deleted, and lack those that were added or renamed
+        foreign = attr(x, 'variable.labels', exact=TRUE)
+        attr(x, 'variable.labels') = NULL
+        x[] = lapply(x, .haven.labels)
+        for (i in which(names(x) %in% names(foreign))) {
+            lab = foreign[[names(x)[i]]]
+            if (!ez.is.empty(lab)) attr(x[[i]], 'label') = lab
+        }
+        return(x)
+    }
+    labs = attr(x, 'value.labels', exact=TRUE)
+    if (is.null(labs)) return(x)    # may be in haven style already
+    attr(x, 'value.labels') = NULL
+    attr(x, 'labels') = labs
     x
 }
 
-# sjlabelled only knows the haven style
-.haven.labels = function(x) {
-    if (is.data.frame(x)) {x[] = lapply(x, .haven.labels); return(x)}
-    if (is.null(attr(x,'value.labels',exact=TRUE))) x else .rename.attr(x, 'value.labels', 'labels')
-}
-
-#' get value labels, wrapper of \code{\link[sjlabelled]{get_labels}}
-#' @details see also \code{\link[sjlabelled]{get_values}}
-#' \cr include.values, how values are returned, as named vector = "as.name" or "n" or "as.prefix" or "p"
-#' \cr attr.only = T, only search attributes, T desired (if F, also search factor levels, character strings)
-#' \cr include.non.labelled, if T, values without labels (when less labels than values) will also be included in the returned labels
-#' \cr returns NULL if no value labels attribute
-#' @param x df or var (I generally use x as var)
-#' @param include.values how values are returned, see details
-#' @param attr.only whether to only search attributes, see details
-#' @param include.non.labelled whether to include values without labels, see details
-#' @param ... passed to \code{\link[sjlabelled]{get_labels}}
-#' @note returned vector values are the labels with vector names being initial values in x. This is flipped as you would get directly from attr(,"labels",exact=T)
-#' @eval .see.dplyr()
-#' @family data transformation functions
-#' @export
-ez.labels.get = function(x, include.values='n', attr.only=TRUE, include.non.labelled=FALSE, ...){
-    result=sjlabelled::get_labels(.haven.labels(x), values=include.values, attr.only=attr.only, non.labelled=include.non.labelled, ...)
-    return(result)
-}
-
-#' @rdname ez.labels.get
-#' @export
-ez.getlabels=ez.labels.get
-
-#' set value labels, wrapper of \code{\link[sjlabelled]{set_labels}}
-#' @param x a vector or a data frame
-#' @param valuelabels a named vector of values, eg, c("male"=1,"female"=2), see note
-#' @param force.labels ignored with a named vector, see \code{\link[sjlabelled]{set_labels}}
-#' @param force.values ignored with a named vector, see \code{\link[sjlabelled]{set_labels}}
-#' @param ... passed to \code{\link[sjlabelled]{set_labels}}
-#' @return a new changed var
-#' @note The usage of the original function is a bit confusing. Here, I summarize:
-#' \cr 1) Always use a named vector for valuelabels, in which case force.labels and force.values will be ignored
-#' \cr valuelabels:
-#' \cr 1 4 5 9 do not have to all appear in x, that is, you can assign more labels than values (or vice versa, assign less labels)
-#' \cr notice the particular order and symbol: "strongly agree" <- 1
-#' \cr ez.labels.set(x, c("strongly agree"=1,"totally disagree"=4,"refused"=5,"missing"=9))
-#' \cr This format is flipped from the results directly from ez.getlabels
-#' \cr
-#' \cr 2) when valuelabels="", essentially clear value labels attribute
-#' \cr
-#' \cr 3) if no exisiting attr, using haven style: labels
-#' \cr
-#' \cr 4) though x could be df, I generally use x as var
-#' \cr
-#' \cr example: df$gradelevel = ez.setlabels(df$gradelevel, c("freshman"=1,"Sophomore"=2,"Junior"=3,"Senior"=4))
-#' @eval .see.dplyr()
-#' @family data transformation functions
-#' @export
-ez.labels.set = function(x, valuelabels, force.labels=FALSE, force.values=FALSE, ...){
-    if (is.null(valuelabels)) valuelabels = ''    # both clear the labels
-    result=sjlabelled::set_labels(.haven.labels(x), labels=valuelabels, force.labels=force.labels, force.values=force.values, ...)
-    return(result)
-}
-
-#' @rdname ez.labels.set
-#' @export
-ez.setlabels=ez.labels.set
-
-#' get variable label
-#' @param x a df: (efc), or a single var: (efc$e42dep)
-#' @param col evaluated by \code{\link{ez.selcol}}(x,col). Or, NULL=all cols. returns only labels for specified cols of the df (ignored if x is a var)
-#' @return a named character vector (if x is df), or character (if x is a single var)
-#' \cr If df has no variable label for all variables or for specified cols, returns NULL. If df has label for some variables, returns a string vector with some "".
-#' \cr If a single variable has no label, returns NULL
-#' @note if df uses foreign style 'variable.labels' and
-#' \cr because of renaming, new col name is not in 'variable.labels',
-#' \cr the function will not retrieve label for that new col name during the process, which is obvious
-#' @eval .see.dplyr()
-#' @family data transformation functions
-#' @export
-ez.label.get = function(x,col=NULL){
-    if (is.data.frame(x)) {
-        result = vapply(x, function(v) {lab = attr(v,'label',exact=TRUE); if (is.null(lab)) '' else as.character(lab)[1]}, '')
-        # foreign style. It may name columns that were deleted, and lack those that were added or renamed
-        foreign = attr(x,'variable.labels',exact=TRUE)[names(x)]
-        result[!is.na(foreign)] = foreign[!is.na(foreign)]
-    } else {
-        result = sjlabelled::get_label(x)
+# the value labels of a vector as c(label=value), in the order of the values. NULL if there are none.
+# The values have the type of x, for a factor numbers if its codes are
+.value.labels = function(x) {
+    labs = attr(.haven.labels(x), 'labels', exact=TRUE)
+    labs = labs[!is.na(labs)]
+    if (!length(labs)) return(NULL)
+    if (is.character(labs) && !is.character(x)) {
+        numbers = suppressWarnings(as.numeric(labs))
+        # not "01", which would no longer be the same as the level
+        if (identical(as.character(numbers), as.vector(labs))) labs = stats::setNames(numbers, names(labs))
     }
-    if (is.data.frame(x) & !is.null(col)) {col=ez.selcol(x,col); result=result[col]}
-    if (all(ez.is.empty(result))) {result=NULL}
-    return(result)
+    labs[order(labs)]
 }
 
-#' @rdname ez.label.get
-#' @export
-ez.getlabel=ez.label.get
+# all codes as text, those of the data and those with a label: numbers in their order, other text by the alphabet
+.codes = function(x, labs=.value.labels(x)) {
+    codes = unique(c(if (is.factor(x)) levels(x) else as.character(sort(unique(as.vector(x)))), as.character(labs)))
+    codes = codes[!is.na(codes)]
+    numbers = suppressWarnings(as.numeric(codes))
+    codes[order(if (anyNA(numbers)) codes else numbers)]
+}
 
-#' set variable label, wrapper of \code{\link[sjlabelled]{set_label}}
-#' @param x var or df
-#' @param label if x is var, single vector; if x is df, vector of the same length as ncol(df), or a named vector of equal or smaller length--eg, c('var lab 1'='var1', 'var lab 3'='var3'), in this case only change var1 and var3, the rest unchanged. If "" or NULL, essentially clear label attribute
-#' @return a new changed df
-#' @note if no exisiting attr, using haven style: label
-#' @eval .see.dplyr()
+# the label of each code. A code without a label is its own
+.code2label = function(codes, labs) {
+    found = match(codes, as.character(labs))
+    ifelse(is.na(found), codes, names(labs)[found])
+}
+
+# sets both kinds of labels of a vector, NULL removes them. labels is c(label=value)
+.put.labels = function(x, labels, label) {
+    if (!is.null(labels)) labels = stats::setNames((if (is.character(x)) as.character else if (is.numeric(labels)) as.numeric else as.vector)(labels), names(labels))
+    attr(x, 'labels') = labels
+    # in order, and as numbers if the values are
+    attr(x, 'labels') = .value.labels(x)
+    attr(x, 'label') = if (!ez.is.empty(label)) label
+    x
+}
+
+#' get, set or copy variable labels and value labels, as in SPSS
+#' @description A variable label describes a variable: age is "Age in years". Value labels describe its values: 1 is male, 2 is female.
+#' \cr ez.label.var gets or sets the variable label, ez.label.val the value labels. With only x they get, with a second argument they set.
+#' \cr ez.label.copy puts labels back after a function that lost them.
+#' @details The labels are stored as the attributes "label" and "labels" of each column, as in the haven package.
+#' Labels of the foreign package, which are stored in another way, are found too, and are changed to these attributes when labels are set or copied.
+#' \cr
+#' \cr Some functions of base R lose the labels without a message. The best way is not to lose them:
+#'
+#' \tabular{ll}{
+#'   loses labels \tab keeps them \cr
+#'   d[d$age>20,], subset \tab ez.select(d, age>20), dplyr::filter \cr
+#'   d[1:10,], head \tab dplyr::slice(d, 1:10) \cr
+#'   d[order(d$age),] \tab ez.sort(d, age), dplyr::arrange \cr
+#'   merge \tab dplyr::left_join \cr
+#'   na.omit \tab ez.dropna(d) \cr
+#'   factor, as.numeric, as.character \tab ez.2factor, ez.num, ez.2value, ez.2char \cr
+#'   rbind (only of factors), dplyr::bind_rows \tab no other function: d2 = ez.label.copy(d2, d) directly after it \cr
+#'   ifelse, dplyr::case_when, ez.recode \tab the values are new: set their labels with ez.label.val \cr
+#' }
+#' Copy directly after the function that lost them. After codes were changed, the value labels of the old data are wrong for the new codes.
+#' \cr
+#' \cr To convert the values with their labels: \code{\link{ez.2label}} (1 becomes male), \code{\link{ez.2factor}},
+#' \code{\link{ez.2value}}, \code{\link{ez.2char}}
+#' @param x a data frame or a single variable (df$age)
+#' @param label for a single variable, one text.
+#' \cr for a data frame, a vector with the labels as names, eg, c('Age in years'='age', 'Body height'='height'): other columns do not change.
+#' The other way around works too: c('age'='Age in years'). Or without names, a label for each column
+#' \cr "" or NULL removes the labels
+#' @param labels a vector with the labels as names, eg, c("male"=1,"female"=2). There can be labels for values that are not in x,
+#' and values without a label. For a data frame, all columns get them
+#' \cr The other way around works too: c("1"="male","2"="female"). Or without names, a label for each value, from the lowest to the
+#' highest, or in the order of the levels of a factor
+#' \cr "" or NULL removes the labels
+#' @param src where the labels come from: a data frame, whose columns are found by name, or a single variable. If it has no label, x keeps its own
+#' @return With only x, the labels, or NULL if there are none. ez.label.var: one text, or for a data frame a vector with the column names as names,
+#' and "" for a column without a label. ez.label.val: a vector with the values as names, or for a data frame a list with those of each column
+#' \cr Otherwise the new data frame or variable
+#' @note To see or remove other attributes, use base R: \code{attributes(x)} shows all, \code{attr(x, "name") = NULL} removes one.
+#' Of a data frame, these are the attributes of the data frame itself. For a column, use \code{attr(df$age, "name") = NULL}
+#' @examples
+#' d = data.frame(age=c(20,30,40), sex=c(1,2,2))
+#' d = ez.label.var(d, c("Age in years"="age"))         # set
+#' d$sex = ez.label.val(d$sex, c("male"=1,"female"=2))
+#' ez.label.var(d)                                      # get: c(age="Age in years", sex="")
+#' ez.label.val(d$sex)                                  # c("1"="male", "2"="female")
+#' ez.2label(d$sex)                                     # male female female
+#'
+#' d2 = d[1:2,]                                         # the labels are lost
+#' d2 = ez.label.copy(d2, d)
+#'
+#' d = ez.label.var(d, ""); d = ez.label.val(d, "")     # remove all
+#' @seealso \code{\link{ez.guide}} for the recommended steps from reading to saving, \code{\link{ez.2label}}, \code{\link{ez.reads}}, \code{\link{ez.saves}}
 #' @family data transformation functions
 #' @export
-ez.label.set = function(x,label=NULL){
+ez.label.var = function(x, label){
+    x = .haven.labels(x)
+    if (missing(label)) {
+        result = if (is.data.frame(x)) vapply(x, function(v) {lab = attr(v,'label',exact=TRUE); if (is.null(lab)) '' else as.character(lab)[1]}, '') else attr(x,'label',exact=TRUE)
+        return(if (!all(ez.is.empty(result))) result)
+    }
+    set = function(e, lab) {attr(e,'label') = if (!ez.is.empty(lab)) lab; e}
     if (!is.data.frame(x)) {
-        result = sjlabelled::set_label(x,label)
+        if (length(label)>1) stop('a single variable has only one variable label. For labels of its values, use ez.label.val')
+        return(if (is.null(x)) x else set(x, as.vector(label)))
+    }
+    if (is.null(label) || identical(as.vector(label),'')) label = rep('',ncol(x))
+    cols = names(label)
+    if (is.null(cols)) {
+        if (length(label)!=ncol(x)) stop(sprintf("%d labels for %d columns: name them, eg, c('Age in years'='age')", length(label), ncol(x)))
+        at = seq_along(x); labs = label
     } else {
-        # label is NULL, '' or unnamed vector
-        if (is.null(names(label))) {
-            result = sjlabelled::set_label(x,label)
-        } else {
-            cols = label
-            labs = names(label)
-            for (i in 1:length(cols)) {
-                col = cols[i]
-                y = x[[col]]
-                # attr() assignment changes numeric to atomic
-                attr(y, 'label') = labs[i]
-                x[[col]] = y
-            }
-            result = x
-        }
+        # c('Age in years'='age'), or else c('age'='Age in years')
+        if (all(label %in% names(x)) || !all(cols %in% names(x))) {labs = cols; cols = label} else labs = label
+        if (!all(cols %in% names(x))) stop('no such column: ', toString(setdiff(cols,names(x))))
+        at = match(cols, names(x))
     }
-    return(result)
+    for (i in seq_along(at)) x[[at[i]]] = set(x[[at[i]]], labs[[i]])
+    x
 }
 
-#' @rdname ez.label.set
+#' @rdname ez.label.var
 #' @export
-ez.setlabel=ez.label.set
-
-#' swap variable label mode, in general, mode 2 (col attr, haven style, "label") is preferred to mode 1 (df attr, foreign style, "variable.labels")
-#' @param df a data frame
-#' @param mode 1: returned df uses df attribute, attr(df,'variable.labels')
-#' \cr Pros(+) same: slicing df rows, but not cols (df[1:10,])
-#' \cr Cons(-) mess: rename column, change df structure (eg, left_join)
-#' \cr
-#' \cr 2: returned df uses column attribute, attr(df[[col]],'label')
-#' \cr Pros(+) same: rename column, change df structure (eg, left_join)
-#' \cr Cons(-) mess: slicing df rows, but not cols (df[1:10,])
-#' \cr
-#' \cr 1: foreign: variable.labels (as df attributes), value.labels
-#' \cr 2: haven: label = variable label, labels = value labels
-#' @export
-ez.label.swap = function(df, mode=2) {
-    if (mode==1) {
-        lbls = ez.label.get(df)
-        df[]=lapply(df, function(x) {attr(x,'label') = NULL; return(x)})
-        attr(df,'variable.labels') = lbls
-    } else if (mode==2) {
-        # if df uses foreign style 'variable.labels' and
-        # because of renaming, new col name is not in 'variable.labels',
-        # the function will not retrieve label for that new col name during the process, which is obvious
-        lbls = ez.label.get(df)
-        if (!is.null(lbls)) {
-            for (j in colnames(df)) {
-                lbl = lbls[[j]]  # or unname(lbls[j])
-                if (lbl == '') lbl = NULL
-                attr(df[[j]],'label') = lbl
-            }
-            attr(df,'variable.labels') = NULL
-        } else {
-            df[]=lapply(df, function(x) {attr(x,'label') = NULL; return(x)})
-            attr(df,'variable.labels') = NULL
-        }
+ez.label.val = function(x, labels){
+    x = .haven.labels(x)
+    if (missing(labels)) {
+        if (is.data.frame(x)) return(lapply(x, function(e) ez.label.val(e)))
+        labs = .value.labels(x)
+        return(if (!is.null(labs)) stats::setNames(names(labs), labs))
     }
-    return(df)
+    if (is.data.frame(x)) return(.each.col(x, NULL, function(e) ez.label.val(e,labels)))
+    if (is.null(x)) return(x)
+    if (is.list(labels)) stop('labels must be a vector, eg, c("male"=1,"female"=2)')
+    codes = .codes(x, NULL)
+    is.num = function(v) !anyNA(suppressWarnings(as.numeric(v)))
+    if (length(labels)==0 || is.null(names(labels)) && identical(as.vector(labels),'')) {
+        labels = NULL
+    } else if (is.null(names(labels))) {
+        if (is.factor(x)) {x = ez.factordrop(x); codes = if (is.num(codes)) .codes(x,NULL) else levels(x)}
+        if (length(labels)!=length(codes)) stop(sprintf('%d labels for the %d values %s: name them, eg, c("male"=1)', length(labels), length(codes), toString(codes,width=60)))
+        labels = stats::setNames(codes, labels)
+    } else if (if (is.num(codes)) is.num(names(labels)) && !is.num(labels) else !any(labels %in% codes) && any(names(labels) %in% codes)) {
+        # c("1"="male")
+        labels = stats::setNames(names(labels), labels)
+    }
+    .put.labels(x, labels, ez.label.var(x))
 }
 
-#' @rdname ez.label.swap
+#' @rdname ez.label.var
 #' @export
-ez.swaplabel=ez.label.swap
-
-#' swap value labels format, to be consistent, haven style ("labels", mode 2) is preferred to foreign ("value.labels", mode 1)
-#' @param df a data frame
-#' @param mode 1: foreign, "value.labels";  2: haven, "labels"
-#' \cr
-#' \cr 1: foreign: variable.labels (as df attributes), value.labels
-#' \cr 2: haven: label = variable label, labels = value labels
-#' @export
-ez.labels.swap = function(df, mode=2) {
-    if (mode==1) df[]=lapply(df,.rename.attr,old="labels",new="value.labels")
-    if (mode==2) df[]=lapply(df,.rename.attr,old="value.labels",new="labels")
-    return(df)
+ez.label.copy = function(x, src){
+    if (is.data.frame(x)!=is.data.frame(src)) stop('x and src must both be data frames, or both single variables')
+    x = .haven.labels(x); src = .haven.labels(src)
+    if (is.data.frame(x)) {
+        for (col in intersect(names(x),names(src))) x[[col]] = ez.label.copy(x[[col]], src[[col]])
+        return(x)
+    }
+    .put.labels(x, .value.labels(if (is.null(.value.labels(src))) x else src), ez.label.var(if (is.null(ez.label.var(src))) x else src))
 }
-
-#' @rdname ez.labels.swap
-#' @export
-ez.swaplabels=ez.labels.swap

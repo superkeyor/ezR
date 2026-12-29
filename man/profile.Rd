@@ -2,10 +2,29 @@
 % Please edit documentation in R/os.R
 \name{profile}
 \alias{profile}
-\title{profile}
+\title{edit the startup file of the terminal in Sublime Text: ~/.bash_profile}
 \usage{
-profile()
+profile(fitted, ...)
+}
+\arguments{
+\item{fitted, ...}{a fitted model and other arguments: they are passed to \code{\link[stats]{profile}} of the stats package, which has the same name}
+}
+\value{
+nothing, or for a model the result of \code{\link[stats]{profile}}
 }
 \description{
-profile
+edit the startup file of the terminal in Sublime Text: ~/.bash_profile
+}
+\details{
+On Windows, it opens the files of the terminal cmder instead: note.txt, user_profile.cmd and user_aliases.cmd in
+\%WINAPPS\%/PortableApps/cmder. Needs Sublime Text, see \code{\link{sedit}}.
+}
+\examples{
+\dontrun{
+profile()
+}
+p = profile(nls(mpg ~ a + b*wt, mtcars, start=list(a=40, b=-5)))    # stats::profile
+}
+\seealso{
+\code{\link{rprofile}} for the startup file of R, \code{\link{sedit}}
 }

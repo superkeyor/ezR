@@ -2,7 +2,7 @@
 % Please edit documentation in R/os-file.R
 \name{ez.lsd}
 \alias{ez.lsd}
-\title{lsd, the folders in a folder}
+\title{list the folders in a folder}
 \usage{
 ez.lsd(pattern = "*", folder = ".", regex = NULL, full = FALSE, hidden = FALSE)
 }
@@ -21,8 +21,11 @@ ez.lsd(pattern = "*", folder = ".", regex = NULL, full = FALSE, hidden = FALSE)
 a char vector with 0, 1 or more elements, sorted by name
 }
 \description{
-lsd, the folders in a folder
+list the folders in a folder
 }
 \note{
 by default the names only, unlike ez.ls
+}
+\seealso{
+\code{\link{ez.ls}} for the files
 }

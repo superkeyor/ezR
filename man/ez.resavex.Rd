@@ -2,13 +2,17 @@
 % Please edit documentation in R/io.R
 \name{ez.resavex}
 \alias{ez.resavex}
-\title{open xls file in App and resave}
+\title{open an Excel file in Microsoft Excel and save it again (macOS only)}
 \usage{
 ez.resavex(path)
 }
 \arguments{
-\item{path}{file path to xls file}
+\item{path}{path of the file}
 }
 \description{
-open xls file in App and resave
+open an Excel file in Microsoft Excel and save it again (macOS only)
+}
+\details{
+For a file that was written by a package and that another program cannot read well. The file is replaced.
+Excel is closed afterwards if it was not open before.
 }

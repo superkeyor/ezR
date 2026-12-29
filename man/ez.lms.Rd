@@ -2,34 +2,12 @@
 % Please edit documentation in R/stats-tests.R
 \name{ez.lms}
 \alias{ez.lms}
-\alias{ez.regressions}
-\title{lm(y~x+covar), for many y and/or many x}
+\title{linear regression with standardized coefficients, y~x+covar, for many y and/or many x}
 \usage{
 ez.lms(
   df,
   y,
-  x,
-  covar = NULL,
-  by = NULL,
-  report = TRUE,
-  model = c("lm", "lmrob", "lmRob", "rlm"),
-  view = FALSE,
-  plot = FALSE,
-  pmethods = c("bonferroni", "fdr"),
-  cols = 3,
-  point.size = 10,
-  point.shape = 16,
-  lab.size = 18,
-  text.size = 16,
-  error = TRUE,
-  pe = FALSE,
-  ...
-)
-
-ez.regressions(
-  df,
-  y,
-  x,
+  x = NULL,
   covar = NULL,
   by = NULL,
   report = TRUE,
@@ -48,30 +26,27 @@ ez.regressions(
 )
 }
 \arguments{
-\item{df}{a data frame. Internally go through dropna --> ez.2value --> scale
-\cr because of this, this function is not friendly to factors with 3 or more levels, although the default lm can handel factors nicely (yet complicatedly--eg, not easy to test significance)
-\cr by design, ez.2value to convert factors with 2 levels, such as sex, this generates the same results as lm by default, see note and example below for more
-\cr scale to get standarized beta as effect size for comparison across different variables}
+\item{df}{a data frame}
 
-\item{y}{compatible with \code{\link{ez.selcol}}, or y could be cmd from \code{\link{ez.scatterplot}} where not necessary to specify x, covar, by. y~x+covar|\{1,4\}by. cmd format can only handel 1 y, 1 x}
+\item{y}{the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y~x", "y~x+covar1+covar2", "y~x+covar|by", for one y and one x}
 
-\item{x}{compatible with \code{\link{ez.selcol}}}
+\item{x}{the predictor columns, evaluated by \code{\link{ez.colsel}}. Each one is tested in its own model}
 
-\item{covar}{NULL=no covar, compatible with \code{\link{ez.selcol}}. A covar that is a factor or text with 3 or more levels is dummy coded}
+\item{covar}{covariates that are in every model, evaluated by \code{\link{ez.colsel}}. NULL=none. A factor or text with 3 or more levels is dummy coded}
 
-\item{by}{NULL. if specified with a factor col, do the model on all subjects, and groups in that col separately. In this case returns a list of result data frame}
+\item{by}{name of a grouping column: the tests are done with all rows (ALL), and for each group. The result is then a list. NULL=no groups}
 
-\item{report}{print results (in APA format)}
+\item{report}{print the results (in APA format)}
 
-\item{model}{vector c('lm', 'lmrob', 'lmRob', 'rlm'), robustbase::lmrob--MM-type Estimators; robust::lmRob--automatically chooses an appropriate algorithm. one or more, 'lm' will always be included internally, even if not specified}
+\item{model}{one or more of 'lm' (the usual one, always included), and the robust 'lmrob' (MM-type Estimators, robustbase), 'lmRob' (chooses the algorithm itself, robust), 'rlm' (MASS). By default all four}
 
-\item{view}{call View(result)}
+\item{view}{open the result in the data viewer}
 
-\item{plot}{T/F, the black dash line is bonferroni p = 0.05 (again for tests only with a non-NA p values), the grey black dash is uncorrected p = 0.05}
+\item{plot}{plot -log10(p) of each test against its effect size. The black line is p = 0.05 after Bonferroni correction (for the tests that have a p), the grey line is p = 0.05}
 
-\item{pmethods}{c('bonferroni','fdr'), type p.adjust.methods for all methods. This correction is based on the total number of tests that successfully generate p values}
+\item{pmethods}{methods to correct p for the number of tests in this call that have a p, see \code{\link{p.adjust.methods}}. Each one gives a column}
 
-\item{cols}{number of columns for multiplot. NULL=auto calculate}
+\item{cols}{number of columns of the figure if there are several plots. NULL=automatic}
 
 \item{point.size}{size of the points}
 
@@ -81,96 +56,69 @@ ez.regressions(
 
 \item{text.size}{font size of the axis texts}
 
-\item{error}{whether show error message when error occurs (also result will have an empty row when error occurs)}
+\item{error}{whether to show a message if a test fails. Its row in the result is NA in any case}
 
 \item{pe}{print the exact p in scientific notation when it is very small, eg, 3.14e-04 instead of < .001}
 
-\item{...}{additional parameters to the specified model. if more than one model specified, ... may not be OK for all models, because diff models have diff parameters}
+\item{...}{passed to the function of the model. With several models, an argument may not be OK for all of them}
 }
 \value{
-an invisible data frame or list of data frame (if many y and many x)
-\cr beta: standardized beta coefficients (simple or multiple regression) are the estimates resulting from a regression analysis that have been standardized
-\cr so that the variances of dependent and independent variables are 1.
-\cr Therefore, standardized coefficients refer to how many standard deviations a dependent variable will change,
-\cr per standard deviation increase in the predictor variable.
-\cr For simple regression (1 y ~ 1 x), the value of the standardized coefficient (beta) equals the correlation coefficient (r) (beta=r).
-\cr For multiple regression (with covar), the value of the standardized coefficient (beta) is close to semi-partial correlation
-\cr According to jerry testing, scale() or not for x,y or covar, does not change p values for predictors, although intercept would differ
-\cr
-\cr dof: from F-statistic
-\cr residualization: say, y ~ x + a + b, first x ~ a + b is residualized and then y ~ x (ie, semi-partial). If no covar, y ~ x, although labelled residualized in result data frame, actually non-residualized, because nothing to residualize
-\cr as far as semi-partial concerned, y ~ x + a + b, x ~ y + a + b are two different models. ppcor::spcor.test(iris[,1],iris[,2],iris[,c(3,4)]) != ppcor::spcor.test(iris[,2],iris[,1],iris[,c(3,4)])
-\cr but for partial correlation, partial(y,x) is the same as partial(x,y), ppcor::pcor.test(iris[,1],iris[,2],iris[,c(3,4)]) = ppcor::pcor.test(iris[,2],iris[,1],iris[,c(3,4)])
-\cr On a related note, y ~ x + a + b, generates the same results as y ~ b + a + x (the order does not matter).
-\cr For coding purpose, I put x as x, and (a,b) as cov. stdbeta, p returned refer to x in MLR (multiple linear regression), values referring to a,b were discarded during the process.
-\cr
-\cr ++++++++++!!!important note!!!++++++++++
-\cr "n"           | "n.lmrob"           | "n.lmRob"           | "n.rlm"
-\cr "stdbeta"     | "stdbeta.lmrob"     | "stdbeta.lmRob"     | "stdbeta.rlm"
-\cr "p"           | "p.lmrob"           | "p.lmRob"           | "p.rlm"
-\cr "r2"          | "r2.lmrob"          | "r2.lmRob"          | "r2.rlm" (NA)
-\cr "r.spartial"  | "r.spartial.lmrob"  | "r.spartial.lmRob"  | "r.spartial.rlm" (NA)
-\cr "p.spartial"  | "p.spartial.lmrob"  | "p.spartial.lmRob"  | "p.spartial.rlm"
-\cr "r.partial"   | "r.partial.lmrob"   | "r.partial.lmRob"   | "r.partial.rlm" (NA)
-\cr "p.partial"   | "p.partial.lmrob"   | "p.partial.lmRob"   | "p.partial.rlm"
-\cr
-\cr Summary: The absolute value of the semipartial correlation of X with Y is always less than or equal to that of the partial correlation of X with Y.
-\cr p (MLR) = p.partial = ppcor::pcor.test
-\cr p.spartial = ppcor::spcor.test
-\cr both count the covariates in the degrees of freedom (n - 2 - number of covariate parameters)
-\cr
-\cr the stdbeta, p(.lm), p.lmrob etc in result data frame refer to stdbeta, p value for x in MLR, which are plotted when plot=T. the bestp is also selected based on this p value
-\cr
-\cr According to my own demo (see examples iris), MLR p is the same as p values from ppcor::pcor.test and SPSS Analyze->Correlate->Partial! A manual calculation with correlation(y.residual, x.residual) gives the same partial r, but its p value is a bit too small, because it does not know about the covariates.
-\cr
-\cr the r.spartial, p.spartial refers to semi-partial correlation (r.spartial and p.spartial are the same as in ppcor::spcor.test).
-\cr
-\cr no column named r, r(.lm), r.lmrob etc in the result data frame
-\cr r2.rlm or r.spartial.rlm are NA, but p values are available, because I do not know how to get them from rlm yet
-\cr
+a data frame with a row for each test, sorted by p, invisibly. A list of data frames if there are several y and several x
+\cr All values are for x, not for the covariates. The columns of lm have no ending, those of the other models end with .lmrob, .lmRob, .rlm:
+\cr n: number of rows used. dof: degrees of freedom of the residuals
+\cr stdbeta: change of y in standard deviations if x increases by one standard deviation. Without covariates it equals the correlation r
+\cr p: p value of x in the model
+\cr r2: explained variance of the whole model
+\cr r.spartial, p.spartial: semi-partial correlation, covariates are removed from x only. The same as ppcor::spcor.test
+\cr r.partial, p.partial: partial correlation, covariates are removed from x and y. The same as ppcor::pcor.test and Partial Correlations in SPSS
+\cr bonferroni, fdr: p of lm, corrected
+\cr bestp: the model with the smallest p
 }
 \description{
-lm(y~x+covar), for many y and/or many x
+linear regression with standardized coefficients, y~x+covar, for many y and/or many x
+}
+\details{
+Rows with missing values are left out for each test, then all variables become numbers (\code{\link{ez.2value}}) and z scores, so that the slope is a
+standardized beta, an effect size that can be compared between variables. Scaling does not change p.
+\cr
+\cr A factor x with 2 levels, such as sex, gives the same p as in lm(). With 3 or more levels it is used as a number, with a message:
+use \code{\link{ez.anovas1b}} instead. As a covariate it is dummy coded.
 }
 \note{
-To keep consistent with other R functions (eg, lm which converts numeric/non-numeric factor to values starting from 0), set start.at=0 in ez.2value(), then factor(1:2)->c(0,1), factor(c('girl','boy'))->c(1,0) # the level order is boy,girl
-\cr in lm() the coding (0,1) vs.(1,2) does not affect slope, but changes intercept (but a coding from 1,2->1,3 would change slope--interval difference matters)
+p and p.partial are the same. Without covariates, the partial and semi-partial r both are the plain correlation r.
+\cr
+\cr The semi-partial correlation is never larger than the partial one (absolute values). Partial correlation is the same for (y,x) and (x,y), semi-partial is not.
+\cr
+\cr If you remove the covariates by hand (\code{\link{ez.zresidize}}) and correlate the residuals, r is the same, but p is a bit too small, because
+the test does not know about the covariates. Here they are counted in the degrees of freedom (n - 2 - number of covariate parameters).
+\cr
+\cr r2.rlm, r.spartial.rlm and r.partial.rlm are NA, but their p values are available, because I do not know how to get them from rlm yet
 }
 \examples{
-y=ez.zresidize(iris,'Sepal.Length','Petal.Width',scale=F)
-x=ez.zresidize(iris,'Sepal.Width','Petal.Width',scale=F)
-z=data.frame(Sepal.Length=y$Sepal.Length,Sepal.Width=x$Sepal.Width)
-ez.lms(z,'Sepal.Length','Sepal.Width')
-ppcor::pcor.test(iris$Sepal.Length,iris$Sepal.Width,iris$Petal.Width)
-ppcor::spcor.test(iris$Sepal.Length,iris$Sepal.Width,iris$Petal.Width)
+r = ez.lms(mtcars, "mpg~wt", model="lm")
+r = ez.lms(mtcars, "mpg~wt+hp", model="lm")                  # hp is a covariate
+r = ez.lms(mtcars, "mpg", c("wt","hp","qsec"), model="lm")   # three tests
+r[c("y","x","stdbeta","p","fdr")]
+r = ez.lms(mtcars, "mpg~wt|am", model="lm")                  # all, am=0, am=1
+names(r)
 
-y = c(1,2,3,4,5,6)
-x = c(2,4,15,20,25,36)
-z=factor(c('m','m','m','f','f','f'))
+\dontrun{
+# the same as in the package ppcor
+r = ez.lms(iris, "Sepal.Length~Sepal.Width+Petal.Width", model="lm")
+ppcor::pcor.test(iris$Sepal.Length, iris$Sepal.Width, iris$Petal.Width)
+ppcor::spcor.test(iris$Sepal.Length, iris$Sepal.Width, iris$Petal.Width)
+}
 
-lm(y~x+z) \%>\% summary
-lm(y~x+ez.2value(z)) \%>\% summary
-lm(y~x+ez.2value(z,start.at=2)) \%>\% summary
-# same beta, p but diff Intercept
-
-
-y = c(1,2,3,4,5,6)
-x = c(2,4,15,20,25,36)
-f=factor(c('m','m','u','u','f','f'))
-lm(y~x+f) \%>\% summary
-lm(y~x+ez.2value(f)) \%>\% summary
-lm(y~x+ez.2value(f,start.at=2)) \%>\% summary
-# the first is diff from the rest, changes p value
-
-
-y = c(1,2,3,4,5,6)
-x = c(2,4,15,20,25,36)
-z=c(0,0,0,1,1,1)
-zz=c(-1,-1,-1,1,1,1)
-zzz=c(-3,-3,-3,1,1,1)
-lm(y~x+z) \%>\% summary
-lm(y~x+scale(z)) \%>\% summary
-lm(y~x+zz) \%>\% summary
-lm(y~x+zzz) \%>\% summary()
-# again, scale and different coding strategy only change intercept and beta(beta?, that is the purpose!), but not p
+# how a factor with 2 levels is coded changes the intercept, but not the slope of x or its p
+y = c(1,2,3,4,5,6); x = c(2,4,15,20,25,36)
+z = factor(c('m','m','m','f','f','f'))
+summary(lm(y~x+z))
+summary(lm(y~x+ez.2value(z,start.at=2)))
+# with 3 levels, codes as numbers are another model than dummy coding
+f = factor(c('m','m','u','u','f','f'))
+summary(lm(y~x+f))
+summary(lm(y~x+ez.2value(f)))
+}
+\seealso{
+\code{\link{ez.anovas1b}} for groups, \code{\link{ez.logistics}} for a y with two values, \code{\link{ez.scatterplot}}
 }

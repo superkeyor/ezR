@@ -2,20 +2,21 @@
 % Please edit documentation in R/basic.R
 \name{ez.quotient}
 \alias{ez.quotient}
-\title{quotient}
+\title{whole number of times that n fits into m, same as m \%/\% n}
 \usage{
 ez.quotient(m, n)
 }
 \arguments{
-\item{m}{dividend}
+\item{m}{dividend, the number to divide}
 
-\item{n}{divider}
+\item{n}{divisor, the number to divide by}
 }
 \description{
-quotient
+whole number of times that n fits into m, same as m \%/\% n
 }
 \examples{
-# 11 is given as the dividend and 5 the divider, (ie, 11 divided by 5, or divide 11 by 5), then 2(quotient) and 1(remainder).
+ez.quotient(11, 5)     # 2
+ez.remainder(11, 5)    # 1
 }
 \seealso{
 \code{\link{ez.remainder}}

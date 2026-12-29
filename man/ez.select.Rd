@@ -2,7 +2,7 @@
 % Please edit documentation in R/frame.R
 \name{ez.select}
 \alias{ez.select}
-\title{alias of \code{\link[dplyr]{filter}}}
+\title{keep the rows that meet a condition, like Select Cases in SPSS, same as \code{\link[dplyr]{filter}}}
 \usage{
 ez.select(.data, ...)
 }
@@ -12,7 +12,13 @@ ez.select(.data, ...)
 \item{...}{passed to \code{\link[dplyr]{filter}}}
 }
 \description{
-alias of \code{\link[dplyr]{filter}}
+keep the rows that meet a condition, like Select Cases in SPSS, same as \code{\link[dplyr]{filter}}
+}
+\note{
+for columns, see \code{\link[dplyr]{select}}
+}
+\examples{
+ez.select(mtcars, mpg>30, cyl==4)
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}
@@ -25,24 +31,15 @@ Other data transformation functions:
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2label]{ez.2label()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},
 \code{\link[=ez.str]{ez.str()}},

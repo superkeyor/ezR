@@ -2,13 +2,25 @@
 % Please edit documentation in R/os.R
 \name{sedit}
 \alias{sedit}
-\title{sedit}
+\title{edit a file in Sublime Text, by default the script that is open or running}
 \usage{
 sedit(path = ez.csf())
 }
 \arguments{
-\item{path}{path of the file, the current script by default}
+\item{path}{path of the file, can be several. Default: the current script, see \code{\link{ez.csf}}}
 }
 \description{
-sedit
+edit a file in Sublime Text, by default the script that is open or running
+}
+\details{
+On macOS and Windows, if Sublime Text is installed (on Windows, version 3 in C:\\Program Files).
+}
+\examples{
+\dontrun{
+sedit()
+sedit("~/notes.txt")
+}
+}
+\seealso{
+\code{\link{profile}}, \code{\link{rprofile}} for the startup files, \code{\link{ez.edit}} for the editor of R
 }

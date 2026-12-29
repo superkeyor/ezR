@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.piechart}
 \alias{ez.piechart}
-\title{pie chart}
+\title{pie chart of the counts and percentages of a categorical variable}
 \usage{
 ez.piechart(
   df,
@@ -22,62 +22,57 @@ ez.piechart(
   legend.direction = "horizontal",
   legend.box = TRUE,
   legend.size = c(0, 10),
-  xangle = 0,
-  vjust = NULL,
-  hjust = NULL,
   theme.apa = TRUE
 )
 }
 \arguments{
-\item{df}{data frame in long format (but be careful that standard error might be inaccurate depending on grouping in the long format)
+\item{df}{a data frame with a row for each case, eg, person
 \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format}
 
-\item{cmd}{a single col name}
+\item{cmd}{name of one column}
 
-\item{start}{offset of starting point from 12 o'clock in radians eg, pi/3}
+\item{start}{where the first piece starts, in radians from 12 o'clock, eg, pi/3}
 
 \item{direction}{1, clockwise; -1, anticlockwise}
 
-\item{color}{"bw" or "color"  black/white or colorblind-friendly color}
+\item{color}{"color" uses colors, "bw" shades of grey}
 
-\item{colors}{colors of the groups}
+\item{colors}{colors of the groups, see \code{\link{ez.palette}}. Ignored if color="bw"}
 
-\item{alpha}{pie alpha value}
+\item{alpha}{transparency of the pie, 0-1}
 
-\item{n.size}{set to 0 to hide count/percentage}
+\item{n.size}{font size of the counts and percentages, 0 to hide}
 
-\item{n.type}{1 = pct; 2 = n; 3 = pct (n); 4 = n (pct)}
+\item{n.type}{what this text shows: 1 = pct; 2 = n; 3 = pct (n); 4 = n (pct)}
 
-\item{n.angle}{0, 45, 90, 180, 270}
+\item{n.angle}{angle of this text}
 
-\item{ylab}{y label}
+\item{ylab}{title below the pie. ''=name of the variable}
 
-\item{xlab}{x label}
+\item{xlab}{title at the left of the pie}
 
-\item{zlab}{z/a/fill/legend label, only applicable when there is z provided NULL}
+\item{zlab}{title of the legend. NULL=none, unless legend.size shows it}
 
-\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', c(x,y,two-element numeric vector)
-\cr         c(0,0) corresponds to the "bottom left" and c(1,1) corresponds to the "top right" position.
-\cr         if no z/a (legend) provided, auto force to 'none'}
+\item{legend.position}{legend position 'top', 'bottom', 'left', 'right', 'none', or a position in the plot c(x,y):
+\cr         c(0,0) is the "bottom left" and c(1,1) the "top right"}
 
-\item{legend.direction}{horizontal or vertical}
+\item{legend.direction}{"horizontal" or "vertical"}
 
-\item{legend.box}{box of legend, T or F}
+\item{legend.box}{whether to draw a box around the legend}
 
-\item{legend.size}{c(0,10) the first number 0 controls the legend title, 0=hide; the second number controls legend.key.size, legend.text}
-
-\item{xangle}{angle of x text 0}
-
-\item{vjust}{vjust of x text NULL}
-
-\item{hjust}{hjust of x text NULL}
+\item{legend.size}{c(title,text): font size of the title of the legend (0=hide), and of its text and symbols}
 
 \item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot), +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
-\cr see http://stackoverflow.com/a/31437048/2292993 for discussion
+a ggplot object
 }
 \description{
-pie chart
+pie chart of the counts and percentages of a categorical variable
+}
+\examples{
+ez.piechart(MASS::survey, 'Exer')
+}
+\seealso{
+\code{\link{ez.countplot}}
 }

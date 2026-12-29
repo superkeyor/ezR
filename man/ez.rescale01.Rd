@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.rescale01}
 \alias{ez.rescale01}
-\title{rescale a vector to 0-1}
+\title{rescale numbers so that the largest is 1, and negative numbers are avoided}
 \usage{
 ez.rescale01(x)
 }
@@ -10,11 +10,19 @@ ez.rescale01(x)
 \item{x}{a vector}
 }
 \value{
-if x is not numeric, return original x (unchanged)
+the new vector. If x is not numeric, x itself
 }
 \description{
-rescale a vector to 0-1
+rescale numbers so that the largest is 1, and negative numbers are avoided
 }
-\note{
-step 1: if there is negative value, x - min(x); step 2: x/max(x)
+\details{
+First the minimum is subtracted, but only if it is negative. Then all is divided by the maximum. So positive numbers keep their ratio,
+and the smallest one does not become 0.
+}
+\examples{
+ez.rescale01(c(5,10))     # 0.5 1
+ez.rescale01(c(-5,10))    # 0 1
+}
+\seealso{
+\code{\link{ez.scale}} for z scores
 }

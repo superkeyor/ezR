@@ -2,37 +2,31 @@
 % Please edit documentation in R/frame.R
 \name{ez.header}
 \alias{ez.header}
-\title{create a header for a data frame; also create the data frame}
+\title{create an empty data frame with column names, to fill row by row with \code{\link{ez.append}}}
 \usage{
 ez.header(..., col = NULL, stringsAsFactors = FALSE)
 }
 \arguments{
-\item{...}{e.g., col1=character(n), 'col2'=numeric(n) where n defaults to 0, represents n of rows in the data frame, '' around col name is optional}
+\item{...}{the columns with their type, eg, name=character(), salary=numeric(). character(n) makes n empty rows}
 
-\item{col}{optional (default=NULL), specify only if massively assign col names (i.e. header), see example}
+\item{col}{a shorter way: only the column names. The columns are then of type logical, until values are added}
 
-\item{stringsAsFactors}{defaults to FALSE (data.frame() defaults to TRUE)}
+\item{stringsAsFactors}{whether text becomes a factor}
 }
 \value{
-an (empty) df with specified col names
+a data frame without rows
 }
 \description{
-wrapper of data.frame(), commonly use together with \code{\link{ez.append}}
+create an empty data frame with column names, to fill row by row with \code{\link{ez.append}}
 }
 \examples{
-postdoc=ez.header(name=character(),'salary'=numeric())
-postdoc=ez.header(col=c('name','salary'))  # <--note that 'name','salary' data type is logical in this usage
-
-# typical use:
-results = ez.header(variable=character(),class=character(),n=numeric())
-vars=colnames(x)
-for (var in vars) {
-    var=
-    cls=
-    n=
-    results = ez.append(results,list(var,cls,n))
+results = ez.header(name=character(), mean=numeric())
+for (name in c("mpg","wt")) {
+    results = ez.append(results, list(name, mean(mtcars[[name]])))
 }
-ez.savex(results,'x.xlsx')
+results
+
+ez.header(col=c('name','mean'))
 }
 \seealso{
 \code{\link{ez.append}}

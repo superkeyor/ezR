@@ -2,21 +2,21 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.trim}
 \alias{ez.trim}
-\title{merge multiple spaces to single space in the middle, and remove trailing/leading spaces}
+\title{remove spaces at both ends of text, and make several spaces within it one}
 \usage{
 ez.trim(x, how = 4)
 }
 \arguments{
-\item{x}{a string or a data frame. if data frame, how will be ignored/forced to be 'both'}
+\item{x}{a string, a vector of strings or a data frame. A space is also a tab or a line break}
 
-\item{how}{a num 1=left only; 2=right only; 3=left and right; 4 (default)=left and right and merge middle}
+\item{how}{1=left only, 2=right only, 3=left and right, 4=left and right, and several spaces in the middle become one.
+Ignored for a data frame: text and factors are always trimmed left and right only. Factors keep the order of their levels, without those that are not in the data}
 }
 \description{
-underlying function is \code{\link{gsub}} with regular expression
+remove spaces at both ends of text, and make several spaces within it one
 }
 \examples{
-# "Hi        buddy        what's up    Bro"  --> "Hi buddy what's up bro"
-# For portability, whitespace is taken as the character class [ \\t\\r\\n] (space, horizontal tab, line feed, carriage return).
+ez.trim("  Hi    buddy   what's up    Bro ")    # "Hi buddy what's up Bro"
 }
 \seealso{
 \code{\link{trimws}}

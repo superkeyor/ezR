@@ -62,6 +62,12 @@ test_that("ez.logistics: odds ratio and p, also for a text or factor outcome", {
         d = random_data(seed); m = summary(glm(bin~x+site,binomial,d))$coefficients["x",]; r = quiet(ez.logistics(d,"bin","x",covar="site")); expect_equal(r$p, m[[4]]); expect_equal(r$odds_ratio, exp(m[[1]]))
         d$out = ifelse(d$bin==1,"yes","no"); expect_match(printed(r2 <- ez.logistics(d,"out","x",covar="site")), 'odds of "yes"', all=FALSE); expect_equal(r2$p, r$p); expect_equal(r2$odds_ratio, r$odds_ratio)
         expect_match(printed(ez.logistics(d,"bin","site")), "only", all=FALSE)
+        # numbers other than 0/1, also with a missing value or value labels
+        d$num = d$bin+1; expect_match(printed(r3 <- ez.logistics(d,"num","x",covar="site")), 'odds of "2"', all=FALSE); expect_equal(r3$p, r$p); expect_equal(r3$odds_ratio, r$odds_ratio)
+        d$num = haven::labelled(d$num, c(no=1,yes=2)); r3 = quiet(ez.logistics(d,"num","x",covar="site")); expect_equal(r3$p, r$p); expect_equal(r3$odds_ratio, r$odds_ratio)
+        d$num = ifelse(d$bin==1,5,-9); d$num[1] = NA; r3 = quiet(ez.logistics(d,"num","x")); expect_equal(r3$p, summary(glm(bin~x,binomial,d[-1,]))$coefficients["x",4])
+        d$num = factor(d$num); expect_equal(quiet(ez.logistics(d,"num","x"))$p, r3$p)
+        d$num = rep_len(1:3, nrow(d)); expect_true(is.na(quiet(ez.logistics(d,"num","x"))$p))
     }
 })
 
@@ -81,9 +87,27 @@ test_that("signal detection: Hautus (1995) correction, no sensitivity at chance"
 })
 
 test_that("effect sizes follow from t tests of raw data", {
-    set.seed(1); a = rnorm(20,1); b = rnorm(26); s = sqrt((19*var(a)+25*var(b))/44); d = (mean(a)-mean(b))/s
-    expect_equal(quiet(ez.es.t.independent.msn(mean(a),sd(a),20,mean(b),sd(b),26)), d); expect_equal(quiet(ez.es.t.independent.tn(t.test(a,b,var.equal=TRUE)$statistic[[1]],20,26)), d)
-    b = .5*a+rnorm(20); r = cor(a,b); e = quiet(ez.es.t.paired.msr(mean(a),sd(a),mean(b),sd(b),r)); expect_equal(quiet(ez.es.t.paired.m12s12r(mean(a-b),sd(a-b),r)), e); expect_equal(quiet(ez.es.t.paired.tnr(t.test(a,b,paired=TRUE)$statistic[[1]],20,r)), e)
+    set.seed(1); a = rnorm(20,1); b = rnorm(26,0,2); s = sqrt((19*var(a)+25*var(b))/44); d = (mean(a)-mean(b))/s; es = function(...) quiet(ez.es.t(...))
+    expect_equal(es(m1=mean(a),s1=sd(a),n1=20,m2=mean(b),s2=sd(b),n2=26), d); expect_equal(es(t=t.test(a,b,var.equal=TRUE)$statistic[[1]],n1=20,n2=26), d)
+    # paired, with different standard deviations: d_rm as in Lakens (2013), d_z * sqrt(2(1-r))
+    b = .5*a+rnorm(20,0,2); r = cor(a,b); d = mean(a-b)/sd(a-b)*sqrt(2*(1-r))
+    expect_equal(es(m1=mean(a),s1=sd(a),m2=mean(b),s2=sd(b),r=r), d); expect_equal(es(m12=mean(a-b),s12=sd(a-b),r=r), d); expect_equal(es(t=t.test(a,b,paired=TRUE)$statistic[[1]],n=20,r=r), d)
+    # what the help says: r from the standard deviations, and r=0 with means and standard deviations
+    expect_equal((var(a)+var(b)-var(a-b))/(2*sd(a)*sd(b)), r); expect_equal(es(m1=mean(a),s1=sd(a),m2=mean(b),s2=sd(b),r=0), mean(a-b)/sqrt((var(a)+var(b))/2))
+    # equal standard deviations: the same d as for independent groups
+    z = as.vector(scale(a)); y = as.vector(scale(b))-.7; expect_equal(es(m1=mean(z),s1=1,m2=mean(y),s2=1,r=cor(z,y)), es(m1=mean(z),s1=1,n1=20,m2=mean(y),s2=1,n2=20))
+    expect_equal(round(c(es(t=2.5,n1=20,n2=20), es(m1=10,s1=2,n1=20,m2=8,s2=2.5,n2=22), es(t=2.5,n=20,r=.5), es(m12=1.5,s12=3,r=.5), es(m1=10,s1=2,m2=8,s2=2.5,r=.5)),2), c(.79,.88,.56,.5,.87))
+    expect_error(ez.es.t(t=2,n=20), "from t, n. Give one"); expect_error(ez.es.t(), "from nothing"); expect_error(ez.es.t(t=2,n1=20,n2=20,r=.5), "cannot calculate"); expect_error(ez.es.t(t=2,n=20,r=5), "from -1 to 1")
+})
+
+test_that("ez.2na: text, numbers, own codes, and whole data frames", {
+    d = data.frame(id=1:4, score=c(5,999,Inf,NaN), town=c(" x","","NA","y"), f=factor(c("a","-99","b","N/A")), day=as.Date("2026-01-01")+c(0:2,NA), code=c("999","a","b","c"))
+    out = printed(r <- ez.2na(d)); expect_equal(r$score, c(5,999,NA,NA)); expect_equal(r$town, c("x",NA,NA,"y")); expect_equal(as.character(r$f), c("a","-99","b",NA)); expect_equal(r[c("id","day","code")], d[c("id","day","code")]); expect_false(anyNA(d$town))
+    expect_match(out, "2 values to NA in column score", all=FALSE); expect_match(out, "1 values to NA in column f", all=FALSE); expect_length(out, 3)
+    out = printed(r <- ez.2na(d,"score",na.values=999)); expect_equal(r$score, c(5,NA,NA,NA)); expect_equal(r[-2], d[-2]); expect_match(out, "3 values", all=FALSE)
+    r = ez.2na(d,na.values=c(-99,999),print2scr=FALSE); expect_equal(levels(r$f), c("a","b")); expect_equal(r$code, c(NA,"a","b","c")); expect_equal(printed(r2 <- ez.2na(r)), character()); expect_equal(r2, r)
+    expect_type(ez.2na(1:3), "integer"); expect_equal(ez.2na(c(TRUE,NA)), c(TRUE,NA)); expect_equal(ez.2na(matrix(c("a","","b","."),2),print2scr=FALSE), matrix(c("a",NA,"b",NA),2)); expect_equal(ez.2na(matrix(c(0,Inf),1),print2scr=FALSE), matrix(c(0,NA),1))
+    x = ez.label.var(ez.label.val(c(1,2,9), c(no=1,yes=2,refused=9)), "Answer"); r = ez.2na(x,na.values=9,print2scr=FALSE); expect_equal(unname(ez.label.val(r)), c("no","yes")); expect_equal(ez.label.var(r), "Answer"); expect_equal(as.vector(r), c(1,2,NA))
 })
 
 test_that("random numbers of the user go on after a test", {
@@ -98,16 +122,73 @@ test_that("correlations: values, p, stars, factors with numbers", {
     c1 = on_device(ez.corrmap(d,order="hclust")); q = cor.test(d$x,d$age)$p.value; expect_equal(dimnames(c1$r), dimnames(c1$p)); expect_equal(c1$p["x","age"], q); expect_equal(is.na(c1$r["x","age"]), q>.05); expect_equal(c1$r["x","y"], if (p>.05) NA_real_ else cor(d$x,d$y,use="complete.obs"))
 })
 
-test_that("ez.boxcox tells when the rounded lambda of car fits badly", {
-    # rounded to 1 although -1 is estimated
-    y = {set.seed(42); sample(4,60,TRUE); sample(4,60,TRUE); round(rnorm(60),2)}; y[3] = 9; y[7] = NA; expect_match(printed(ez.boxcox(y,plot=FALSE)), "fits badly", all=FALSE)
-    expect_false(any(grepl("fits badly", printed(ez.boxcox(mtcars$mpg,plot=FALSE)))))
-})
-
 test_that("ez.boxcox: p of strong transformations, and force=FALSE transforms only skewed data", {
     set.seed(3); skewed = exp(rnorm(200,2,1)); normal = rnorm(200,50,3)
-    expect_false(any(grepl("NA, gamma",printed(ez.boxcox(skewed,plot=FALSE)),fixed=TRUE)))
+    expect_false(any(grepl("= NA",printed(ez.boxcox(skewed,plot=FALSE)),fixed=TRUE)))
     out = printed(r <- ez.boxcox(skewed,force=FALSE,plot=FALSE)); expect_equal(as.vector(r), log(skewed)); expect_match(printed(r <- ez.boxcox(normal,force=FALSE,plot=FALSE)), "No transformation", all=FALSE); expect_equal(r, normal)
+})
+
+test_that("ez.boxcox with zeros or negative values: Yeo-Johnson by its formula, and normal data need no transformation", {
+    yj = function(y, l) ifelse(y>=0, if (abs(l)<1e-9) log(pmax(y,0)+1) else ((pmax(y,0)+1)^l-1)/l, if (abs(l-2)<1e-9) -log(1-pmin(y,0)) else -((1-pmin(y,0))^(2-l)-1)/(2-l))
+    loglik = function(l, y) {z = yj(y,l); -length(y)/2*log(mean((z-mean(z))^2))+(l-1)*sum(sign(y)*log(abs(y)+1))}
+    set.seed(5); for (y in list(c(0,0,0,rexp(60)), rt(60,4)*3+1, rexp(60)*5-1, rpois(60,2), rnorm(60))) {
+        b = ezR:::.boxcox(y); best = optimize(loglik, c(-10,10), y=y, maximum=TRUE, tol=1e-8); p = function(l) pchisq(2*(best$objective-loglik(l,y)),1,lower.tail=FALSE)
+        expect_equal(b$lambda.raw, best$maximum, tolerance=1e-3); expect_equal(b$p.lambda, p(b$lambda), tolerance=1e-3); expect_equal(b$needed, p(1)<.05); expect_equal(as.vector(b$power(b$lambda)), yj(y,b$lambda))
+    }
+    expect_equal(as.vector(b$power(1)), y)
+    # it was 96% with bcnPower
+    expect_lt(mean(replicate(100, ezR:::.boxcox(rnorm(50))$needed)), .15)
+    y = c(-2,0,3,NA,50,1,2,8); expect_match(printed(r <- ez.boxcox(y,plot=FALSE,method="modified.tukey")), "Yeo-Johnson transformations", all=FALSE); expect_equal(order(r), order(y)); expect_equal(is.na(r), is.na(y), ignore_attr=TRUE)
+})
+
+test_that("ez.2long and ez.2wide put each value where it belongs", {
+    set.seed(6); n = 12; w = data.frame(id=sample(100,n), g=sample(letters,n), HAM_Pre=rnorm(n), BDI_Pre=rnorm(n), HAM_Post=rnorm(n), BDI_Post=rnorm(n), BDI_total=1:n)
+    same = function(r) for (m in c("BDI","HAM")) for (t in c("Pre","Post")) expect_equal(r[[m]][r$session==t][match(w$id,r$id[r$session==t])], w[[paste0(m,"_",t)]])
+    # reshape of base R swaps the measures if their names are not in alphabetical order and the columns are in one vector
+    for (m in list(c("HAM","BDI"), c("BDI","HAM"), list(HAM=c("HAM_Pre","HAM_Post"),BDI="BDI_Pre, BDI_Post"))) {r = ez.2long(w,"id","session",m,c("Pre","Post"),print2scr=FALSE); same(r); expect_equal(names(r), c("id","g","BDI_total","session",if (is.list(m)) names(m) else m)); expect_equal(levels(r$session), c("Pre","Post"))}
+    b = stats::reshape(w,idvar="id",timevar="session",times=c("Pre","Post"),v.names=c("BDI","HAM"),varying=list(c("BDI_Pre","BDI_Post"),c("HAM_Pre","HAM_Post")),direction="long"); r = ez.2long(w,"id","session",c("BDI","HAM"),c("Pre","Post"),print2scr=FALSE); r$session = as.character(r$session); expect_equal(r, b, ignore_attr=TRUE)
+    # and back, also from rows in any order
+    r = r[sample(nrow(r)),]; b = ez.2wide(r,"id","session",c("BDI","HAM")); b = b[match(w$id,b$id),]; expect_equal(b[names(w)], w, ignore_attr=TRUE)
+    expect_equal(ez.2wide(r,"id","session",c("BDI","HAM")), stats::reshape(r,idvar="id",timevar="session",v.names=c("BDI","HAM"),direction="wide",sep="_"), ignore_attr=TRUE)
+})
+
+test_that("ez.2long and ez.2wide: names, gaps and mistakes", {
+    q = function(...) ez.2long(..., print2scr=FALSE)
+    # numbers, 01, no sep, a measure that starts like another, a measure without one of the repetitions, names with spaces
+    expect_equal(q(data.frame(id=1:2,t_1=5:6,t_10=7:8),"id","time","t")$time, c(1,1,10,10)); expect_equal(levels(q(data.frame(id=1,t_01=5,t_02=7),"id","time","t")$time), c("01","02")); expect_equal(q(data.frame(id=1,q1=5,q2=7),"id","item","q",sep="")$q, c(5,7))
+    r = q(data.frame(id=1,B_a=1,B_b=2,B_sum_a=3,B_sum_b=4),"id","t",c("B","B_sum")); expect_equal(r$B, 1:2); expect_equal(r$B_sum, 3:4)
+    out = printed(r <- ez.2long(data.frame(id=1:2,`my x`=3:4,B_a=1:2,B_b=2:3,H_b=c("u","v"),check.names=FALSE),"id","t",c("B","H"))); expect_equal(r$H, c(NA,NA,"u","v")); expect_equal(names(r), c("id","my x","t","B","H")); expect_equal(out, c("B = B_a, B_b","H = NA, H_b"))
+    # factors with other levels, dates
+    r = q(data.frame(id=1:2,f_1=factor(c("a","b")),f_2=factor(c("c","a")),d_1=as.Date("2026-01-01")+0:1,d_2=as.Date("2027-01-01")+0:1),"id","t",c("f","d")); expect_equal(as.character(r$f), c("a","b","c","a")); expect_equal(r$d, as.Date(c("2026-01-01","2026-01-02","2027-01-01","2027-01-02")))
+    d = data.frame(id=1:2, B_a=1:2, B_b=3:4)
+    expect_error(q(d,"id","t","X"), "no column X_"); expect_error(q(d,"id","t","B",c("a","z")), "no measure has a column for z"); expect_error(q(d,"id","t",list("B_a")), "name the measures"); expect_error(q(d,"id","t",list(B=c("B_a","B_b")),1:3), "2 columns for 3 repetitions")
+    expect_error(q(rbind(d,d),"id","t","B"), "must be different in each row"); expect_error(q(cbind(d,B=1),"id","t","B"), "already a column B"); expect_error(q(data.frame(id=1,B_a=1,B_b="x"),"id","t","B"), "different types")
+    l = data.frame(id=c(1,1,2), k=c("x","x","y"), t=c("a","b","a"), B=1:3, age=c(30,31,40)); w = function(...) ez.2wide(...)
+    expect_warning(r <- w(l,"id","t","B"), "age differs within id"); expect_equal(r, data.frame(id=1:2,k=c("x","y"),age=c(30,40),B_a=c(1L,3L),B_b=c(2L,NA))); expect_no_warning(w(l,c("id","k"),"t","B",drop="age")); expect_equal(names(w(l,c("id","k"),"t")), c("id","k","B_a","age_a","B_b","age_b"))
+    expect_error(w(rbind(l,l[1,]),"id","t","B",drop="age"), "more than one row for id=1, t=a"); expect_error(w(replace(l,"t",c("a",NA,"b")),"id","t","B"), "missing values"); expect_error(w(cbind(l,B_a=1),"id","t","B",drop="age"), "already a column B_a")
+    expect_equal(names(w(data.frame(id=1,t=factor(c("Post","Pre"),c("Pre","Post","Never")),B=1:2),"id","t")), c("id","B_Pre","B_Post"))
+})
+
+test_that("mistakes stop instead of changing data without a message", {
+    f = factor(c("low","mid","high","low",NA)); expect_error(ez.factorder(f,c("low","mdi","high")), "not in the data: mdi. Without a place in the order: mid"); expect_error(ez.factorder(f,"AZ"), "unknown order"); expect_error(ez.factorder(data.frame(f),"f","nocol:za"), "unknown order")
+    # levels without data are allowed, and so is leaving out one
+    expect_equal(levels(ez.factorder(f,c("none","low","mid","high"))), c("none","low","mid","high")); expect_equal(as.character(ez.factorder(f,c("low","high"))), c("low",NA,"high","low",NA)); expect_equal(levels(ez.factorder(factor(c("a","a")),"a")), "a"); expect_equal(levels(ez.factorder(factor(1:3),3:1)), c("3","2","1"))
+    expect_error(ez.arrayfun(function(a,b) a+b, matrix(1:6,2), matrix(1:2,1)), "same size: 2x3, 1x2"); expect_error(ez.arrayfun(function(a) c(a,a), 1:3), "one value"); expect_equal(ez.arrayfun(toupper,c("a","b")), c("A","B"), ignore_attr=TRUE)
+    expect_equal(ez.colvalues(c("0.5","00.5","007a","000",NA,"010")), c("0.5","0.5","7A","0",NA,"10"))
+})
+
+test_that("ez.vc writes code that gives the same values", {
+    for (x in list(c("it's","a\"b","back\\slash","two\nlines",NA,"\u00e9"), c(TRUE,NA,FALSE), c(1.5,NA,-2), 1:3)) expect_equal(ez.eval(ez.vc(x)), x)
+    expect_equal(as.character(ez.vv(c("it's",NA))), "'it\\'s', NA"); expect_equal(ez.eval(ez.vc(factor(c("b","a")))), c("b","a")); expect_null(ez.eval(ez.vc(character(0)))); expect_equal(as.character(ez.vv(1:2,quote=TRUE)), "'1', '2'")
+})
+
+test_that("only one log is on", {
+    f = c(tempfile(),tempfile()); on.exit(unlink(f)); n = sink.number()
+    out = printed({before = sink.number(); ez.logon(f[1]); cat("one\n"); ez.logon(f[2]); cat("two\n"); ez.logoff(); after = sink.number(); cat("three\n"); ez.logoff()})
+    expect_equal(after, before); expect_equal(sink.number(), n); expect_match(out, "no log is on", all=FALSE)
+    expect_equal(grep("^(one|two|three)",readLines(f[1]),value=TRUE), "one"); expect_equal(grep("^(one|two|three)",readLines(f[2]),value=TRUE), "two"); expect_match(readLines(f[1]), "log off", all=FALSE)
+    # a log that was already ended with sink()
+    printed({ez.logon(f[1]); sink(); ez.logoff()}); expect_equal(sink.number(), n)
 })
 
 test_that("ez.outlier removes only outliers from a data frame", {
@@ -133,7 +214,7 @@ test_that("codes and labels stay together", {
     for (x in list(c("3","10","3"), factor(c("10","9","8"),c("9","10","8")), c("b","a","c"), factor(c("lo","hi"),c("lo","hi")), factor(c(1,5,9)))) {
         v = ez.2value(x); l = attr(v,"labels"); expect_equal(names(l)[match(as.vector(v),l)], as.character(x)); expect_equal(as.character(ez.2label(v)), as.character(x))
     }
-    expect_equal(as.vector(ez.2value(c("3","10"))), c(0,7)); d = data.frame(a=factor(c("x","y","x"))); expect_equal(as.character(ez.recode(d,"a","'x'='y';'y'='x'")$a), c("y","x","y"))
+    expect_equal(as.vector(ez.2value(c("3","10"),start.at=0)), c(0,7)); d = data.frame(a=factor(c("x","y","x"))); expect_equal(as.character(ez.recode(d,"a","'x'='y';'y'='x'")$a), c("y","x","y"))
     expect_equal(ez.duplicated(c("a","b","c","b","d","a"),vecgroup=TRUE), c(1,2,0,2,0,1)); d = data.frame(f=factor(c("lo","hi",NA),c("lo","hi"))); expect_equal(levels(quiet(ez.dropna(d))$f), c("lo","hi"))
 })
 
@@ -141,7 +222,7 @@ test_that("ages, dates and small helpers", {
     dob = as.Date(c("2000-03-01","1999-12-31","1980-02-29","1990-06-15")); end = as.Date("2020-03-01")
     expect_equal(floor(ez.age(dob,end)), c(20,20,40,29)); expect_equal(ez.age(dob[1],end), 20); expect_equal(ez.age(dob,end,units="days"), as.numeric(end-dob)); expect_length(na.omit(ez.age(dob)), 4)
     days = seq(as.Date("2010-01-31"),as.Date("2012-03-05"),1); expect_true(all(diff(ez.age(rep(days[1],length(days)),days))>-1e-9)); expect_true(all(ez.age(rep(days[1],length(days)),days,units="months")>=0))
-    expect_equal(ez.strrev(c("abc","de",NA)), c("cba","ed",NA)); expect_equal(ez.num(c(".5","-.25","1")), c(.5,-.25,1)); expect_equal(ez.clcoldata(c("0","007","00")), c("0","7","0"), ignore_attr=TRUE)
+    expect_equal(ez.strrev(c("abc","de",NA)), c("cba","ed",NA)); expect_equal(ez.num(c(".5","-.25","1")), c(.5,-.25,1)); expect_equal(ez.colvalues(c("0","007","00")), c("0","7","0"), ignore_attr=TRUE)
     expect_equal(ez.date(1.7e12,"JavaScript"), as.Date("2023-11-14")); expect_equal(ez.date(43831), as.Date("2020-01-01")); expect_equal(ez.date(737791,"Matlab"), as.Date("2020-01-01")); expect_null(attributes(ez.coalesce(c(NA,"a"))))
     expect_equal(unname(ez.p.apa(c(.05,.01,.001,.0001),prefix=-1)), c("ns","*","**","***"))
 })
@@ -159,4 +240,34 @@ test_that("ez.recode equals base R", {
     expect_identical(new("f","'lo':'mid'='low'"), factor(ifelse(f %in% c("lo","mid"), "low", f), c("hi","none","low"))); expect_identical(new("f","NA='?'; 'hi'='lo'"), factor(ifelse(is.na(f), "?", ifelse(f=="hi","lo",f)), c("lo","mid","none","?")))
     # was missing: a logical new value of a factor
     expect_equal(as.character(new("f","'lo'=TRUE; else=FALSE")), ifelse(f %in% "lo", "TRUE", "FALSE"))
+})
+
+test_that("ez.lms by a numeric column has all groups, and names that are no R names work", {
+    r = ez.lms(mtcars,"mpg~wt|am",report=FALSE); expect_setequal(names(r), c("ALL","0","1")); p = function(d) summary(lm(mpg~wt,d))$coefficients[2,4]
+    expect_equal(r[["0"]]$p, p(mtcars[mtcars$am==0,])); expect_equal(r[["1"]]$p, p(mtcars[mtcars$am==1,])); expect_equal(r$ALL$p, p(mtcars))
+    # disp-hp was calculated as disp minus hp
+    d = mtcars; d[["disp-hp"]] = mtcars$wt; d[["2nd"]] = mtcars$qsec; d[["c-1"]] = factor(mtcars$cyl)
+    m = summary(lm(mpg~wt+qsec,mtcars))$coefficients
+    expect_equal(ez.lms(d,"mpg","disp-hp",covar="2nd",report=FALSE)$p, m[2,4]); expect_equal(ez.lms(d,"disp-hp","mpg",report=FALSE)$p, p(mtcars))
+    expect_equal(ez.lms(d,"mpg","2nd",model="lmrob",report=FALSE)$p.lmrob, ez.lms(mtcars,"mpg","qsec",model="lmrob",report=FALSE)$p.lmrob)
+    expect_equal(ez.logistics(d,"am","disp-hp",report=FALSE)$p, summary(glm(am~wt,binomial,mtcars))$coefficients[2,4]); expect_equal(ez.zresidize(d,"mpg","disp-hp",scale=FALSE)$mpg, unname(resid(lm(mpg~wt,mtcars))))
+    # multcomp and effects cannot use such a name: NA and a message, never the result of c minus 1
+    expect_match(printed(r <- ez.anovas1b(d,"mpg","c-1",report=FALSE)), "NA returned", all=FALSE); expect_true(is.na(r$p))
+})
+
+test_that("small results: ez.dprime, ez.corrmatrix, ez.count, ez.outlier", {
+    one = ez.dprime(10,2,0,8,adjusted=FALSE); expect_equal(one, ez.dprime(c(10,10),c(2,2),c(0,0),c(8,8),adjusted=FALSE)[1,], ignore_attr=TRUE); expect_true(is.na(one$dprime))
+    expect_equal(trimws(ez.corrmatrix(data.frame(a=c(1,2,3,4,5),b=1,c=c(2,1,4,3,9)),path=NULL)["b","a"]), "NA"); expect_equal(names(ez.count(data.frame("a b"=c(1,NA),check.names=FALSE),dim=2)), "a b")
+})
+
+test_that("numbers stored as a factor or text keep their values", {
+    likert = c(1,2,5,4,3,3,2,5,4,4,1,3); d = data.frame(y=likert, x=seq_along(likert)*c(1,3), g=factor(rep(c("a","b"),6)))
+    for (as in list(factor, as.character)) {
+        f = d; f$y = as(d$y)
+        expect_equal(ez.corrmatrix(f,path=NULL), ez.corrmatrix(d,path=NULL)); expect_match(ez.corrmatrix(f,path=NULL)["y","Mean (SD)"], sprintf("%.2f",mean(likert)), fixed=TRUE)
+        for (col in c("means","raw.adj.mean.sd","p")) expect_equal(ez.anovas1b(f,"y","g",report=FALSE)[[col]], ez.anovas1b(d,"y","g",report=FALSE)[[col]])
+        printed(r <- ez.lms(f,"x","y",report=FALSE)); m = ez.lms(d,"x","y",report=FALSE); expect_equal(r$p, m$p); expect_equal(r$stdbeta, m$stdbeta)
+    }
+    # words still count from 0, eg, the share of yes
+    expect_match(ez.corrmatrix(data.frame(a=likert,b=rep(c("no","yes"),6)),path=NULL)["b","Mean (SD)"], "0.50", fixed=TRUE)
 })

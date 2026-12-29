@@ -2,7 +2,7 @@
 % Please edit documentation in R/os-file.R
 \name{ez.exists}
 \alias{ez.exists}
-\title{whether files or folders exist}
+\title{check whether files or folders exist}
 \usage{
 ez.exists(path)
 }
@@ -13,5 +13,5 @@ ez.exists(path)
 TRUE or FALSE for each path
 }
 \description{
-whether files or folders exist
+check whether files or folders exist
 }

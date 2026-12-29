@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic-date.R
 \name{ez.age}
 \alias{ez.age}
-\title{function to calculate age from date of birth}
+\title{age in years, months or days, from the date of birth to another date}
 \source{
 This function was developed in part from this response on the R-Help mailing list.
 }
@@ -10,44 +10,31 @@ This function was developed in part from this response on the R-Help mailing lis
 ez.age(dob, end.date = Sys.Date(), units = "years", precise = TRUE)
 }
 \arguments{
-\item{dob}{a vector of class \code{Date} representing the date of birth/start date}
+\item{dob}{a vector of class Date, the date of birth or start date}
 
-\item{end.date}{a vector of class Date representing the when the observation's
-age is of interest, defaults to current date.}
+\item{end.date}{a vector of class Date, or one date for all: when the age is of interest, today by default}
 
-\item{units}{character, which units of age should be calculated? allowed values are
-days, months, and years}
+\item{units}{'years', 'months' or 'days'}
 
-\item{precise}{logical indicating whether or not to calculate with leap year
-and leap second precision. If F, returns an integer.}
+\item{precise}{TRUE returns also the part of the last year or month, FALSE only whole years or months}
 }
 \value{
-A numeric vector of ages the same length as the dob vector (if dob or end.date is NA, return NA as well--I hacked this)
+a vector of numbers. NA if a date is missing, or if dob is after end.date (with a message)
 }
 \description{
-This function calculates age in days, months, or years from a
-date of birth to another arbitrary date. This returns a numeric vector in
-the specified units.
+age in years, months or days, from the date of birth to another date
 }
 \examples{
-x <- as.Date(c("2011-01-01", "1996-02-29"))
-age(x[1],x[2], units = "years")  # 3.893151 18.731507
-floor(age(x[1],x[2], units = "years")) # 3 18
-
-a <- as.Date(seq(as.POSIXct('1987-05-29 018:07:00'), len=26, by="21 day"))
-b <- as.Date(seq(as.POSIXct('2002-05-29 018:07:00'), len=26, by="21 day"))
-age <- age(a, units='years')
-age
-age <- age(a, units='months')
-age
-age <- age(a, as.Date('2005-09-01'))
-age
+x = as.Date(c("2011-01-01", "1996-02-29"))
+ez.age(x, as.Date("2014-11-22"))                      # 3.890411 18.728767
+ez.age(x, as.Date("2014-11-22"), precise=FALSE)       # 3 18
+ez.age(x, as.Date("2014-11-22"), units='months')
+ez.age(x)                                             # until today
 }
 \seealso{
-See also \code{\link{difftime}} which this function uses and mimics
-some functionality but at higher unit levels.  \code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}}
-may be like the Excel funciton: YEARFRAC
+\code{\link{difftime}}, \code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}.
+In Excel, YEARFRAC is similar
 }
 \author{
-Jason P. Becker from package eeptools (sligthly modified by Jerry)
+Jason P. Becker from package eeptools (slightly modified by Jerry)
 }

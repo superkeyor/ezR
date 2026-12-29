@@ -2,31 +2,33 @@
 % Please edit documentation in R/frame.R
 \name{ez.dropna}
 \alias{ez.dropna}
-\title{keep rows that have a certain number (range) of NAs anywhere/somewhere and delete others}
+\title{delete rows with missing values, or the missing values of a vector}
 \usage{
 ez.dropna(x, col = NULL, n = 0, reindex = TRUE, print2scr = TRUE)
 }
 \arguments{
-\item{x}{a data frame, or a vector}
+\item{x}{a data frame or a vector. For a vector, col, n and reindex are ignored}
 
-\item{col}{internally evaluated by eval('dplyr::select()'), restrict to the columns where you would like to search for NA; eg, 3, c(3), 2:5, "place", c("place","age")
-\cr default is NULL, search for all columns.}
+\item{col}{the columns to look in for missing values, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
-\item{n}{integer or vector, 0, c(3,5), number/range of NAs allowed.
-\cr If a number, the exact number of NAs kept
-\cr Range includes both ends 3<=n<=5
-\cr Range could be -Inf, Inf}
+\item{n}{how many missing values a row may have to be kept: 0=none, 2=exactly 2, c(3,5)=from 3 to 5, c(-Inf,2)=up to 2}
 
-\item{reindex}{whether to keep original row index or reindex
-\cr eg, original row.names() is 1, 2, 3, then drop row 2
-\cr if not reindex, new index is 1, 3
-\cr if reindex, new index is 1, 2}
+\item{reindex}{TRUE numbers the rows again from 1, FALSE keeps the row names}
 
-\item{print2scr}{T/F. if T, print out rows containing NAs dropped (In: -> Out: )}
+\item{print2scr}{print how many rows or values are deleted}
 }
 \value{
-a new df with rows that have NA(s) removed, or a new vector/factor without NAs
+a new data frame (invisibly) or vector
 }
 \description{
-could also accept a vector/factor as input, if so, then col,n,reindex ignored (factor->char->factor)
+delete rows with missing values, or the missing values of a vector
+}
+\examples{
+ez.dropna(c(1,NA,3))
+d = ez.dropna(airquality)              # only complete rows
+d = ez.dropna(airquality, 'Ozone')     # only rows with Ozone
+d = ez.dropna(airquality, n=c(0,1))    # rows with at most one missing value
+}
+\seealso{
+\code{\link{ez.colrm}} for columns with missing values
 }

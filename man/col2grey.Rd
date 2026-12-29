@@ -3,32 +3,28 @@
 \name{col2grey}
 \alias{col2grey}
 \alias{col2gray}
-\title{convert colors to grey/grayscale so that you can see how your plot will look after photocopying or printing to a non-color printer}
+\title{convert colors to grey, to see how a plot looks when it is printed in black and white}
 \usage{
 col2grey(color)
 
 col2gray(color)
 }
 \arguments{
-\item{color}{vector of any of the three kind of R colors, i.e., either a color name (an element of colors()), a hexadecimal string of the form "#rrggbb" or "#rrggbbaa" (see rgb), or an integer i meaning palette()[i]. Non-string values are coerced to integer.}
+\item{color}{a vector of colors: names, #hex, or numbers in palette()}
 }
 \value{
-A vector of colors (greys) corresponding to the input colors.
+a vector of greys
 }
 \description{
-convert colors to grey/grayscale so that you can see how your plot will look after photocopying or printing to a non-color printer
+convert colors to grey, to see how a plot looks when it is printed in black and white
 }
 \note{
-Converts colors to greyscale using the formula grey = 0.3*red + 0.59*green + 0.11*blue. This allows you to see how your color plot will approximately look when printed on a non-color printer or photocopied.
+grey = 0.3*red + 0.59*green + 0.11*blue
 }
 \examples{
-par(mfcol=c(2,2))
-tmp <- 1:3
-names(tmp) <- c('red','green','blue')
-
-barplot(tmp, col=c('red','green','blue'))
-barplot(tmp, col=ColToGrey(c('red','green','blue')))
-
-barplot(tmp, col=c('red','#008100','#3636ff'))
-barplot(tmp, col=ColToGrey(c('red','#008100','#3636ff')))
+col2grey(c('red','green','blue'))
+par(mfcol=c(1,2))
+barplot(1:3, col=c('red','green','blue'))
+barplot(1:3, col=col2grey(c('red','green','blue')))
+par(mfcol=c(1,1))
 }

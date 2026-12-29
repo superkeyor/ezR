@@ -2,18 +2,25 @@
 % Please edit documentation in R/os.R
 \name{ez.warn}
 \alias{ez.warn}
-\title{get/set warn error mode}
+\title{turn warnings into errors, or back, to find where a warning comes from}
 \usage{
 ez.warn(mode = NULL, print2scr = TRUE)
 }
 \arguments{
-\item{mode}{1/0/NULL. if 1/0, set mode; if NULL, get mode, wrapper of getOption('warn')}
+\item{mode}{1=on, 0=off, NULL=show the current mode}
 
-\item{print2scr}{print what is done}
+\item{print2scr}{print the mode}
 }
 \value{
-invisible 1/0/NULL (corresponding to old--if set, or current--if get, status on/off/Not set)
+the mode before the change, or the current one for mode=NULL, invisibly: 1=on, 0=off
 }
 \description{
-get/set warn error mode
+turn warnings into errors, or back, to find where a warning comes from
+}
+\details{
+Sets the option 'warn': 2 (each warning is an error) for on, and 1 (warnings are shown at once) for off.
+}
+\examples{
+ez.warn(1)
+ez.warn(0)
 }

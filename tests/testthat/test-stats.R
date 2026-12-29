@@ -23,17 +23,19 @@ test_cases(list(
     tables = function() list(printed(ez.table(cars2(),"cyl","am")), printed(ez.table(mtcars$cyl,mtcars$am)), printed(ez.table2(mtcars,cyl,am,dnn=c("cyl","am"))), printed(ez.table2(mtcars$cyl,mtcars$am))),
     maxnp = function() {d = airquality; on_device(ez.maxnp(d,"Temp",text.size=8))},
     dprime = function() list(ez.dprime(10,3,5,12), ez.dprime(c(10,8),c(3,4),c(5,7),c(12,11)), ez.dprime(10,3,5,12,adjusted=FALSE)),
-    effect_size = function() list(printed(r1 <- ez.es.t.independent.msn(10,2,20,8,2.5,22)), r1, printed(r2 <- ez.es.t.independent.tn(2.1,20,22)), r2, printed(r3 <- ez.es.t.paired.tnr(2.1,20,.5)), r3, printed(r4 <- ez.es.t.paired.m12s12r(1,2,.5)), r4, printed(r5 <- ez.es.t.paired.msr(10,2,9,2.2,.6)), r5),
+    effect_size = function() list(printed(r1 <- ez.es.t(m1=10,s1=2,n1=20,m2=8,s2=2.5,n2=22)), r1, printed(r2 <- ez.es.t(t=2.1,n1=20,n2=22)), r2, printed(r3 <- ez.es.t(t=2.1,n=20,r=.5)), r3, printed(r4 <- ez.es.t(m12=1,s12=2,r=.5)), r4, printed(r5 <- ez.es.t(m1=10,s1=2,m2=9,s2=2.2,r=.6)), r5),
     boxcox = function() list(printed(r <- on_device(ez.boxcox(mtcars$mpg))), r, printed(r2 <- ez.boxcox(c(-1,mtcars$mpg),plot=FALSE)), signif(r2,3), ez.boxcox(mtcars$hp,plot=FALSE,print2scr=FALSE,method="modified.tukey",precise="raw")),
     corrmatrix = function() ez.corrmatrix(mtcars[1:4], path=NULL)
 ))
 
 test_that("setdiff2 is what only the second has", expect_equal(setdiff2(data.frame(a=1:2), data.frame(a=2:4))$a, 3:4))
 
-test_that("ez.xl opens the data in a workbook", {
+test_that("ez.vx opens only the data, or also an overview", {
     data = NULL; local_mocked_bindings(ez.open=function(f) data <<- openxlsx::read.xlsx(f), ez.sleep=function(...) NULL)
-    ez.xl(labelled_df(), debug=TRUE); expect_equal(data$sex, c("male","female","female","male",NA)); expect_equal(data$score, c(10.5,20,30,40,50))
-    data = NULL; ez.xl(labelled_df(), debug=FALSE); expect_null(data)
+    ez.vx(labelled_df(), debug=TRUE, overview=FALSE); expect_equal(data$sex, c("male","female","female","male",NA)); expect_equal(data$score, c(10.5,20,30,40,50))
+    data = NULL; ez.vx(labelled_df(), debug=FALSE, overview=FALSE); expect_null(data)
+    f = tempfile(fileext=".xlsx"); on.exit(unlink(f)); sheets = function(...) {r = ez.vx(labelled_df(), path=f, ...); expect_equal(names(r), c(openxlsx::getSheetNames(f),"pth")); r}
+    expect_named(sheets(), c("row","col","dat","pth")); expect_equal(sheets()$dat, labelled_df()); expect_named(sheets(overview=FALSE), c("dat","pth")); expect_equal(sheets(overview=FALSE, label=FALSE)$dat, labelled_df())
 })
 
 titles_xml = function(titles) {x = tempfile(fileext=".xml"); writeLines(c("<r>",sprintf("<title>%s</title>",titles),"</r>"), x); x}

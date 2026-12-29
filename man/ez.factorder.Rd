@@ -2,30 +2,39 @@
 % Please edit documentation in R/frame-recode.R
 \name{ez.factorder}
 \alias{ez.factorder}
-\title{change factor level order in a df}
+\title{change the order of the levels of a factor, eg, for a plot}
 \usage{
 ez.factorder(x, col, ord = NULL, print2scr = FALSE)
 }
 \arguments{
-\item{x}{data frame or vector, factor or non-factor}
+\item{x}{a data frame or a vector. What is not a factor becomes one}
 
-\item{col}{a single column name, quoted string, ignored when x is not a data frame}
+\item{col}{name of one column. If x is a vector, the second argument is ord}
 
-\item{ord}{"az","za"--alphabetic;
-\cr "as"--as is, appearance;
-\cr c("small","medium","large")--specified level order
-\cr "col2"    --another column in az    (ignored if x is not a data frame)
-\cr "col2:az" --another column in az    (ignored if x is not a data frame)
-\cr "col2:za" --another column in za    (ignored if x is not a data frame)}
+\item{ord}{the new order:
+\cr "az", "za": alphabetical, or the reverse
+\cr "as": as the values appear in the data
+\cr c("small","medium","large"): this order. It can have levels that are not in the data. A level that is not named becomes NA,
+but it is an error if there is also a name that is not in the data, probably a typo
+\cr "col2", "col2:az" or "col2:za": the order of another column of the data frame}
 
 \item{print2scr}{print what is done}
 }
 \value{
-a new df, factor (non-factor->factor)
+a new data frame or factor
 }
 \description{
-does not change factor label; only changes the order of printing out
+change the order of the levels of a factor, eg, for a plot
 }
-\note{
-if x df, pass (x,col,ord);  if x not df, pass (x,ord), or (x,ord=)
+\details{
+Only the order of the levels changes, not the values. The variable label and value labels are kept.
+}
+\examples{
+levels(ez.factorder(iris$Species, "za"))
+levels(ez.factorder(iris$Species, c("virginica","setosa","versicolor")))
+d = ez.factorder(iris, "Species", "Sepal.Width:za")
+levels(d$Species)
+}
+\seealso{
+\code{\link{ez.factorname}}, \code{\link{ez.factordrop}}
 }

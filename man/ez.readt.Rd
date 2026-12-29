@@ -2,39 +2,49 @@
 % Please edit documentation in R/io.R
 \name{ez.readt}
 \alias{ez.readt}
-\title{read csv table, wrapper of \code{\link{read.csv}}}
+\title{read a csv file or other text file, wrapper of \code{\link{read.csv}}}
 \usage{
-ez.readt(path, ..., skip.rows = NULL, tolower = FALSE, makenames = TRUE)
+ez.readt(
+  path,
+  ...,
+  skip.rows = NULL,
+  tolower = FALSE,
+  makenames = TRUE,
+  blanks.as.na = TRUE,
+  na.strings = c("", ".", "NA")
+)
 }
 \arguments{
 \item{path}{path of the file}
 
-\item{...}{more useful parameters from \code{\link{read.table}} \code{\link{read.csv}}, eg. strip.white, blank.lines.skip, na.strings, stringsAsFactors}
+\item{...}{passed to \code{\link{read.csv}}, eg, header=FALSE, sep="\\t", stringsAsFactors=TRUE, fileEncoding}
 
-\item{skip.rows}{rows to skip (1 based) before read in, eg 1:3, if negative,eg, -3:-5, counting from the last line}
+\item{skip.rows}{lines to leave out, eg, 1:3 for the first three. Negative numbers count from the end: -1 is the last line}
 
 \item{tolower}{whether to convert all column names to lower case}
 
-\item{makenames}{if F, keep as is. if T, call make.names(unique=TRUE,allow_=TRUE) _ kept, The character "X" is prepended if necessary. All invalid characters are translated to "." .1 .2 etc appended for uniqueness}
+\item{makenames}{TRUE makes the column names valid and unique: other characters become ".", an "X" goes before a number, a second "a" becomes "a.1".
+With FALSE, also pass check.names=FALSE to keep the names as they are in the file}
+
+\item{blanks.as.na}{whether text that is one of na.strings becomes NA. With FALSE, only NA does}
+
+\item{na.strings}{the text that becomes NA, case sensitive. A column of numbers with "." for missing values becomes numeric}
 }
 \value{
 a data frame
 }
 \description{
-read csv table/text, wrapper of \code{\link{read.csv}}
+read a csv file or other text file, wrapper of \code{\link{read.csv}}
+}
+\details{
+Spaces at the start and end of text are removed, as in \code{\link{ez.readx}}.
 }
 \examples{
-read.table(file, header = FALSE, sep = "",
-           dec = ".", numerals = c("allow.loss", "warn.loss", "no.loss"),
-           row.names, col.names, as.is = !stringsAsFactors,
-           na.strings = "NA", colClasses = NA, nrows = -1,
-           skip = 0, check.names = TRUE, fill = !blank.lines.skip,
-           strip.white = FALSE, blank.lines.skip = TRUE,
-           comment.char = "#",
-           allowEscapes = FALSE, flush = FALSE,
-           stringsAsFactors = default.stringsAsFactors(),
-           fileEncoding = "", encoding = "unknown", text, skipNul = FALSE)
-
-read.csv(file, header = TRUE, sep = ",",
-         dec = ".", fill = TRUE, comment.char = "", ...)
+file = tempfile(fileext=".csv")
+ez.savet(iris, file)
+d = ez.readt(file)
+d = ez.readt(file, skip.rows=c(2,-1))    # without the first and the last row of data
+}
+\seealso{
+\code{\link{ez.savet}}, \code{\link{ez.readx}} for Excel
 }

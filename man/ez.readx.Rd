@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.readx}
 \alias{ez.readx}
-\title{read an xlsx file, wrapper of \code{\link[openxlsx]{read.xlsx}}}
+\title{read a sheet of an Excel file (xlsx), wrapper of \code{\link[openxlsx]{read.xlsx}}}
 \usage{
 ez.readx(
   path,
@@ -19,31 +19,38 @@ ez.readx(
 \arguments{
 \item{path}{path of the file}
 
-\item{sheet}{The name or index of the sheet to read data from.}
+\item{sheet}{name or number of the sheet}
 
 \item{tolower}{whether to convert all column names to lower case}
 
-\item{stringsAsFactors}{T/F}
+\item{stringsAsFactors}{whether text becomes a factor. This includes numbers that are stored as text in Excel}
 
-\item{blanks.as.na}{T/F, converts factor or character vector elements to NA if matching na.strings}
+\item{blanks.as.na}{whether text that is one of na.strings becomes NA}
 
-\item{na.strings}{only applicable if blanks.as.na=TRUE. e.g., c('','.','NA','na','N/A','n/a','NaN','nan')}
+\item{na.strings}{the text that becomes NA, case sensitive, eg, c('','.','NA','na','N/A','n/a','NaN','nan')}
 
-\item{makenames}{if F, keep as is. if T, call make.names(unique=TRUE,allow_=TRUE) _ kept, The character "X" is prepended if necessary. All invalid characters are translated to "." .1 .2 etc appended for uniqueness}
+\item{makenames}{TRUE makes the column names valid and unique: other characters become ".", an "X" goes before a number, a second "a" becomes "a.1".
+FALSE keeps them as they are}
 
-\item{detectDates}{If TRUE, attempt to recognise dates and perform conversion.}
+\item{detectDates}{whether to recognize dates. Otherwise they are numbers, see \code{\link{ez.date}}}
 
-\item{...}{passed to \code{\link[openxlsx]{read.xlsx}}}
+\item{...}{passed to \code{\link[openxlsx]{read.xlsx}}, eg, startRow, colNames=FALSE, rows, cols}
 }
 \value{
-when stringsAsFactors=T, in the returned data frame, string to factor
-\cr number stored as text in excel (->string) -> factor
+a data frame
 }
 \description{
-uses openxlsx package which does not require java and is much faster, but has a slightly different interface/parameters from xlsx package. internally trim (leading and trailing) string spaces
+read a sheet of an Excel file (xlsx), wrapper of \code{\link[openxlsx]{read.xlsx}}
+}
+\details{
+Spaces at the start and end of text are removed.
 }
 \examples{
-read.xlsx(xlsxFile, sheet = 1, startRow = 1, colNames = TRUE,
-         rowNames = FALSE, detectDates = FALSE, skipEmptyRows = TRUE,
-         rows = NULL, cols = NULL, check.names = FALSE, namedRegion = NULL)
+file = tempfile(fileext=".xlsx")
+ez.savex(iris, file)
+d = ez.readx(file)
+d = ez.readx(file, sheet="Sheet1", cols=1:2)
+}
+\seealso{
+\code{\link{ez.readxlist}} for all sheets, \code{\link{ez.savex}}
 }

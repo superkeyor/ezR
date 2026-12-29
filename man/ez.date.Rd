@@ -2,29 +2,33 @@
 % Please edit documentation in R/basic-date.R
 \name{ez.date}
 \alias{ez.date}
-\title{convert to date}
+\title{convert text, or numbers from Excel, SPSS, Matlab etc, to dates}
 \usage{
-ez.date(x, ori = "Excel", format = "\%m/\%d/\%Y", ...)
+ez.date(x, origin = "Excel", format = "\%m/\%d/\%Y", ...)
 }
 \arguments{
-\item{x}{a vector of char or num.
-\cr a string factor treated as char (ie, using param format), a num factor cannot be processed}
+\item{x}{text, a factor with text, or numbers. A factor with numbers as levels is treated as text.
+A date does not change, and a date with time (POSIXct) loses its time}
 
-\item{ori}{one of 'Excel', 'Matlab', 'R', 'SPSS', 'Javascript'. Ignored when x is character}
+\item{origin}{the program that the numbers come from: 'Excel', 'Matlab', 'R', 'SPSS' or 'Javascript'. Ignored for text.
+Each program counts from another day: 45000 is 2023-03-15 in Excel, but 2093-03-16 in R}
 
-\item{format}{specify in date format. Ignored when x is numeric. See examples (cannot have percentage sign here for documentation)}
+\item{format}{how the date is written in the text, see examples. Ignored for numbers}
 
 \item{...}{passed to \code{\link{as.Date}}}
 }
 \value{
-a vector
+a vector of class Date. Text that does not fit the format becomes NA
 }
 \description{
-convert to date with friendly ori (no need to remember exact origin date)
+convert text, or numbers from Excel, SPSS, Matlab etc, to dates
 }
 \examples{
-# format one of c("\%d/\%m/\%Y", "\%d-\%m-\%Y", "\%Y/\%m/\%d", "\%m/\%d/\%Y", "\%Y-\%m-\%d"). \%y for two year digits
+ez.date(44197)                            # "2021-01-01", from Excel
+ez.date("10/11/2012")                     # "2012-10-11", month first
+ez.date("11.10.12", format="\%d.\%m.\%y")    # \%y for a year with two digits
+# other formats: "\%d/\%m/\%Y", "\%d-\%m-\%Y", "\%Y/\%m/\%d", "\%Y-\%m-\%d"
 }
 \seealso{
-\code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}} \code{\link{ez.time}}
+\code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 }

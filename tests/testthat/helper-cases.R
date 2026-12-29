@@ -68,8 +68,8 @@ lat = function(p) {
 
 labelled_df = function() {
     df = data.frame(sex=c(1,2,2,1,NA), score=c(10.5,20,30,40,50), grp=factor(c("a","b","b","c","a")))
-    df$sex = ez.setlabels(df$sex, c("male"=1,"female"=2))
-    df$sex = ez.setlabel(df$sex, "Sex of person")
+    df$sex = ez.label.val(df$sex, c("male"=1,"female"=2))
+    df$sex = ez.label.var(df$sex, "Sex of person")
     df
 }
 cars2 = function() {df = mtcars; df$cyl = factor(df$cyl); df$am = factor(df$am, labels=c("auto","manual")); df$gear = factor(df$gear); df}
@@ -80,7 +80,7 @@ p_apa_grid = function(pe) {
     lapply(seq_len(nrow(g)), function(i) unname(ez.p.apa(ps, prefix=g$prefix[i], pe=pe, digits=g$digits[i])))
 }
 # not exported helpers used above under a safe name
-ez.factorlevel_safe = function(x) ez.factorelevel(x)
+ez.factorlevel_safe = function(x) ez.factordrop(x)
 # ez.savet normalizes the path, which has to exist on some systems
 ez.savet_new = function(x, f) {file.create(f); ez.savet(x, f)}
 

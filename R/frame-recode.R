@@ -1,90 +1,101 @@
 # conversion between label, factor, value and character; recoding and replacing
 
-#' factor 2 char
-#' @description convert a column of factor type (or all factor columns) in a data frame into character type as.character(). Check with is.factor(). If not is.factor(), remain untouched.
-#' @details Both value and variable label attributes will be kept when converting variables to characters.
-#' @param x a data frame or a vector/col
-#' @param col internally evaluated by eval('dplyr::select()')
-#' \cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only.
-#' \cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all possible factor cols in x
-#' \cr        if x is not a data frame, col is ignored
-#' @return a character vector or a data frame with changed col(s)
-#' @note ez.2char only coverts factor, ez.str coverts all types, both use as.character
+#' convert factors to text, a vector or columns of a data frame
+#' @details The variable label and value labels are kept. What is not a factor does not change.
+#' @param x a data frame or a vector
+#' @param col the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all factor columns
+#' @return a character vector or a data frame with changed columns
+#' @note \code{\link{ez.str}} converts all types, ez.2char only factors
+#' @examples
+#' ez.2char(factor(c("b","a")))
 #' @seealso \code{\link{ez.str}}
 #' @family data transformation functions
 #' @export
 ez.2char = function(x, col=NULL){
     .each.col(x, col, function(e) {
         if (!is.factor(e)) return(e)
-        result = ez.labels.set(as.character(e), ez.flipflop(ez.labels.get(e)), force.labels=TRUE)
-        ez.label.set(result, ez.label.get(e))
+        .put.labels(as.character(e), .value.labels(e), ez.label.var(e))
     })
 }
 
-#' e=e, f=f, g/h/i->i, j=j, k=k
-#' @description number ef[(0/1)]|   \{attr number g(0/1) / factor attr number h[0/1]\}-->factor char i[girl/boy]   |char jk[(girl/boy)]
-#' @details Variable label will be kept, but value labels will be removed to avoid confusion after converting to factor.
-#' \cr wrapper of \code{\link[sjlabelled]{as_label}}
-#' @param x a data frame or a vector
-#' @param col internally evaluated by eval('dplyr::select()')
-#' \cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only
-#' \cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all possible cols in x
-#' \cr        if x is not a data frame, col is ignored
-#' @param add.non.labelled  logical, if TRUE, values without associated value label (ie, more values than "labels", hence not all values are labelled.) will also be converted to labels (as is). If FALSE, non-labelled values are converted to NA
-#' @param drop.na (jerry: do not use) if TRUE, all types of missing value codes are converted (is_na attr) into NA before x is converted as factor. If FALSE, ignore is_na attr, missing values will be left as their original codes.
-#' @param prefix Logical, if \code{TRUE}, the value labels used as factor levels
-#'          will be prefixed with their associated values.
-#' @param ... passed to \code{\link[sjlabelled]{as_label}}
-#' @return a factor with string as its levels or a data frame with changed col(s)
-#' @note See also \code{\link{ez.factorname}}
-#' @examples
-#' e=c(1,2); f=factor(1:2)
-#' g=c(0,0,1,1,1,0); attr(g,'value.labels') <- c(boy=1,girl=0)
-#' h=factor(c(0,0,1,1,1,0)); attr(h,'labels') <- c(boy=1,girl=0)
-#' i=factor(c('girl','girl','boy','boy','boy','girl'))
-#' j=c('x','y'); k=factor(c('x','y'))
+#' replace codes with their value labels, eg, 0 and 1 with girl and boy
+#' @details The result is a factor whose levels are the labels. A factor without value labels, or numbers and text without them, do not change.
+#' \cr The variable label is kept. The value labels are removed, because they are now the values.
+#' \cr The levels are in the order of the codes, or in the order of the levels of a factor if this was changed. Labels of codes that
+#' are not in the data are levels too.
 #'
-#' # ez.2label: e=e, f=f, g/h/i->i, j=j, k=k
-#' # ez.2value: e=e, f(0,1)<-f[1,2], g<-g/h/i/j/k
-#' # ez.2factor: ef->f, g/h->h, i=i, factor[x,y,z]<j/k
+#' \tabular{llll}{
+#'   x \tab ez.2label \tab ez.2factor \tab ez.2value \cr
+#'   1, 2 \tab no change \tab factor 1, 2 \tab no change \cr
+#'   factor 1, 2 \tab no change \tab no change \tab 1, 2 \cr
+#'   0, 1 with labels girl, boy \tab factor girl, boy \tab factor 0, 1 with labels \tab no change \cr
+#'   factor 0, 1 with labels girl, boy \tab factor girl, boy \tab no change \tab 0, 1 with labels \cr
+#'   factor boy, girl \tab no change \tab no change \tab 0, 1 with labels boy, girl \cr
+#'   text "x", "y" \tab no change \tab factor x, y \tab 0, 1 with labels x, y \cr
+#' }
+#' @param x a data frame or a vector
+#' @param col the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns
+#' @param add.non.labelled what happens to values without a label, if others have one: TRUE keeps them as they are, FALSE makes them NA
+#' @param drop.na (jerry: do not use) TRUE turns user-defined missing values of SPSS into NA before, FALSE keeps their codes
+#' @param prefix TRUE puts the code before the label, eg, "[1] boy"
+#' @param print2scr print a message if there are no value labels at all, so that nothing changed
+#' @return a factor or a data frame with changed columns
+#' @examples
+#' x = c(0,0,1,1); attr(x,'labels') = c(girl=0, boy=1)
+#' ez.2label(x)     # girl girl boy boy
+#' ez.2factor(x)    # 0 0 1 1, a factor
+#' ez.2value(ez.2label(x))
+#' @seealso \code{\link{ez.label.val}} to set the labels, \code{\link{ez.2factor}}, \code{\link{ez.2value}}, \code{\link{ez.factorname}}
 #' @family data transformation functions
 #' @export
-ez.2label = function(x, col=NULL, add.non.labelled=TRUE, drop.na=FALSE, prefix=FALSE, ...){
-    .each.col(x, col, function(e) {
-        sjlabelled::as_label(.haven.labels(ez.factorelevel(e)), add.non.labelled=add.non.labelled, drop.na=drop.na, prefix=prefix, ...)
+ez.2label = function(x, col=NULL, add.non.labelled=TRUE, drop.na=FALSE, prefix=FALSE, print2scr=TRUE){
+    found = FALSE
+    result = .each.col(x, col, function(e) {
+        e = .haven.labels(ez.factordrop(e)); labs = .value.labels(e)
+        if (is.null(labs)) return(e)
+        found <<- TRUE
+        if (drop.na) e = haven::zap_missing(e)
+        codes = .codes(e, labs)
+        # a factor can have its own order
+        if (is.factor(e) && is.unsorted(match(levels(e),codes))) codes = unique(c(levels(e),codes))
+        if (!add.non.labelled) codes = codes[codes %in% labs]
+        text = .code2label(codes, labs)
+        if (prefix) text = paste0('[',codes,'] ',text)
+        # two codes can have the same label
+        .put.labels(factor(text[match(as.character(e),codes)], unique(text), ordered=is.ordered(e)), NULL, ez.label.var(e))
     })
+    # where they were lost cannot be known here, only that there are none
+    if (print2scr && !found) ez.pprint('ez.2label: no value labels found, nothing changed. If there were some before, see ?ez.label.copy')
+    result
 }
 
-#' ef->f, g/h->h, i=i, factor[x,y,z]<j/k
-#' @description number e->f[(0/1)]|   attr number g(0/1)-->factor attr number h[0/1]   |factor char i[girl/boy]   |char j->k[(girl/boy)]
-#' @details Variable label will be kept. wrapper of \code{\link[sjlabelled]{as_factor}}
-#' @param x a data frame or a vector/col
-#' @param col internally evaluated by eval('dplyr::select()')
-#' \cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only
-#' \cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all possible cols in x
-#' \cr        if x is not a data frame, col is ignored
-#' @param add.non.labelled    Logical, if TRUE, non-labelled values also get value labels.
-#' @param drop.na Logical, if TRUE, all types of missing value codes are converted into NA before x is converted as factor. If FALSE, missing values will be left as their original codes.
-#' @param ref.lvl Numeric, specifies the reference level for the new factor. Use this parameter if a different factor level than the lowest value should be used as reference level. If NULL, lowest value will become the reference level. The codes do not change, only the order of the levels.
+#' convert numbers or text to a factor, and keep codes as levels
+#' @details Unlike \code{\link{ez.2label}}, codes with value labels stay codes. There is a table of what each of these functions does.
+#' \cr The variable label and value labels are kept.
+#' @param x a data frame or a vector
+#' @param col the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns
+#' @param add.non.labelled TRUE gives also values without a label one
+#' @param drop.na TRUE turns user-defined missing values of SPSS into NA before, FALSE keeps their codes
+#' @param ref.lvl the level that becomes the first one, eg, as the reference group in a regression. NULL=the lowest value. The codes do not change, only the order of the levels
 #' @param ... not used
-#' @return a factor with number as its levels or a data frame with changed col(s)
+#' @return a factor or a data frame with changed columns
 #' @examples
-#' e=c(1,2); f=factor(1:2)
-#' g=c(0,0,1,1,1,0); attr(g,'value.labels') <- c(boy=1,girl=0)
-#' h=factor(c(0,0,1,1,1,0)); attr(h,'labels') <- c(boy=1,girl=0)
-#' i=factor(c('girl','girl','boy','boy','boy','girl'))
-#' j=c('x','y'); k=factor(c('x','y'))
-#'
-#' # ez.2label: e=e, f=f, g/h/i->i, j=j, k=k
-#' # ez.2value: e=e, f(0,1)<-f[1,2], g<-g/h/i/j/k
-#' # ez.2factor: ef->f, g/h->h, i=i, factor[x,y,z]<j/k
+#' ez.2factor(c(1,2,2))
+#' ez.2factor(c(1,2,2), ref.lvl=2)    # levels 2, 1
+#' x = c(0,0,1,1); attr(x,'labels') = c(girl=0, boy=1)
+#' ez.2factor(x)                      # levels 0, 1, with the labels as attribute
+#' @seealso \code{\link{ez.2label}}, \code{\link{ez.2value}}
 #' @family data transformation functions
 #' @export
 ez.2factor = function(x, col=NULL, add.non.labelled=TRUE, drop.na=FALSE, ref.lvl=NULL, ...){
     .each.col(x, col, function(e) {
-        e = .haven.labels(ez.factorelevel(e))
+        e = .haven.labels(ez.factordrop(e))
         if (drop.na) e = haven::zap_missing(e)
-        e = sjlabelled::as_factor(e, add.non.labelled=add.non.labelled)
+        if (!is.factor(e)) {
+            labs = .value.labels(e); lab = ez.label.var(e)
+            if (add.non.labelled && !is.null(labs)) {codes = .codes(e,labs); labs = stats::setNames(codes, .code2label(codes,labs))}
+            e = .put.labels(factor(e,exclude=c(NA,"NaN")), labs, lab)
+        }
         # only the order of the levels changes, not the codes
         if (!is.null(ref.lvl)) {
             labs = attr(e,'labels',exact=TRUE); lab = attr(e,'label',exact=TRUE)
@@ -95,76 +106,64 @@ ez.2factor = function(x, col=NULL, add.non.labelled=TRUE, drop.na=FALSE, ref.lvl
     })
 }
 
-#' e=e, f(0,1)<-f[1,2], g<-g/h/i/j/k
-#' @description number e<-f[(0/1)]|   attr number g(0/1)<--factor attr number h[0/1] / factor char i[girl/boy] / char j/k[(girl/boy)]
-#' @details Variable label will be kept. opposite of \code{\link{ez.2factor}}, \code{\link{ez.2label}}  wrapper of \code{\link[sjlabelled]{as_numeric}}
-#' @param x a data frame or a vector/col
-#' @param col internally evaluated by eval('dplyr::select()')
-#' \cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only
-#' \cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all possible cols in x
-#' \cr        if x is not a data frame, col is ignored
-#' @param start.at starting index, i.e. the lowest numeric value of the variable's value range.
-#' \cr If NULL, the lowest value of the returned numeric variable corresponds to the lowest factor level (if factor is numeric, eg, factor(1:2)->c(1,2))
-#' \cr or to 1 (if factor levels are not numeric, factor(c('girl','boy'))->c(2,1)).
+#' convert a factor or text to numbers: codes stay the same, words become 0, 1, 2 etc
+#' @details There is a table of what each of these functions does in \code{\link{ez.2label}}.
+#' \cr The variable label is kept, and the old levels (or their value labels) become value labels. Numbers do not change.
+#' @param x a data frame or a vector
+#' @param col the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns
+#' @param start.at the lowest number of the result.
+#' \cr NULL (default): levels that are all numbers stay these numbers: factor(1:2) becomes 1, 2.
+#' Otherwise the levels count from 0: factor(c('girl','boy')) becomes 1, 0 (alphabetical order), like the coding of lm()
+#' \cr 0: all start at 0, and numbers keep their distances: factor(c(1,2,4)) becomes 0, 1, 3
 #' \cr
-#' \cr Attention: ez.2value(c('','2','1'),start.at = NULL) -> c(1,3,2),  ez.2value(c('','2','1'),start.at = 0) -> c(0,2,1)
-#' \cr
-#' \cr To keep consistent with other R functions (eg, lm which converts numeric/non-numeric factor to values starting from 0), set start.at=0 in ez.2value(), then factor(1:2)->c(0,1), factor(c('girl','boy'))->c(1,0)
-#' \cr in lm() the coding (0,1) vs.(1,2) does not affect slope, but changes intercept (but a coding from 1,2->1,3 would change slope--interval difference matters)
-#' @param keep.labels keep the value labels
-#' @param ... passed to \code{\link[sjlabelled]{as_numeric}}
-#' @return a numeric variable or a data frame with changed col(s)
-#' \cr if x is a factor with normal chars, will be converted to 1 2 3 etc, see the example
-#' \cr if x, however, is a factor with chars of numbers ez.2value(c("2","4","6.3"),start.at=NULL), will be converted to (2 4 6.3) etc, see the example
+#' \cr In lm(), coding a variable as 0, 1 or as 1, 2 gives the same slope, but another intercept. The slope changes if the distance does, eg, from 1, 2 to 1, 3
+#' @param keep.labels keep the old levels as value labels
+#' @return numbers or a data frame with changed columns
 #' @examples
-#' e=c(1,2); f=factor(1:2)
-#' g=c(0,0,1,1,1,0); attr(g,'value.labels') <- c(boy=1,girl=0)
-#' h=factor(c(0,0,1,1,1,0)); attr(h,'labels') <- c(boy=1,girl=0)
-#' i=factor(c('girl','girl','boy','boy','boy','girl'))
-#' j=c('x','y'); k=factor(c('x','y'))
-#'
-#' # ez.2label: e=e, f=f, g/h/i->i, j=j, k=k
-#' # ez.2value: e=e, f(0,1)<-f[1,2], g<-g/h/i/j/k
-#' # ez.2factor: ef->f, g/h->h, i=i, factor[x,y,z]<j/k
-#'
-#' ez.2value(c('','2','1'),start.at = NULL) # -> c(1,3,2)
-#' ez.2value(c('','2','1'),start.at = 0) # -> c(0,2,1)
-#' ez.num(c('','2','1')) # -> c(NA,2,1)
-#' ez.2value(c("2","4","6.3"),start.at=NULL)  # -> (2.0 4.0 6.3)
-#' ez.2value(factor(c("2","4","7.3")),start.at=0)  # -> (0.0 2.0 5.3)
-#' # for consistent and easy convertion, consider to use ez.num(c("2","4","7.3")), ez.num(factor(c("2","4","7.3")), force=T) in this case
-#' @seealso \code{\link{ez.num}}
+#' ez.2value(factor(c('girl','boy')))                # 1 0
+#' ez.2value(factor(c("2","4","7.3")))               # 2.0 4.0 7.3
+#' ez.2value(factor(c("2","4","7.3")), start.at=0)   # 0.0 2.0 5.3
+#' # empty text is a value like any other, for ez.num it is missing
+#' ez.2value(c('','2','1'))                          # 0 2 1
+#' ez.num(c('','2','1'))                             # NA 2 1
+#' @seealso \code{\link{ez.num}}, \code{\link{ez.2factor}}, \code{\link{ez.2label}}
 #' @family data transformation functions
 #' @export
-ez.2value = function(x, col=NULL, start.at=0, keep.labels=TRUE, ...){
+ez.2value = function(x, col=NULL, start.at=NULL, keep.labels=TRUE){
     .each.col(x, col, function(e) {
-        e = .haven.labels(ez.factorelevel(e))
-        result = sjlabelled::as_numeric(e, start.at=start.at, keep.labels=keep.labels, ...)
-        # labels of text values: sjlabelled names the new codes by the old values
-        labs = attr(e,'labels',exact=TRUE); new = names(attr(result,'labels',exact=TRUE))
-        if (is.character(labs) && !is.null(new)) names(attr(result,'labels')) = ifelse(new %in% labs, names(labs)[match(new,labs)], new)
-        # numbers as text ("3","10"): sjlabelled puts the names in the order of the levels, but the codes in the order of the numbers
-        if (keep.labels && (is.factor(e) || is.character(e)) && !all(is.na(e)) && !anyNA(suppressWarnings(as.numeric(as.character(e[!is.na(e)]))))) {
-            codes = sort(unique(as.vector(result))); old = as.character(e)[match(codes,as.vector(result))]
-            attr(result,'labels') = stats::setNames(codes, ifelse(old %in% labs, names(labs)[match(old,labs)], old))
-        }
-        result
+        e = .haven.labels(ez.factordrop(e))
+        if (is.numeric(e)) return(e)
+        shift = function(numbers) if (is.null(start.at) || all(is.na(numbers))) numbers else numbers - min(numbers,na.rm=TRUE) + start.at
+        # TRUE/FALSE, dates
+        if (!is.factor(e) && !is.character(e)) return(shift(as.numeric(e)))
+        labs = .value.labels(e); lab = ez.label.var(e)
+        e = as.factor(e)
+        values = suppressWarnings(as.numeric(levels(e)))
+        values = shift(if (anyNA(values)) seq_along(values)-1 else values)
+        result = values[as.integer(e)]
+        if (!keep.labels) return(result)
+        .put.labels(result, stats::setNames(values, .code2label(levels(e),labs)), lab)
     })
 }
 
-#' change factor level order in a df
-#' @description does not change factor label; only changes the order of printing out
-#' @param x data frame or vector, factor or non-factor
-#' @param col a single column name, quoted string, ignored when x is not a data frame
-#' @param ord "az","za"--alphabetic;
-#' \cr "as"--as is, appearance;
-#' \cr c("small","medium","large")--specified level order
-#' \cr "col2"    --another column in az    (ignored if x is not a data frame)
-#' \cr "col2:az" --another column in az    (ignored if x is not a data frame)
-#' \cr "col2:za" --another column in za    (ignored if x is not a data frame)
+#' change the order of the levels of a factor, eg, for a plot
+#' @details Only the order of the levels changes, not the values. The variable label and value labels are kept.
+#' @param x a data frame or a vector. What is not a factor becomes one
+#' @param col name of one column. If x is a vector, the second argument is ord
+#' @param ord the new order:
+#' \cr "az", "za": alphabetical, or the reverse
+#' \cr "as": as the values appear in the data
+#' \cr c("small","medium","large"): this order. It can have levels that are not in the data. A level that is not named becomes NA,
+#' but it is an error if there is also a name that is not in the data, probably a typo
+#' \cr "col2", "col2:az" or "col2:za": the order of another column of the data frame
 #' @param print2scr print what is done
-#' @return a new df, factor (non-factor->factor)
-#' @note if x df, pass (x,col,ord);  if x not df, pass (x,ord), or (x,ord=)
+#' @return a new data frame or factor
+#' @examples
+#' levels(ez.factorder(iris$Species, "za"))
+#' levels(ez.factorder(iris$Species, c("virginica","setosa","versicolor")))
+#' d = ez.factorder(iris, "Species", "Sepal.Width:za")
+#' levels(d$Species)
+#' @seealso \code{\link{ez.factorname}}, \code{\link{ez.factordrop}}
 #' @export
 ez.factorder = function(x, col, ord=NULL, print2scr=FALSE){
     if (is.data.frame(x)) {
@@ -180,34 +179,38 @@ ez.factorder = function(x, col, ord=NULL, print2scr=FALSE){
     }
 
     if (is.null(ord)) ord = col
-    labels = ez.labels.get(x)
+    labs = .value.labels(x)
     varlab = attr(x,'label',exact=TRUE)
     if (!is.factor(x)) {
         if (print2scr) cat(sprintf('converting %s to factor via factor()...\n',class(x)))
         x = factor(x)
     }
-    if (length(ord)>1) {
-        x = factor(x, ord)
-    } else {
+    if (length(ord)==1 && ord %in% c('as','az','za')) {
         x = switch(as.character(ord),
             as = factor(x, unique(as.character(x))),
             az = factor(x, levels(factor(x))),
-            za = factor(x, rev(levels(factor(x)))),
-            x)
+            za = factor(x, rev(levels(factor(x)))))
+    } else {
+        there = unique(as.character(x[!is.na(x)])); lost = setdiff(there, as.character(ord)); unknown = setdiff(as.character(ord), there)
+        if (length(ord)==1 && length(lost)) stop(sprintf('unknown order "%s": use "az", "za", "as", all levels%s', ord, ', or for a data frame a column such as "age" or "age:za"'))
+        if (length(lost) && length(unknown)) stop(sprintf('not in the data: %s. Without a place in the order: %s', toString(unknown), toString(lost)))
+        x = factor(x, ord)
     }
-    x = ez.labels.set(x, ez.flipflop(labels[levels(x)]), force.labels = TRUE)
-    attr(x,'label') = varlab
-    return(x)
+    return(.put.labels(x, labs[labs %in% levels(x)], varlab))
 }
 
-#' change factor level names in a df
-#' @param x data frame or vector, factor or non-factor
-#' @param col a single column name, quoted string, ignored when x is not a data frame
-#' @param orn new level names coresponding to levels(x), eg, c("one","two","three")
-#' @param print2scr print what is done
-#' @return a new df, factor (non-factor->factor)
-#' @note if x df, pass (x,col,orn);  if x not df, pass (x,orn), or (x,orn=). Because of the change, will remove value labels attr
-#' @seealso \code{\link{ez.recode}}, \code{\link{ez.recode2}}, \code{\link{ez.replace}}, \code{\link{ez.replacewhen}}, \code{\link{ez.2label}}, \code{\link{ez.factorname}}, \code{\link{ez.strreplace}}, \code{\link{ez.strrev}}, \code{\link{ez.regexprep}}, \code{\link{ez.regexprepi}}
+#' rename the levels of a factor
+#' @param x a data frame or a vector. What is not a factor becomes one
+#' @param col name of one column. If x is a vector, the second argument is orn
+#' @param orn the new names: c(old="new") for some levels, or without old names for all, in the order of levels(x), eg, c("one","two","three").
+#' Levels that get the same name become one
+#' @param print2scr print the old and new names
+#' @return a new data frame or factor. The variable label is kept, value labels are removed
+#' @examples
+#' ez.factorname(factor(c(1,2,1)), c("one","two"))
+#' d = ez.factorname(iris, "Species", c(setosa="S"))
+#' d = ez.factorname(iris, "Species", c("A","B","C"))
+#' @seealso \code{\link{ez.factorder}}, \code{\link{ez.recode}}, \code{\link{ez.replace}}, \code{\link{ez.2label}}
 #' @references \href{http://www.cookbook-r.com/Manipulating_data/Renaming_levels_of_a_factor/}{Cookbook R: Renaming levels of a factor}
 #' @export
 ez.factorname = function(x, col, orn=NULL, print2scr=TRUE){
@@ -218,18 +221,26 @@ ez.factorname = function(x, col, orn=NULL, print2scr=TRUE){
     }
 
     if (is.null(orn)) orn = col
-    varlab = attr(x,'label',exact=TRUE); labs=ez.getlabels(x); firstTwo=x[1:2]
+    varlab = attr(x,'label',exact=TRUE); labs=ez.label.val(x); firstTwo=x[1:2]
     if (!is.factor(x)){
         if (print2scr) cat(sprintf('converting %s to factor via factor()...\n',class(x)))
         x = factor(x)
     }
-    labs=labs[levels(x)]
+    lvls = levels(x)
     x = factor(x)   # factor() removes value labels, if exist
+    # the old names, with value labels as code[label]
+    old = levels(x)
+    if (!is.null(labs)) old = sprintf('%s[%s]', old, labs[old])
+    if (!is.null(names(orn))) {
+        unknown = setdiff(names(orn), lvls)
+        if (length(unknown)) stop(sprintf('not a level: %s. The levels are %s', toString(dQuote(unknown,FALSE)), toString(lvls)))
+        hits = levels(x) %in% names(orn)
+        orn = replace(levels(x), hits, orn[levels(x)[hits]])
+    }
     levels(x) = orn
     if (print2scr) {
-        labs = sprintf('%-36s', paste0(names(labs), '[', labs, ']'))
         cat('Renamed level names: \n')
-        cat(paste0(labs, ' --> ', orn, collapse = '\n'), '\n')
+        cat(paste0(sprintf('%-36s', old), ' --> ', orn, collapse = '\n'), '\n')
         cat('\nFirst two items:\n')
         cat(sprintf('%-36s --> %s\n', paste0(firstTwo,collapse=', '), paste0(x[1:2], collapse=', ')))
     }
@@ -242,31 +253,31 @@ ez.factorname = function(x, col, orn=NULL, print2scr=TRUE){
     c(reference[reference %in% values], values[!(values %in% reference)])
 }
 
-#' reset factor levels
-#' @description reset factor levels in a factor, df (all) cols after its levels have been modified (eg, after using dplyr::filter)
-#' relevel a factor in order to reflect its new levels
-#' does not change factor label (try to keep input factor order)
-#' has not effect on (ie, make no change to) a non-factor object
-#' @param x data frame or vector, factor
-#' @param col column name(s) to eval('dplyr::select()'); ignored when x is not a data frame. NULL=all cols
+#' remove the levels of a factor that have no data, eg, after rows were filtered
+#' @details The order of the other levels and the labels are kept. What is not a factor does not change.
+#' @param x a data frame or a vector
+#' @param col the columns if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns
 #' @param print2scr print what is done
-#' @return a new df, factor, vector (has no effect on (ie, make no change to) a non-factor object)
+#' @return a new data frame or vector
+#' @examples
+#' d = iris[iris$Species!="setosa",]
+#' levels(d$Species)                     # still 3
+#' levels(ez.factordrop(d)$Species)    # 2
+#' @seealso \code{\link{droplevels}}
 #' @export
-ez.factorelevel = function(x, col=NULL, print2scr=FALSE) {
-    if (is.data.frame(x)) return(.each.col(x, col, function(e) ez.factorelevel(e,print2scr=print2scr)))
+ez.factordrop = function(x, col=NULL, print2scr=FALSE) {
+    if (is.data.frame(x)) return(.each.col(x, col, function(e) ez.factordrop(e,print2scr=print2scr)))
     # only if there are levels without data
     if (!is.factor(x) || nlevels(x)==length(unique(as.character(x)[!is.na(x)]))) return(x)
     if (print2scr) cat(sprintf('resetting factor levels for factor %s...\n',deparse1(substitute(x))))
     varlab = attr(x,'label',exact=TRUE)
-    labs = ez.getlabels(x)
+    labs = .value.labels(x)
     x = factor(x, .match.order(unique(as.character(x)), levels(x)))
-    attr(x,'label') = varlab
-    return(ez.setlabels(x,ez.flipflop(labs)))
+    return(.put.labels(x, labs, varlab))
 }
 
 #' change values of a column by rules
-#' @description ez.recode replaces the column, ez.recode2 also keeps the old one as col_ori. For single values,
-#' \code{\link{ez.replace}} does it without rules.
+#' @description For single values, \code{\link{ez.replace}} does it without rules.
 #' @details The rules are one string, like in SPSS: \code{"old=new; old=new"}. \code{->} can be used instead of \code{=}.
 #' What can be on the left:
 #' \itemize{
@@ -288,6 +299,7 @@ ez.factorelevel = function(x, col=NULL, print2scr=FALSE) {
 #' @param df data frame
 #' @param col name of one column, in quotes
 #' @param recodes the rules, see details
+#' @param keep.old TRUE also keeps the old column, eg, sex as sex_old right after it
 #' @return a new df, the old one does not change
 #' @examples
 #' d = data.frame(age=c(15,42,71,NA), sex=c("f","m","m","f"), dose=factor(c("low","mid","high","mid"), c("low","mid","high")))
@@ -295,23 +307,21 @@ ez.factorelevel = function(x, col=NULL, print2scr=FALSE) {
 #' ez.recode(d, "age", "lo:17='minor'; NA=NA; else='adult'")         # now text
 #' ez.recode(d, "sex", "'f'='female'; 'm'='male'")
 #' ez.recode(d, "dose", "'mid':'high'='some'")                       # levels low, some
-#' ez.recode2(d, "sex", "'f'=0; 'm'=1")                              # sex is "0" and "1", sex_ori the old column
+#' ez.recode(d, "sex", "'f'=0; 'm'=1", keep.old=TRUE)                # sex is "0" and "1", sex_old the old column
 #' @eval .see.dplyr()
 #' @family data transformation functions
 #' @export
-ez.recode = function(df, col, recodes){
+ez.recode = function(df, col, recodes, keep.old=FALSE){
+    old = df[[col]]
     df[[col]] = .recode(df, col, recodes)
+    if (keep.old) {
+        name = paste0(col,'_old')
+        if (name %in% names(df)) stop(sprintf('there is already a column %s', name))
+        df[[name]] = old
+        # right after the new one
+        df = df[append(seq_len(ncol(df)-1), ncol(df), match(col,names(df)))]
+    }
     return(df)
-}
-
-#' @rdname ez.recode
-#' @export
-ez.recode2 = function(df, col, recodes){
-    ori = paste0(col,'_ori')
-    newVar = .recode(df, col, recodes)
-    df[[ori]] = df[[col]]
-    df[[col]] = newVar
-    return(ez.move(df, sprintf('%s after %s', ori, col)))
 }
 
 # the rules of ez.recode() as a list of list(from, to), both R code that is not evaluated yet. else is the name .else
@@ -380,69 +390,29 @@ ez.recode2 = function(df, col, recodes){
     return(new)
 }
 
-#' replace a single value in data frame with another value
-#' @description replace within one or more than one columns, or entire data frame (ie, all columns)
-#' \cr keep data type whenever possible, var label and value labels are also kept, but notice that value labels might be incomplete because of the insertion of new unlabelled value
-#' @details smilar to \code{\link{ez.recode}}num->num (if get replaced with another num), numeric->char (if get replaced with a char), char->char, factor->factor (factor internally converted to char then back to factor)
-#' \cr wrapper of df[[col]][which(df[[col]]==old)] = new
-#' \cr a=c(1,2,3); a[which(a=='usb')] <-'cup'; a    # the assign of a char (even though no match) will change a to char of "1" "2" "3"!
-#' \cr a=c(1,2,3); a[which(a==4)] <-'cup'; a        # a changes a to char as well
-#' \cr a=c(1,2,3); a[which(a==4)] <-3.1; a          # a changes a to double
-#' \cr a=c(1,'2',3); a[which(a==1)] <-4; a          # here a=c(1,'2',3)->c('1','2','3'), then '1'==1 TRUE, because 1 converted to '1', finally 4 converted to '4' assigned
-#' \cr a=c(1,2,3); a[which(a=='1')] <-4; a          # same logic, but the returned a is still numeric
-#' \cr Thus, the conclusion is: alawys better to not quote numbers. It is not compatible, could auto convert.
-#' \cr bottom line: the new val determines outcome even without match
-#' \cr But my script protects that; data type remains unchanged if there is no match
-#' \cr logic is tricky TRUE=='TRUE', FALSE=='FALSE' return TRUE; always convert them first to num, eg, mutate(preterm=as.integer(delivery_ega<37.0)) and then start from there.
+#' replace one value with another, in some or all columns of a data frame
+#' @details For several values or ranges, see \code{\link{ez.recode}}.
+#' \cr
+#' \cr The type of a column changes only if it has to, and only if there is something to replace: numbers become text if new is text.
+#' A factor stays a factor, with the new level in the place of the old one. The variable label and value labels are kept,
+#' but the new value has no value label.
+#' \cr
+#' \cr Write numbers without quotes. R compares a number with text as text: 1=='1' is TRUE, and so is TRUE=='TRUE'.
+#' 5 and 5.0 are the same.
 #' @param df data frame
-#' @param col column name evaluated by eval('dplyr::select()'), can be single, or multiple/vector eg, c('col1','col2'). If skipped (not provided, ie, three-parameter format), all columns used
-#' @param old old value (e.g., -Inf, NA), can only be single, not multiple/vector. Note would not differentiate 5.0 and 5
-#' @param new new value (e.g., NA), can only be single, not multiple/vector
-#' @param print2scr print what is done
-#' @return a new df, old one does not change
-#' @note when 4 parameters provided, it is recognized as (df,col,old,new)
-#' \cr when 3 parameters provided, it is recognized as (df,old,new)
-#' see example
+#' @param col the columns, evaluated by \code{\link{ez.colsel}}, eg, c('col1','col2'). Leave it out for all columns: ez.replace(df, old, new)
+#' @param old the old value (eg, -Inf, NA), only one
+#' @param new the new value (eg, NA), only one
+#' @param print2scr print how many values are replaced
+#' @return a new data frame, invisibly. The old one does not change
 #' @examples
-#' data=data.frame(a=factor(c(1,2)))
-#' ez.replace(data,'a',1,3) %>% .$a
-#' ez.replace(data,'a',1,'abc') %>% .$a
-#'           # a was factor with level (1,2), now is factor with level (2,3), (2 abc)
-#'
-#' data=data.frame(a=c('r1','r2'))
-#' ez.replace(data,'a','r1',3) %>% .$a
-#'           # a was factor with level ('r1','r2'), now is factor with level ('3','r2')
-#'
-#' data=data.frame(a=c('r1','r2'),stringsAsFactors = F)
-#' ez.replace(data,'a','r1',3) %>% .$a
-#' ez.replace(data,'a','r1',NA) %>% .$a
-#'           # a was char, now is still char, (NA counted here as char)
-#'
-#' data=data.frame(a=c(1,2))
-#' ez.replace(data,'a',1,111) %>% .$a
-#' ez.replace(data,'a',1,NA) %>% .$a
-#'           # a was numeric, now is still numeric, (NA counted here as numeric)
-#'
-#' ez.replace(data,'a',1,'111') %>% .$a
-#' ez.replace(data,'a',1,'abc') %>% .$a
-#'           # a was numeric, now is character
-#'
-#' data=iris[1:10,]; data[1,2]=NA; data[2,5]=NA; data[4,'Species']='versicolor'; data[6,'Species']='virginica'; data['TV']='COBY'
-#' ez.replace(data,c('Sepal.Width','Petal.Length','Petal.Width','Species'),NA,3.1415)
-#' ez.replace(data,NA,3.1415)
-#'           # Species was factor, now is numeric (factor->numeric)
-#' ez.replace(data,NA,'replaced')
-#'           # Sepal.Width was numeric, now is char
-#'           # Species was factor, now is char (factor->char of num)
-#' ez.replace(data,5.1,3.14)
-#'           # Sepal.Length was numeric, now is still numeric
-#' ez.replace(data,'TV','COBY','Mac')
-#'           # TV was char, now is still char
-#' ez.replace(data,'COBY','Mac')
-#'           # TV was char, now is still char
-#' ez.replace(data,'setosa','flower')
-#'           # Species was factor, now is still factor (notice, levels changed)
-#' @seealso \code{\link{ez.recode}}, \code{\link{ez.recode2}}, \code{\link{ez.replace}}, \code{\link{ez.replacewhen}}, \code{\link{ez.2label}}, \code{\link{ez.factorname}}, \code{\link{ez.strreplace}}, \code{\link{ez.strrev}}, \code{\link{ez.regexprep}}, \code{\link{ez.regexprepi}}
+#' d = data.frame(id=1:3, score=c(1,999,NA), group=factor(c("a","b","a")), town=c("x","y","x"))
+#' ez.replace(d, 999, NA)                # in all columns
+#' ez.replace(d, 'score', NA, 0)$score   # 1 999 0
+#' ez.replace(d, c('score','id'), 1, 5)
+#' ez.replace(d, 'group', 'a', 'c')      # still a factor, levels c, b
+#' ez.replace(d, 'score', 1, 'low')      # score is now text
+#' @seealso \code{\link{ez.recode}}, \code{\link{ez.replacewhen}}, \code{\link{ez.factorname}}, \code{\link{ez.strreplace}}
 #' @family data transformation functions
 #' @export
 ez.replace = function(df, col, old, new=NULL, print2scr=TRUE){
@@ -454,7 +424,7 @@ ez.replace = function(df, col, old, new=NULL, print2scr=TRUE){
         return(invisible(ez.replace(df,colnames(df),old,new,print2scr=FALSE)))
     }
 
-    for (col in ez.selcol(df,col)) {
+    for (col in ez.colsel(df,col)) {
         v = df[[col]]
         rows = which(if (is.na(old)) is.na(v) else v==old)
         if (print2scr && length(rows)>0) cat(sprintf('%5.0f values replaced in column %s (%s -> %s)\n', length(rows), col, as.character(old), as.character(new)))
@@ -467,28 +437,24 @@ ez.replace = function(df, col, old, new=NULL, print2scr=TRUE){
 
 # puts newval in these rows of a column, keeps its type, labels and the order of the levels (new ones last)
 .set.values = function(v, rows, newval, lvls=levels(v)) {
-    lab = ez.getlabel(v); labs = ez.getlabels(v)
+    lab = ez.label.var(v); labs = .value.labels(v)
     # for factor, you cannot directly assign if the new val is not alredy in the levels, otherwise get "invalid factor level, NA generated"
     new = if (is.factor(v)) as.character(v) else v
     new[rows] = newval
     # UA=c('c','a','b'); UB=c('b','c','d'); # desired output: c('b','c','a')
     if (is.factor(v)) new = factor(new, .match.order(unique(new), unique(lvls)))
-    ez.setlabels(ez.setlabel(new,lab), ez.flipflop(labs))
+    .put.labels(new, labs, lab)
 }
 
-#' replace when
-#' @description replace a df: eg, when pt_num=1220, let baby_num=3,baby_name='Bennnnnnn'
-#' \cr keep data type whenever possible, var label and value labels are also kept, but notice that value labels might be incomplete because of the insertion of new unlabelled value
-#' @details smilar to \code{\link{ez.recode}}num->num (if get replaced with another num), numeric->char (if get replaced with a char), char->char, factor->factor (factor internally converted to char then back to factor)
-#' \cr wrapper of df[[col]][theRow] = new
-#' \cr df[theRow,col]=new  # this syntax works also, but df[145:146,2,drop=F]=4 says unused arg drop=F
-#' \cr whether the number in pt_num=1220 should be quoted or not, see \code{\link{ez.replace}} for comparison logic details. The conclusion is: alawys better to not quote numbers.
-#' @param df df
-#' @param print2scr print what is done
-#' @param ... pt_num=1220,baby_num=3,baby_name='Bennnnnnn',the first element is used as condition to pinpoint the row(s) (multiple matched rows allowed), the rest as cols to be replaced. Quotes around col names are optional, 'pt_num'=1220.
-#' @return a new df
+#' change values in the rows that fit a condition, eg, all with a certain id
+#' @details The type of a column and its labels are kept as in \code{\link{ez.replace}}.
+#' @param df a data frame
+#' @param print2scr print what is replaced
+#' @param ... name=value pairs. The first one says which rows, the others are the columns to change there with their new values. Write numbers without quotes
+#' @return a new data frame, invisibly
 #' @examples
-#' df=ez.replacewhen(nicu,pt_num=1220,baby_num=3,baby_name='Ben')
+#' d = data.frame(id=1:3, age=c(20,30,40), name=c("Al","Bo","Cy"))
+#' d = ez.replacewhen(d, id=2, age=31, name='Ben')    # in the row with id 2: age becomes 31, name Ben
 #' @seealso \code{\link{ez.replace}}
 #' @export
 ez.replacewhen = function(df, print2scr=TRUE, ...) {

@@ -2,29 +2,30 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.regexpi}
 \alias{ez.regexpi}
-\title{find with regular expression (case insensitive)}
+\title{find what matches a regular expression, and where (case insensitive)}
 \usage{
 ez.regexpi(x, pattern, ignore.case = TRUE, once = FALSE, split = FALSE)
 }
 \arguments{
-\item{x}{string}
+\item{x}{one string}
 
-\item{pattern}{regular expression pattern}
+\item{pattern}{the regular expression to look for}
 
 \item{ignore.case}{ignore the difference between upper and lower case}
 
-\item{once}{match once or many times}
+\item{once}{TRUE finds the first match only, FALSE all matches}
 
-\item{split}{split or not (see below)}
+\item{split}{whether to return also the text between the matches}
 }
 \value{
-a list ($start, $end, $match, $split)
-\cr $start and $end as numeric vectors indicating the start and end positions of the matches.
-\cr $match contains each exact match
-\cr $split contains the character vector of splitted strings (split by the matched pattern, ie, the rest that do not match).
-\cr If no match is found and split=FALSE, all components will be NULL
-\cr If no match is found and split=TRUE, all components will be NULL except that split will contain the whole string
+a list, as in \code{\link{ez.regexp}}
 }
 \description{
-find with regular expression (case insensitive)
+find what matches a regular expression, and where (case insensitive)
+}
+\examples{
+ez.regexpi("aBAb", "a")$match    # "a" "A"
+}
+\seealso{
+\code{\link{ez.regexp}}, \code{\link{ez.regexprepi}}
 }

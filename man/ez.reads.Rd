@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.reads}
 \alias{ez.reads}
-\title{read spss}
+\title{read an SPSS file (sav), with its variable labels and value labels}
 \usage{
 ez.reads(
   path,
@@ -17,34 +17,50 @@ ez.reads(
 )
 }
 \arguments{
-\item{path}{File path to the data file}
+\item{path}{path of the file}
 
-\item{atm2fac}{c(1,2,3). atomic means logic,numeric/double,integer,character/string etc. Char to factor controlled separately by stringsAsFactors.
-\cr 1: atomic with a value labels attribute kept as is (eg, gender 1/2 numeric). SPSS value label kept as R attribute (Male/Female).
-\cr 2: atomic with a value labels attribute converted to factor (eg, gender 1/2 factor). SPSS value label kept as R attribute (Male/Female). Should be desirable most of time.
-\cr 3: atomic with a value labels attribute converted to factor, also factor values replaced by value labels (eg, gender Male/Female factor). No R attribute. Useful for plotting.}
+\item{atm2fac}{what to do with a variable that has value labels, eg, gender 1/2 with the labels Male/Female:
+\cr 1: numbers 1/2, the labels are kept as an attribute
+\cr 2: factor 1/2, the labels are kept as an attribute. Best most of the time
+\cr 3: factor Male/Female, without the attribute. Useful for plots}
 
-\item{usrna}{if TRUE, honor/convert user-defined missing values in SPSS to NA after reading into R; if FALSE, keep user-defined missing values in SPSS as their original codes after reading into R.}
+\item{usrna}{TRUE turns the values that are defined as missing in SPSS into NA, FALSE keeps their codes}
 
 \item{tolower}{whether to convert all column names to lower case}
 
-\item{stringsAsFactors}{T/F}
+\item{stringsAsFactors}{whether text becomes a factor}
 
-\item{blanks.as.na}{T/F, converts factor or character vector elements to NA if matching na.strings}
+\item{blanks.as.na}{whether text that is one of na.strings becomes NA}
 
-\item{na.strings}{only applicable if blanks.as.na=TRUE. e.g., c('','.','NA','na','N/A','n/a','NaN','nan')}
+\item{na.strings}{the text that becomes NA, case sensitive, eg, c('','.','NA','na','N/A','n/a','NaN','nan')}
 
-\item{makenames}{if F, keep as is. if T, call make.names(unique=TRUE,allow_=TRUE) _ kept, The character "X" is prepended if necessary. All invalid characters are translated to "." .1 .2 etc appended for uniqueness}
+\item{makenames}{TRUE makes the column names valid and unique: other characters (eg, @) become ".", an "X" goes before a number, a second "a" becomes "a.1".
+FALSE keeps them as they are}
 
 \item{...}{passed to \code{\link[haven]{read_sav}}}
 }
-\description{
-ez.reads:  haven (label,labels), usrna always to NA, col width >255 characters OK, Date, Time -> Date, hms/difftime
-\cr
-\cr ez.reads2: foreign (variable.labels, value.labels), perserve initial usrna if necessary, col width >255 characters Bad, Date, Time -> numeric.
-\cr
-\cr I hacked to trim (leading and trailing) string spaces (The leading spaces could be previously added by user, the trailing could come from SPSS padding to Width). Also, I hacked to auto replace col names (eg, @->.), see param makenames if one wants keep variable names as is.
+\value{
+a data frame. See \code{\link{ez.label.var}} and \code{\link{ez.label.val}} for the labels
 }
-\note{
-wrapper of \code{\link[haven]{read_sav}}, which also takes the ... arguments
+\description{
+read an SPSS file (sav), with its variable labels and value labels
+}
+\details{
+Wrapper of \code{\link[haven]{read_sav}}. Spaces at the start and end of text are removed, SPSS itself adds some at the end.
+\cr \code{\link{ez.reads2}} does the same with the foreign package. The differences:
+\tabular{lll}{
+  \tab ez.reads (haven) \tab ez.reads2 (foreign) \cr
+  text of more than 255 characters \tab fine \tab split into several columns \cr
+  Date, Time \tab become Date, hms/difftime \tab become numbers, see \code{\link{ez.date}}, \code{\link{ez.time}} \cr
+}
+}
+\examples{
+\dontrun{
+d = ez.reads("data.sav")
+ez.label.var(d)              # variable labels
+d = ez.reads("data.sav", atm2fac=3)
+}
+}
+\seealso{
+\code{\link{ez.reads2}}, \code{\link{ez.saves}}
 }

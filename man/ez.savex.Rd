@@ -3,7 +3,7 @@
 \name{ez.savex}
 \alias{ez.savex}
 \alias{ez.writex}
-\title{save an xlsx file, alias of \code{\link{ez.writex}}, wrapper of \code{\link[openxlsx]{writeData}} from the openxlsx package}
+\title{save data as an Excel file (xlsx) with one sheet}
 \usage{
 ez.savex(
   data,
@@ -30,43 +30,36 @@ ez.writex(
 
 \item{path}{path of the file}
 
-\item{sheet}{Name of the worksheet}
+\item{sheet}{name of the sheet}
 
-\item{filter}{T/F auto add excel filter}
+\item{filter}{whether to add the filter buttons of Excel}
 
-\item{row.names}{If TRUE, row names of x are written.}
+\item{row.names}{save the row names, as a first column "rowname"}
 
-\item{col.names}{If TRUE, column names of x are written.}
+\item{col.names}{save the column names}
 
 \item{...}{passed to \code{\link[openxlsx]{writeData}}, eg, startCol, startRow, borders, headerStyle}
 }
 \value{
-file path
+the full path, invisibly
 }
 \description{
-uses openxlsx package which does not require java and is much faster, but has a slightly different interface/parameters from xlsx package.
-\cr Other parameters in \code{\link[openxlsx]{writeData}}. Overwrite existing file.
+save data as an Excel file (xlsx) with one sheet
+}
+\details{
+Wrapper of \code{\link[openxlsx]{writeData}}. An existing file is overwritten. TRUE/FALSE is saved as 1/0.
 }
 \examples{
-# (data, path, sheet="Sheet1", row.names=FALSE,
-#   col.names=TRUE)
+\dontrun{
+ez.savex(iris, "iris.xlsx")
+ez.savex(mtcars, "cars.xlsx", row.names=TRUE)
 
-## write to working directory
-options("openxlsx.borderColour" = "#4F80BD") ## set default border colour
-write.xlsx(iris, file = "writeXLSX1.xlsx", colNames = TRUE, borders = "columns")
-write.xlsx(iris, file = "writeXLSX2.xlsx", colNames = TRUE, borders = "surrounding")
-
-
-hs <- createStyle(textDecoration = "BOLD", fontColour = "#FFFFFF", fontSize=12,
-                  fontName="Arial Narrow", fgFill = "#4F80BD")
-
-write.xlsx(iris, file = "writeXLSX3.xlsx", colNames = TRUE, borders = "rows", headerStyle = hs)
-
-## Lists elements are written to individual worksheets, using list names as sheet names if available
-l <- list("IRIS" = iris, "MTCATS" = mtcars, matrix(runif(1000), ncol = 5))
-write.xlsx(l, "writeList1.xlsx")
-
-## different sheets can be given different parameters
-write.xlsx(l, "writeList2.xlsx", startCol = c(1,2,3), startRow = 2,
-           asTable = c(TRUE, TRUE, FALSE), withFilter = c(TRUE, FALSE, FALSE))
+# with lines, and a header in white on blue
+hs = openxlsx::createStyle(textDecoration="BOLD", fontColour="#FFFFFF", fontSize=12,
+                           fontName="Arial Narrow", fgFill="#4F80BD")
+ez.savex(iris, "iris.xlsx", borders="rows", headerStyle=hs)
+}
+}
+\seealso{
+\code{\link{ez.savexlist}} for several sheets, \code{\link{ez.readx}}
 }

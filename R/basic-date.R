@@ -1,10 +1,11 @@
 # dates, times, age
 
-#' moment
-#' @description current date,time in string
-#' @param format see example or https://www.stat.berkeley.edu/~s133/dates.html
-#' @return a string
+#' the current date and time as text, eg, for a file name
+#' @param format codes for the parts of the date and time, see the examples or \code{\link{strptime}}
+#' @return text, by default like 2026-01-31_14-05-59
 #' @examples
+#' ez.moment()
+#' ez.moment('%Y%m%d')
 #' # %a  Abbreviated weekday
 #' # %A  Full weekday
 #' # %b  Abbreviated month
@@ -34,65 +35,76 @@ ez.moment = function(format='%Y-%m-%d_%H-%M-%S') {
     return(result)
 }
 
-#' convert to date
-#' @description convert to date with friendly ori (no need to remember exact origin date)
-#' @param x a vector of char or num.
-#' \cr a string factor treated as char (ie, using param format), a num factor cannot be processed
-#' @param ori one of 'Excel', 'Matlab', 'R', 'SPSS', 'Javascript'. Ignored when x is character
-#' @param format specify in date format. Ignored when x is numeric. See examples (cannot have percentage sign here for documentation)
+#' convert text, or numbers from Excel, SPSS, Matlab etc, to dates
+#' @param x text, a factor with text, or numbers. A factor with numbers as levels is treated as text.
+#' A date does not change, and a date with time (POSIXct) loses its time
+#' @param origin the program that the numbers come from: 'Excel', 'Matlab', 'R', 'SPSS' or 'Javascript'. Ignored for text.
+#' Each program counts from another day: 45000 is 2023-03-15 in Excel, but 2093-03-16 in R
+#' @param format how the date is written in the text, see examples. Ignored for numbers
 #' @param ... passed to \code{\link{as.Date}}
-#' @return a vector
+#' @return a vector of class Date. Text that does not fit the format becomes NA
 #' @examples
-#' # format one of c("%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d", "%m/%d/%Y", "%Y-%m-%d"). %y for two year digits
-#' @seealso \code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}} \code{\link{ez.time}}
+#' ez.date(44197)                            # "2021-01-01", from Excel
+#' ez.date("10/11/2012")                     # "2012-10-11", month first
+#' ez.date("11.10.12", format="%d.%m.%y")    # %y for a year with two digits
+#' # other formats: "%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d", "%Y-%m-%d"
+#' @seealso \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 #' @export
-ez.date = function(x,ori="Excel",format="%m/%d/%Y",...) {
+ez.date = function(x,origin="Excel",format="%m/%d/%Y",...) {
     # from R help as.Date()
-    ori = toupper(ori)
+    origin = toupper(origin)
     if (is.numeric(x)) {
         # https://stackoverflow.com/a/38472078/2292993
-        if (ori=='JAVASCRIPT') {
+        if (origin=='JAVASCRIPT') {
             # javascript is milliseconds
             return( as.Date(as.POSIXct(x/1000, origin="1970-01-01"), tz="UTC") )
-        } else if (ori=='EXCEL') {
-            # if (ori=='Excel.Mac') origin="1904-01-01"
+        } else if (origin=='EXCEL') {
+            # if (origin=='Excel.Mac') origin="1904-01-01"
             # tested on my mac, seems the same as Excel.Win
             return( as.Date(x,origin="1899-12-30",...) )
-        } else if (ori=='MATLAB') {
+        } else if (origin=='MATLAB') {
             return( as.Date(x,origin="1970-01-01",...) - 719529 )
-        } else if (ori=='R') {
+        } else if (origin=='R') {
             return( as.Date(x,origin="1970-01-01",...) )
-        } else if (ori=='SPSS') {
+        } else if (origin=='SPSS') {
             # http://scs.math.yorku.ca/index.php/R:_Importing_dates_from_SPSS
             # 24*60*60=86400
             x = x/86400
             return( as.Date(x,origin = "1582-10-14",...) )
         }
+        stop('origin must be Excel, Matlab, R, SPSS or Javascript')
     } else if (is.character(x) | is.factor(x)) {
         return(as.Date(x,format=format,...))
+    } else {
+        # Date, POSIXct, or only NA. as.Date() stops for anything else
+        # as.Date() reads POSIXct in UTC, which can be the day before or after. POSIXlt keeps the day as it is shown
+        if (inherits(x,'POSIXct')) x = as.POSIXlt(x)
+        return(as.Date(x,...))
     }
 }
 
-#' convert to time
-#' @description convert from a time (numeric, character/factor, hms/difftime) to class (chron) times (17:48:00--h:m:s military only) or to class numeric (0.7416667--fractions of a day), call \code{\link[chron]{times}}:
-#' \cr \cr SPSS military time (civilian time not supported) specified in date format, 17:48 read into R as 64080 (seconds of a day, foreign package), or as hms/difftime (same as SPSS, haven package), or
-#' \cr \cr Excel military/civilian time specified in time format, 5:48:00 PM, 17:48:00 read into R as 0.7416667 (fractions of a day), or
-#' \cr \cr Pass directly a string "17:48:00" (format specified by param format)
-#' @param x a vector of number or character, hms/difftime
-#' @param ori one of 'Excel', 'SPSS' (ignored if x is character)
-#' @param format input format, see examples (more formats at \code{\link{strptime}}). ignored if x is numeric/hms
-#' @param out.type string, 'numeric' (fractions of a day) or 'times'/'time'
-#' @param ... passed to \code{\link[chron]{times}}
-#' @return a vector of number (class numeric) or time (class times). class times can be passed to as.character(.), or substr(.,1,5), or as.numeric(.), see more at \code{\link[chron]{chron}} chron stores as a fraction of a day, if you do as.numeric
+#' convert times of the day from text, Excel or SPSS to a fraction of a day or to a time
+#' @param x text, a factor with text, numbers, or a time of class hms or difftime
+#' \cr SPSS: 17:48 is the number 64080 (seconds) with the foreign package, or class hms with haven
+#' \cr Excel: 17:48:00 or 5:48:00 PM is the number 0.7416667 (fraction of a day)
+#' @param origin the program that the numbers come from, 'SPSS' or 'Excel'. Ignored if x is not a number.
+#' SPSS stores a time as seconds, Excel as a part of the day: noon is 43200 in SPSS and 0.5 in Excel
+#' @param format how the time is written in the text, see examples and \code{\link{strptime}}. Ignored if x is not text
+#' @param out.type 'numeric' for a fraction of a day, 'times' or 'time' for a time (24 hours) of class \code{\link[chron]{times}}
+#' @param ... passed to \code{\link[chron]{times}}, or for text to \code{\link[chron]{chron}}
+#' @return a vector of numbers, or of class times, which as.character(), substr(.,1,5) and as.numeric() can convert
 #' @examples
-#' ez.time("5:20:31 am",format="%I:%M:%S %p",out.type="time")  # 5, 05; am AM aM Am OK. %I = 12 hr
-#' ez.time("15:32", format="%H:%M",out.type="time")  # 5 05 OK.
-#' ez.time("5:2", format="%H:%M",out.type="time")
-#' @seealso \code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}} \code{\link{ez.time}}
+#' ez.time(64080)                                                    # 0.7416667, from SPSS
+#' ez.time(0.7416667, origin="Excel", out.type="time")                  # 17:48:00
+#' ez.time("15:32", out.type="time")                                 # 15:32:00
+#' ez.time("5:20:31 am", format="%I:%M:%S %p", out.type="time")      # 05:20:31. %I is 12 hours, 05 or 5, am or AM are fine
+#' @seealso \code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}
 #' @export
-ez.time = function(x,ori='SPSS',format="%H:%M",out.type='numeric',...) {
+ez.time = function(x,origin='SPSS',format="%H:%M",out.type='numeric',...) {
     if (is.numeric(x)) {
-        if (ori=='SPSS') {
+        origin = toupper(origin)
+        if (!origin %in% c('SPSS','EXCEL')) stop('origin must be SPSS or Excel')
+        if (origin=='SPSS') {
             if (out.type %in% c('time','times')) {
                 # https://stackoverflow.com/a/39208186/2292993
                 result = chron::times(x/(24*60*60),...)
@@ -101,7 +113,7 @@ ez.time = function(x,ori='SPSS',format="%H:%M",out.type='numeric',...) {
                 result = x/(24*60*60)  # SPSS stores as seconds of a day
             }
         }
-        if (ori=='Excel') {
+        if (origin=='EXCEL') {
             # https://stackoverflow.com/a/28044345/2292993
             if (out.type %in% c('time','times')) result = chron::times(x,...)
             if (out.type=='numeric') result = x  # Excel stores as fractions of a day
@@ -121,32 +133,28 @@ ez.time = function(x,ori='SPSS',format="%H:%M",out.type='numeric',...) {
     return(result)
 }
 
-#' check if a vector is already stored as a date type
-#' @param x a vector, no need to specify date formats
-#' @return a single T/F (not vectorized). If x is a date, is.numeric(x) is FALSE.
+#' check if a vector is stored as dates (class Date)
+#' @param x a vector
+#' @return a single TRUE or FALSE for the whole vector
 #' @examples
-#' mydate = c("10/11/2012","10/12/2012")
-#' # format one of c("%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d", "%m/%d/%Y", "%Y-%m-%d"). %y for two year digits
-#' mydate = as.Date(mydate,format = "%m/%d/%Y")  # "2012-10-11" "2012-10-12"
-#' ez.is.date(mydate)  # T
-#' @seealso \code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}} \code{\link{ez.time}}
+#' x = c("10/11/2012","10/12/2012")
+#' ez.is.date(x)             # FALSE, it is text
+#' ez.is.date(ez.date(x))    # TRUE
+#' @seealso \code{\link{ez.date}}, \code{\link{ez.is.date.like}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 #' @export
 ez.is.date = function(x) {
     # https://stackoverflow.com/a/37062951/2292993
     return( inherits(x, 'Date') )
 }
 
-#' check if a vector of char, number is convertiable to date type
-#' @description check if a vector of char, number is convertiable to date type as.Date(as.character(x), format)
-#' @param x a vector of char, number
-#' @param format specify date format. see examples
-#' @param ... other parameters passed to as.Date(...)
-#' @return a vector of T/F (vectorized because of is.na() used).
+#' check which values can be converted to a date
+#' @param x a vector of text or numbers
+#' @param format how the date is written, see \code{\link{ez.date}}
+#' @param ... passed to \code{\link{as.Date}}
+#' @return TRUE or FALSE for each element
 #' @examples
-#' mydate = c("10/11/2012","10-12-2012", 345)
-#' # format one of c("%d/%m/%Y", "%d-%m-%Y", "%Y/%m/%d", "%m/%d/%Y", "%Y-%m-%d"). %y for two year digits
-#' ez.is.date.like(mydate, format = "%m/%d/%Y")  # T F F
-#' @seealso \code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}} \code{\link{ez.time}}
+#' ez.is.date.like(c("10/11/2012","10-12-2012",345), format="%m/%d/%Y")    # TRUE FALSE FALSE
+#' @seealso \code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.age}}, \code{\link{ez.time}}
 #' @export
 ez.is.date.like = function(x,format="%m/%d/%Y",...) {
     # https://stackoverflow.com/a/37062951/2292993
@@ -189,36 +197,22 @@ age_calc = function(dob, end.date=Sys.Date(), units='years', precise=TRUE) {
     whole + ifelse(to >= from, (to - from)/to_length, pmax(from_length - from, 0)/from_length + to/to_length)
 }
 
-#' function to calculate age from date of birth
-#' @description This function calculates age in days, months, or years from a
-#' date of birth to another arbitrary date. This returns a numeric vector in
-#' the specified units.
-#' @param dob a vector of class \code{Date} representing the date of birth/start date
-#' @param end.date a vector of class Date representing the when the observation's
-#' age is of interest, defaults to current date.
-#' @param units character, which units of age should be calculated? allowed values are
-#' days, months, and years
-#' @param precise logical indicating whether or not to calculate with leap year
-#' and leap second precision. If F, returns an integer.
-#' @return A numeric vector of ages the same length as the dob vector (if dob or end.date is NA, return NA as well--I hacked this)
+#' age in years, months or days, from the date of birth to another date
+#' @param dob a vector of class Date, the date of birth or start date
+#' @param end.date a vector of class Date, or one date for all: when the age is of interest, today by default
+#' @param units 'years', 'months' or 'days'
+#' @param precise TRUE returns also the part of the last year or month, FALSE only whole years or months
+#' @return a vector of numbers. NA if a date is missing, or if dob is after end.date (with a message)
 #' @examples
-#' x <- as.Date(c("2011-01-01", "1996-02-29"))
-#' age(x[1],x[2], units = "years")  # 3.893151 18.731507
-#' floor(age(x[1],x[2], units = "years")) # 3 18
-#'
-#' a <- as.Date(seq(as.POSIXct('1987-05-29 018:07:00'), len=26, by="21 day"))
-#' b <- as.Date(seq(as.POSIXct('2002-05-29 018:07:00'), len=26, by="21 day"))
-#' age <- age(a, units='years')
-#' age
-#' age <- age(a, units='months')
-#' age
-#' age <- age(a, as.Date('2005-09-01'))
-#' age
-#' @seealso See also \code{\link{difftime}} which this function uses and mimics
-#' some functionality but at higher unit levels.  \code{\link{ez.date}} \code{\link{ez.is.date}} \code{\link{ez.is.date.like}} \code{\link{ez.age}}
-#' may be like the Excel funciton: YEARFRAC
+#' x = as.Date(c("2011-01-01", "1996-02-29"))
+#' ez.age(x, as.Date("2014-11-22"))                      # 3.890411 18.728767
+#' ez.age(x, as.Date("2014-11-22"), precise=FALSE)       # 3 18
+#' ez.age(x, as.Date("2014-11-22"), units='months')
+#' ez.age(x)                                             # until today
+#' @seealso \code{\link{difftime}}, \code{\link{ez.date}}, \code{\link{ez.is.date}}, \code{\link{ez.is.date.like}}.
+#' In Excel, YEARFRAC is similar
 #' @source This function was developed in part from this response on the R-Help mailing list.
-#' @author Jason P. Becker from package eeptools (sligthly modified by Jerry)
+#' @author Jason P. Becker from package eeptools (slightly modified by Jerry)
 #' @export
 ez.age = function(dob, end.date=Sys.Date(), units='years', precise=TRUE){
     end.date = rep_len(end.date, length(dob))

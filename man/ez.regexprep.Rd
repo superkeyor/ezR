@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.regexprep}
 \alias{ez.regexprep}
-\title{replace string or string vectors using regular expression (case sensitive)}
+\title{replace what matches a regular expression (case sensitive)}
 \usage{
 ez.regexprep(x, pattern, replacement, ignore.case = FALSE, once = FALSE)
 }
@@ -11,15 +11,18 @@ ez.regexprep(x, pattern, replacement, ignore.case = FALSE, once = FALSE)
 
 \item{pattern}{the regular expression to look for}
 
-\item{replacement}{the replacement}
+\item{replacement}{the replacement. \\1 stands for what the first parentheses of pattern matched}
 
 \item{ignore.case}{ignore the difference between upper and lower case}
 
 \item{once}{TRUE replaces the first match only, FALSE all matches}
 }
 \description{
-replace string or string vectors using regular expression (case sensitive)
+replace what matches a regular expression (case sensitive)
+}
+\examples{
+ez.regexprep("a1b22c", "[0-9]+", "-")    # "a-b-c"
 }
 \seealso{
-\code{\link{ez.strreplace}}
+\code{\link{ez.strreplace}}, \code{\link{ez.regexprepi}}
 }

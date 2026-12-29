@@ -21,8 +21,8 @@ test_cases(list(
     spss_codes = function() {
         f = tempfile(fileext=".sav"); on.exit(unlink(f)); file.create(f)
         d = data.frame(id=1:3, empty=NA_real_, when=as.Date("2026-01-01")+0:2)
-        d$sex = ez.setlabels(c(0,1,1), c(girl=0,boy=1)); d$rate = ez.setlabel(ez.setlabels(c(1,5,9), c(low=1,high=5,refused=9)), "Rating")
-        d$fac = factor(c(0,2,2)); d$grp = factor(c("lo","hi","hi")); d$txt = ez.setlabels(c("f","m","f"), c(Female="f",Male="m"))
+        d$sex = ez.label.val(c(0,1,1), c(girl=0,boy=1)); d$rate = ez.label.var(ez.label.val(c(1,5,9), c(low=1,high=5,refused=9)), "Rating")
+        d$fac = factor(c(0,2,2)); d$grp = factor(c("lo","hi","hi")); d$txt = ez.label.val(c("f","m","f"), c(Female="f",Male="m"))
         d$miss = haven::labelled_spss(c(1,2,9), c(yes=1,no=2,refused=9), na_values=9)
         ez.saves(d, f)
         one = function(...) lapply(ez.reads(f, ...), function(v) list(class(v), as.character(v), attr(v,"labels",exact=TRUE), attr(v,"label",exact=TRUE)))
@@ -37,11 +37,11 @@ test_cases(list(
     xlcol = function() list(unname(ez.xlcolconv(c("A","Z","AA","ABC"))), unname(ez.xlcolconv(c(1,26,27,731))))
 ))
 
-test_that("ez.log copies the output to a file", {
+test_that("ez.logon copies the output to a file", {
     f = tempfile(); on.exit(unlink(f))
     printed({ez.logon(f); cat("inside\n"); ez.logoff()}); cat("")
     expect_match(paste(readLines(f), collapse=" "), "log on at.*inside.*log off at"); expect_equal(sink.number(), 0)
-    printed({ez.log(f, mode="w", timestamp=FALSE); cat("new\n"); ez.log(status=FALSE, timestamp=FALSE)})
+    printed({ez.logon(f, mode="w", timestamp=FALSE); cat("new\n"); ez.logoff()})
     expect_equal(readLines(f), "new")
 })
 
@@ -56,15 +56,15 @@ test_that("ez.type, ez.edit and ez.resavex pass the file on", {
 
 test_that("options for reading SPSS files", {
     f = tempfile(fileext=".sav"); on.exit(unlink(f)); file.create(f)
-    d = data.frame(ID=1:3, Txt=c("a",""," c")); d$Sex = ez.setlabels(c(0,1,1), c(girl=0,boy=1)); d$Long = strrep("x", c(300,2,2))
-    expect_match(printed(ez.saves(d,f)), "Long: some values", all=FALSE)
+    d = data.frame(ID=1:3, Txt=c("a",""," c")); d$Sex = ez.label.val(c(0,1,1), c(girl=0,boy=1)); d$Long = strrep("x", c(300,2,2)); d$ID = ez.label.var(d$ID, "Number")
+    ez.saves(d,f)
     for (read in list(ez.reads, ez.reads2)) {
-        r = read(f,tolower=TRUE); expect_named(r, c("id","txt","sex","long")); expect_equal(as.character(r$txt), c("a",NA,"c")); expect_equal(as.character(r$sex), c("0","1","1")); expect_equal(ez.getlabels(r$sex), c("0"="girl","1"="boy"))
+        r = read(f,tolower=TRUE); expect_named(r[1:4], c("id","txt","sex","long")); expect_equal(as.character(r$txt), c("a",NA,"c")); expect_equal(as.character(r$sex), c("0","1","1")); expect_equal(ez.label.val(r$sex), c("0"="girl","1"="boy")); expect_equal(ez.label.var(r)[["id"]], "Number")
         expect_s3_class(read(f,stringsAsFactors=TRUE)$Txt, "factor"); expect_equal(as.character(read(f,blanks.as.na=FALSE)$Txt), c("a","","c")); expect_type(read(f,atm2fac=1)$Sex, "double"); expect_equal(as.character(read(f,atm2fac=3)$Sex), c("girl","boy","boy"))
     }
     # read, save, read: nothing changes
     a = ez.reads(f); g = tempfile(fileext=".sav"); on.exit(unlink(g), add=TRUE); ez.saves(a,g); expect_equal(ez.reads(g), a)
-    expect_equal(nchar(ez.reads(f)$Long), c(255,2,2)); expect_s3_class(ez.reads(f), "data.frame", exact=TRUE)
+    expect_equal(nchar(ez.reads(f)$Long), c(300,2,2)); expect_s3_class(ez.reads(f), "data.frame", exact=TRUE)
 })
 
 test_that("options for text, Excel and MATLAB files", {
@@ -88,4 +88,42 @@ test_that("the save functions refuse the wrong kind of data and old argument nam
     for (save in list(ez.savet, ez.savex, ez.savexlist)) expect_error(save(if (identical(save, ez.savexlist)) list(d) else d, file=g))
     expect_error(ez.readt(file=f)); expect_error(ez.readx(file=g)); expect_error(ez.vx(d, file=g, debug=FALSE)); expect_error(ez.export(file=f))
     expect_equal(list.files(), before); expect_false(any(file.exists(f, g)))
+})
+
+test_that("ez.readt reads blanks and spaces like ez.readx", {
+    f = tempfile(fileext=".csv"); g = tempfile(fileext=".xlsx"); on.exit(unlink(c(f,g)))
+    writeLines(c("id,score,city,code","1,10, Rome,a","2,.,Oslo ,NA","3,12,,-9"), f); d = ez.readt(f)
+    expect_equal(d, data.frame(id=1:3, score=c(10L,NA,12L), city=c("Rome","Oslo",NA), code=c("a",NA,"-9"))); expect_equal(ez.readt(f, skip.rows=3), d[c(1,3),], ignore_attr=TRUE)
+    d = ez.readt(f, blanks.as.na=FALSE); expect_equal(d$score, c("10",".","12")); expect_equal(d$city, c("Rome","Oslo","")); expect_equal(d$code, c("a",NA,"-9"))
+    expect_equal(ez.readt(f, na.strings="-9")$code, c("a","NA",NA)); expect_equal(levels(ez.readt(f, stringsAsFactors=TRUE)$city), c("Oslo","Rome"))
+    ez.savex(data.frame(city=c(" Rome","Oslo ","",".")), g); expect_equal(ez.readx(g)$city[1:2], ez.readt(f)$city[1:2])
+})
+
+test_that("an empty sheet is an empty data frame", {
+    f = tempfile(fileext=".xlsx"); on.exit(unlink(f)); wb = openxlsx::createWorkbook(); openxlsx::addWorksheet(wb,"none"); openxlsx::addWorksheet(wb,"some"); openxlsx::writeData(wb,"some",data.frame(a=1)); openxlsx::saveWorkbook(wb,f)
+    expect_warning(d <- ez.readx(f), "No data"); expect_equal(d, data.frame()); l = suppressWarnings(ez.readxlist(f, print2scr=FALSE)); expect_equal(l, list(none=data.frame(), some=data.frame(a=1)))
+})
+
+test_that("ez.saves: a single row, and long text", {
+    f = tempfile(fileext=".sav"); on.exit(unlink(f)); d = data.frame(a=1,b="x"); ez.saves(d,f); expect_equal(ez.reads(f), d, ignore_attr=TRUE)
+    d = data.frame(a=c(1,NA),b=c(strrep("y",300),NA)); ez.saves(d,f); expect_equal(nchar(ez.reads(f)$b[1]), 300)
+})
+
+test_that("labels of an SPSS file are right for every way to read it", {
+    f = tempfile(fileext=".sav"); on.exit(unlink(f)); set.seed(1)
+    for (i in 1:20) {
+        # codes without data, codes without a label, labels in any order, two codes with the same label
+        codes = as.numeric(sort(sample(0:12, sample(3:6,1)))); labs = stats::setNames(codes, paste0("L",codes %% 10))[sample(length(codes), length(codes)-i%%2)]
+        x = sample(rep(sample(codes, length(codes)-i%%3), length.out=12)); haven::write_sav(data.frame(v=haven::labelled(x,labs,"V")), f)
+        truth = as.character(haven::as_factor(haven::read_sav(f)$v, levels="default"))
+        for (d in list(ez.reads(f), ez.reads(f,atm2fac=1), ez.reads(f,atm2fac=3), ez.reads2(f), ez.reads2(f,atm2fac=1), ez.reads2(f,atm2fac=3), ez.2factor(ez.reads(f)), ez.factorder(ez.reads(f),"v","za")))
+            {r = ez.2label(d)$v; expect_equal(as.character(r), truth); expect_equal(ez.label.var(r), "V")}
+        # and after it was saved again
+        d = ez.reads(f); ez.saves(d,f); expect_equal(ez.reads(f), d)
+    }
+    # the levels are in the order of the codes, not of the alphabet
+    haven::write_sav(data.frame(v=haven::labelled(c(10,2,1,3),c(never=1,rare=2,some=3,always=10))), f); expect_equal(levels(ez.reads(f,atm2fac=3)$v), c("never","rare","some","always"))
+    # text that is numbers
+    haven::write_sav(data.frame(v=haven::labelled(c("1","2","10"),c(one="1",two="2",ten="10"))), f)
+    d = ez.reads(f); expect_equal(as.character(ez.2label(d)$v), c("one","two","ten")); ez.saves(d,f); expect_equal(as.character(ez.2label(ez.reads(f))$v), c("one","two","ten"))
 })

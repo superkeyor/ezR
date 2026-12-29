@@ -2,13 +2,19 @@
 % Please edit documentation in R/os-file.R
 \name{ez.cwd}
 \alias{ez.cwd}
-\title{alias of \code{\link{getwd}}}
+\alias{ez.pwd}
+\title{path of the current folder, same as \code{\link{getwd}}}
 \usage{
 ez.cwd(...)
+
+ez.pwd(...)
 }
 \arguments{
 \item{...}{passed to \code{\link{getwd}}}
 }
 \description{
-alias of \code{\link{getwd}}
+path of the current folder, same as \code{\link{getwd}}
+}
+\seealso{
+\code{\link{ez.cd}} to change it, \code{\link{ez.csd}} for the folder of the script
 }

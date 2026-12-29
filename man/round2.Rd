@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats.R
 \name{round2}
 \alias{round2}
-\title{round2 always round half up (R's native round/sprintf may round .055 -> .05); vectorized}
+\title{round half up, as taught in school: 0.055 to 0.06, 2.5 to 3}
 \usage{
 round2(x, digits)
 }
@@ -12,5 +12,12 @@ round2(x, digits)
 \item{digits}{number of digits}
 }
 \description{
-round2 always round half up (R's native round/sprintf may round .055 -> .05); vectorized
+round half up, as taught in school: 0.055 to 0.06, 2.5 to 3
+}
+\details{
+R's own \code{\link{round}} gives 2 for 2.5, and round and sprintf may give .05 for .055.
+}
+\examples{
+round2(2.5, 0)    # 3
+round(2.5, 0)     # 2
 }

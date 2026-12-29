@@ -2,10 +2,13 @@
 % Please edit documentation in R/plot-theme.R
 \name{show.shape}
 \alias{show.shape}
-\title{show shape}
+\title{draw all point shapes with their numbers, for point.shape or pch}
 \usage{
 show.shape()
 }
 \description{
-show shape
+draw all point shapes with their numbers, for point.shape or pch
+}
+\seealso{
+\code{\link{show.line}}, \code{\link{show.color}}
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/os.R
 \name{ez.retry}
 \alias{ez.retry}
-\title{retry, wrapper of \code{\link{try}}}
+\title{run code again if it fails, up to a number of times, eg, for a download}
 \usage{
 ez.retry(
   expr,
@@ -13,21 +13,27 @@ ez.retry(
 )
 }
 \arguments{
-\item{expr}{no need to quote the expr}
+\item{expr}{the code to run, not quoted. Several lines go into braces}
 
-\item{times}{max number of retry attempts}
+\item{times}{how many times to try in total}
 
-\item{pause}{time in seconds between attempts}
+\item{pause}{seconds to wait between attempts}
 
-\item{print2scr}{print each failed attempt}
+\item{print2scr}{print the error of each failed attempt}
 
-\item{is.error}{a function that tells whether the result is an error}
+\item{is.error}{a function that tells whether the result is an error, eg, function(x) is.null(x). By default only a real error is one}
+}
+\value{
+the result of the code. An error if the last attempt fails as well
 }
 \description{
-retry, wrapper of \code{\link{try}}
+run code again if it fails, up to a number of times, eg, for a download
 }
-\note{
-see also \code{\link[purrr]{insistently}}
-retry(func_that_might_fail(param1, param2), times=10, pause=2) to retry calling that function
-with those parameters, give up after 10 errors, and pause 2 seconds between attempts.
+\examples{
+\dontrun{
+d = ez.retry(read.csv("https://example.com/data.csv"), times=10, pause=2)
+}
+}
+\seealso{
+\code{\link{try}}, \code{\link[purrr]{insistently}}
 }

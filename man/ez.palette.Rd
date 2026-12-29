@@ -2,54 +2,42 @@
 % Please edit documentation in R/plot-theme.R
 \name{ez.palette}
 \alias{ez.palette}
-\title{palette generator}
+\title{colors of a palette, or a picture of all palettes}
 \usage{
 ez.palette(name, n, type = c("discrete", "continuous"), nn = 10)
 }
 \arguments{
-\item{name}{Name of desired palette. To see all colors, call ez.palette() with no parameter.}
+\item{name}{name of the palette. Leave it out to draw all palettes with their names}
 
-\item{n}{Number of colors desired. Unfortunately most palettes now only
-have 4 or 5 colors. But hopefully we'll add more palettes soon. All color
-schemes are derived from the most excellent Tumblr blog:
-\href{http://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes}.
-If omitted, uses all colors}
+\item{n}{number of colors, all if left out. Most palettes have 4 to 12}
 
-\item{type}{Either "continuous" or "discrete". Use continuous if you want
-to automatically interpolate between colors}
+\item{type}{"discrete" takes the first n colors, "continuous" mixes new ones between them, for more colors than there are in the palette}
 
-\item{nn}{For a few palettes that natively support color interpolatation. See example below.}
+\item{nn}{number of colors for matlab1, matlab2 and ggplot2, which have any number of colors. Leave out n and type for these}
 }
 \value{
-A vector of colors. To see the colors, call show.color()
+a vector of colors. Without name, the names of the palettes
 }
 \description{
-palette generator
+colors of a palette, or a picture of all palettes
+}
+\details{
+Palettes: Zhu (default in the plots of ezR), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
+Paired, Dark2, Accent), and those of \href{http://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes} (Royal1, Zissou1, etc).
 }
 \examples{
-ez.palette("Royal1")
-ez.palette("GrandBudapest1")
-ez.palette("Cavalcanti1")
-ez.palette("Cavalcanti1", 3)
+ez.palette("Zhu", 3)
 show.color(ez.palette("Cavalcanti1", 3))
+ez.palette('ggplot2', nn=10)
 
-# If you need more colours than normally found in a palette, you
-# can use a continuous palette to interpolate between existing
-# colours
-pal <- ez.palette(name = "Zissou1", 21, type = "continuous")
-image(volcano, col = pal)
+# more colors than there are in the palette
+image(volcano, col=ez.palette("Zissou1", 21, type="continuous"))
+image(volcano, col=ez.palette('matlab1', nn=100))
 
-ez.palette('matlabcolor',nn=100)  # do not specify n and type
-ez.palette('matlabcolor2',nn=100)
-ez.palette('ggcolor',nn=10)
-rep(ez.palette('ggcolor',nn=10),2)
-
-# in action
-qplot(Sepal.Length,
-      Petal.Length,
-      data = iris,
-      color = Species,
-      size = Petal.Width)+
-theme_bw()+
-scale_color_manual(values = ez.palette("GrandBudapest1",3))
+# in a plot of ezR
+ez.barplot(iris, "Sepal.Length|Species", colors=ez.palette("GrandBudapest1"))
+# in a plot of ggplot2: + scale_color_manual(values=ez.palette("GrandBudapest1", 3))
+}
+\seealso{
+\code{\link{show.color}}
 }

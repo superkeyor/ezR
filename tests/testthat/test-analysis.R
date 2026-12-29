@@ -28,6 +28,17 @@ test_that("ez.logistics is a logistic regression", {
     same(r$odds_ratio, exp(m["mpg",1])); same(r$p, m["mpg",4])
 })
 
+test_that("the tests take a cmd or columns", {
+    for (cmd in c("am~mpg+hp","am ~ mpg + hp")) expect_equal(quiet(ez.logistics(mtcars, cmd, report=FALSE)), quiet(ez.logistics(mtcars, "am", "mpg", covar="hp", report=FALSE)))
+    for (cmd in c("am~cyl","am ~ cyl")) expect_equal(quiet(ez.fishers(cars2(), cmd, report=FALSE)), quiet(ez.fishers(cars2(), "am", "cyl", report=FALSE)))
+    expect_equal(quiet(ez.lms(mtcars,"mpg~wt+hp",model="lm")), quiet(ez.lms(mtcars,"mpg","wt",covar="hp",model="lm")))
+    expect_equal(names(quiet(ez.lms(cars2(),"mpg~wt|am",model="lm"))), c("ALL","auto","manual"))
+    # y as a selection with "|" is not a cmd if x is given
+    expect_equal(quiet(ez.lms(mtcars,"starts_with('mp') | starts_with('ws')","wt",model="lm",report=FALSE))$y |> sort(), "mpg")
+    for (f in list(ez.lms, ez.anovas1b, ez.logistics, ez.fishers)) expect_error(f(mtcars,"mpg"), "cannot be used here")
+    expect_error(ez.fishers(cars2(),"am~cyl+vs"), "cannot be used here")
+})
+
 test_that("ez.fishers has the fisher and chi-square tests", {
     r = quiet(ez.fishers(cars2(), "am", c("cyl","vs"), report=FALSE)); r = r[match(c("cyl","vs"), r$x),]
     for (i in 1:2) {
@@ -50,5 +61,5 @@ test_that("correlations, z scores, effect sizes and d'", {
     # hits 10 of 15, false alarms 3 of 15
     same(ez.dprime(10,3,5,12,adjusted=FALSE)$dprime, qnorm(10/15)-qnorm(3/15))
     t = t.test(mpg~am, mtcars, var.equal=TRUE); s = split(mtcars$mpg, mtcars$am)
-    d = quiet(ez.es.t.independent.msn(mean(s[[1]]),sd(s[[1]]),19,mean(s[[2]]),sd(s[[2]]),13)); same(d, quiet(ez.es.t.independent.tn(t$statistic,19,13)))
+    d = quiet(ez.es.t(m1=mean(s[[1]]),s1=sd(s[[1]]),n1=19,m2=mean(s[[2]]),s2=sd(s[[2]]),n2=13)); same(d, quiet(ez.es.t(t=t$statistic,n1=19,n2=13)))
 })

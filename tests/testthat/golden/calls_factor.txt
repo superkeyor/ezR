@@ -333,7 +333,7 @@ NA, 3L, 2L, 2L, 3L, 1L, 1L, 2L), levels = c("a", "b", "c"), class = "factor"),
     "1", "1", ".", "1", "", "2", "2", "", "", "", "2", "2", "1", 
     ".", "", ".", "1", "1", "2", "1", "2", ".", "", "1", ".", 
     "", ".")), row.names = c(NA, -60L), class = "data.frame"), 
-    c("Renamed level names:", "[]                                   --> a", 
-    "[]                                   --> b", "[]                                   --> c", 
+    c("Renamed level names:", "lo                                   --> a", 
+    "mid                                  --> b", "hi                                   --> c", 
     "", "First two items:", "lo, mid                              --> a, b"
     )))

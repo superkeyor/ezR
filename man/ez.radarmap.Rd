@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.radarmap}
 \alias{ez.radarmap}
-\title{draw a radar plot}
+\title{radar plot: the mean of many variables for each group, around a circle}
 \usage{
 ez.radarmap(
   df,
@@ -18,35 +18,37 @@ ez.radarmap(
 )
 }
 \arguments{
-\item{df}{a data frame with a single variable as factor and all othere variables being numeric}
+\item{df}{a data frame with one column for the groups, all others numeric}
 
-\item{id}{column name as id in quotes ""}
+\item{id}{name of the column with the groups}
 
-\item{stats}{perform stats (with NA removed) grouped by id, "mean", "median", "sd", "var", "none"; if "none", assume df already has summary stats}
+\item{stats}{what to show for each group, NA is left out: "mean", "median", "sd", "var". "none" if df already has only one row for each group}
 
-\item{line.width}{line width}
+\item{line.width}{width of the lines}
 
-\item{xangle}{angle to show the variable names}
+\item{xangle}{angle of the names of the variables}
 
-\item{text.size}{fontsize of variable names, if 0, no variable names shown}
+\item{text.size}{relative size of the names of the variables, 0 to hide}
 
-\item{facet}{if F show each id level separately; if T show all levels in one plot}
+\item{facet}{TRUE makes a separate plot for each group, FALSE puts all in one plot}
 
-\item{facet.text.size}{fontsize of id level names (only valid when facet=T)}
+\item{facet.text.size}{relative size of the names of the groups above the plots (only for facet=TRUE)}
 
-\item{color}{color for different id levels, if NULL, remain the same for different id levels}
+\item{color}{NULL makes all lines black, otherwise each group has its color}
 
-\item{line.style}{linetype for different id levels, if NULL, remain the same for different id levels}
+\item{line.style}{NULL makes all lines solid, any other value gives each group its line type}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot)
+a ggplot object
 }
 \description{
-variables/axes arranged in the shape of a radar map, scales are rescaled to 0-1
-\cr best works with multivariates
+radar plot: the mean of many variables for each group, around a circle
 }
-\note{
-As a reminder, the returned ggplot object can be modified post-hoc
+\details{
+Each variable is divided by its largest value first (\code{\link{ez.rescale01}}), so that all fit on one scale.
+}
+\examples{
+ez.radarmap(iris, "Species")
 }
 \references{
 \href{http://www.cmap.polytechnique.fr/~lepennec/R/Radar/RadarAndParallelPlots.html}{Erwan Le Pennec - CMAP}

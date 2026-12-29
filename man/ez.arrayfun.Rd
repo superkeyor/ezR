@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic.R
 \name{ez.arrayfun}
 \alias{ez.arrayfun}
-\title{apply array function, wrapper of mapply}
+\title{apply a function to each element of one or more arrays, like arrayfun in matlab, wrapper of \code{\link{mapply}}}
 \usage{
 ez.arrayfun(fun, ...)
 }
@@ -11,9 +11,15 @@ ez.arrayfun(fun, ...)
 
 \item{...}{one or more arrays of the same size, whose elements are the arguments of fun}
 }
+\value{
+an array of the same size as the first one
+}
 \description{
-apply array function, wrapper of mapply
+apply a function to each element of one or more arrays, like arrayfun in matlab, wrapper of \code{\link{mapply}}
+}
+\examples{
+ez.arrayfun(function(a,b) max(a,b), matrix(1:4,2), matrix(4:1,2))
 }
 \seealso{
-consider using \code{\link[dplyr]{mutate}}, eg beta = mutate(beta, Gr=substr(ez.trim(Gr),1,1))
+for columns of a data frame, \code{\link[dplyr]{mutate}}
 }

@@ -25,7 +25,7 @@ test_cases(list(
         ez.recode(d,"k","1:2=0;3:4=1"),
         ez.recode(d,"k","1=9;NA=0"),
         ez.recode(d,"num","Lo:0=0;0:Hi=1"),
-        ez.recode2(d,"k","1->5;else->0"),
+        ez.recode(d,"k","1->5;else->0",keep.old=TRUE),
         ez.replace(d,"a","x","XX"),
         ez.replace(d,"f","lo","low"),
         ez.replace(d,"k",1,99),
@@ -51,12 +51,12 @@ test_cases(list(
         ez.dropna(d),
         ez.dropna(d,"num"),
         ez.dropna(d[c("id","num","k")]),
-        ez.del(d,"a"),
-        ez.del(d,c("a","num")),
-        ez.clcoldata(d,c("a","ch")),
-        ez.clattr(l),
-        ez.clattr(l$g),
-        ez.pasteattr(d,ez.copyattr(l))
+        ez.colrm(d,"a"),
+        ez.colrm(d,c("a","num")),
+        ez.colvalues(d,c("a","ch")),
+        ez.label.val(ez.label.var(l,""),""),
+        ez.label.val(l$g,""),
+        ez.label.copy(d,l)
     ),
     calls_factor = calls(
         ez.factorder(d,"f","za"),
@@ -65,8 +65,8 @@ test_cases(list(
         ez.factorder(d,"a","num:za"),
         ez.factorder(d,"f",c("hi","mid","lo")),
         ez.factorder(d$a,"za"),
-        ez.factorelevel(d[1:3,]),
-        ez.factorelevel(droplevels(d$f)),
+        ez.factordrop(d[1:3,]),
+        ez.factordrop(droplevels(d$f)),
         ez.factorname(d,"f",c("a","b","c"))
     ),
     calls_convert = calls(
@@ -159,7 +159,7 @@ test_cases(list(
     calls_plots = calls(
         ez.maxnp(airquality),
         ez.maxnp(airquality,"Temp","Wind"),
-        ez.mvi(cars,"mpg~cyl"),
+        ez.violinplot(cars,"mpg~cyl"),
         ez.scatterplots(iris,"Species"),
         ez.scatterplots(mtcars[1:4]),
         ez.scatterplots(mtcars[1:4],lm=TRUE,ci=TRUE),

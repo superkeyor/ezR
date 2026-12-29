@@ -2,12 +2,12 @@
 % Please edit documentation in R/frame.R
 \name{left_join}
 \alias{left_join}
-\title{alias of \code{\link[dplyr]{left_join}} with a bit additional summary printout}
+\title{add the columns of a second data frame, matched by key columns, as \code{\link[dplyr]{left_join}}, and print the sizes}
 \usage{
 left_join(x, y, by = NULL, copy = FALSE, suffix = c(".x", ".y"), ...)
 }
 \arguments{
-\item{x}{a data frame}
+\item{x}{a data frame, all of its rows are kept}
 
 \item{y}{the data frame to join}
 
@@ -15,12 +15,18 @@ left_join(x, y, by = NULL, copy = FALSE, suffix = c(".x", ".y"), ...)
 
 \item{copy}{passed to \code{\link[dplyr]{left_join}}}
 
-\item{suffix}{added to columns with the same name}
+\item{suffix}{added to other columns that have the same name in x and y}
 
 \item{...}{passed to \code{\link[dplyr]{left_join}}}
 }
 \description{
-alias of \code{\link[dplyr]{left_join}} with a bit additional summary printout
+add the columns of a second data frame, matched by key columns, as \code{\link[dplyr]{left_join}}, and print the sizes
+}
+\details{
+Also prints the rows, columns and missing values of x, y and the result, to notice rows that were duplicated or not matched.
+}
+\examples{
+left_join(data.frame(id=1:3, a=4:6), data.frame(id=1:2, b=7:8), by="id")
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}
@@ -33,24 +39,15 @@ Other data transformation functions:
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2label]{ez.2label()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.num]{ez.num()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

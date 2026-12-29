@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats.R
 \name{ez.compare}
 \alias{ez.compare}
-\title{compare two vectors, two dataframes}
+\title{compare two vectors or data frames: how many values or rows are in both, or only in one}
 \usage{
 ez.compare(x, y, value = FALSE, ...)
 }
@@ -11,13 +11,20 @@ ez.compare(x, y, value = FALSE, ...)
 
 \item{y}{the vector or data frame to compare it with}
 
-\item{value}{T/F, print out setdiff results}
+\item{value}{TRUE also prints the values that are only in x or only in y}
 
 \item{...}{passed to \code{\link[dplyr]{union}}, \code{\link[dplyr]{intersect}}, \code{\link[dplyr]{setdiff}}}
 }
-\description{
-compare two vectors, two dataframes
+\value{
+nothing
 }
-\note{
-nrow() for data frame, length() for vector. union/intersect remove duplication
+\description{
+compare two vectors or data frames: how many values or rows are in both, or only in one
+}
+\details{
+Prints the size of the union (Union) and the intersection (Inter), the number of all and of different values in x (LH) and y (RH),
+how many are only in x (LH>) or only in y (<RH), and whether both have the same values. Duplicates count once in union and intersection.
+}
+\examples{
+ez.compare(1:3, 2:5, value=TRUE)
 }

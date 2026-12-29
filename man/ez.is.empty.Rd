@@ -2,40 +2,36 @@
 % Please edit documentation in R/basic.R
 \name{ez.is.empty}
 \alias{ez.is.empty}
-\title{Empty Value}
+\title{check which values are empty: NULL, NA, NaN, FALSE, or text without characters}
 \usage{
 ez.is.empty(x, trim = TRUE, ...)
 }
 \arguments{
-\item{x}{an object to check its emptiness}
+\item{x}{an object}
 
-\item{trim}{trim whitespace? (\code{TRUE} by default)}
+\item{trim}{whether text that has only spaces is empty}
 
-\item{...}{additional arguments for \code{\link{sapply}}}
+\item{...}{passed to \code{\link{sapply}}}
 }
 \value{
-a logical vector (vectorized).
+TRUE or FALSE for each element
 }
 \description{
-Rails-inspired helper that checks if vector values are "empty", i.e. if it's: \code{NULL}, zero-length, \code{NA}, \code{NaN}, \code{FALSE}, an empty string. Note that unlike its native R \code{is.<something>} sibling functions, \code{is.empty} is vectorised (hence the "values").
+check which values are empty: NULL, NA, NaN, FALSE, or text without characters
+}
+\details{
+Works on each element of a vector or list. An object of length 0 is empty as well. The number 0 is not empty.
 }
 \note{
-copied from https://cran.r-project.org/web/packages/rapportools/index.html
+modified from is.empty of the package rapportools, where 0 is empty, https://cran.r-project.org/web/packages/rapportools/index.html
 }
 \examples{
-\dontrun{
-is.empty(NULL)     # [1] TRUE
-is.empty(c())      # [1] TRUE
-is.empty(NA)       # [1] TRUE
-is.empty(NaN)      # [1] TRUE
-is.empty("")       # [1] TRUE
-is.empty(0)        # [1] TRUE --> (\code{0} jerry changed to FALSE)
-is.empty(0.00)     # [1] TRUE --> (\code{0} jerry changed to FALSE)
-is.empty("    ")   # [1] TRUE
-is.empty("foobar") # [1] FALSE
-is.empty("    ", trim = FALSE)    # [1] FALSE
-# is.empty is vectorised!
-all(is.empty(rep("", 10)))        # [1] TRUE
-all(is.empty(matrix(NA, 10, 10))) # [1] TRUE
-}
+ez.is.empty(NULL)                  # TRUE
+ez.is.empty(NA)                    # TRUE
+ez.is.empty(FALSE)                 # TRUE
+ez.is.empty(0)                     # FALSE
+ez.is.empty("    ")                # TRUE
+ez.is.empty("    ", trim=FALSE)    # FALSE
+ez.is.empty("foobar")              # FALSE
+all(ez.is.empty(rep("", 10)))      # TRUE
 }

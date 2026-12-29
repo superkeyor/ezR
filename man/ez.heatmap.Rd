@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{ez.heatmap}
 \alias{ez.heatmap}
-\title{plot a heatmap with values shown}
+\title{plot a table of numbers as colors, eg, a correlation matrix}
 \usage{
 ez.heatmap(
   df,
@@ -19,32 +19,40 @@ ez.heatmap(
 )
 }
 \arguments{
-\item{df}{data frame in wide format, like a correlation matrix}
+\item{df}{data frame in wide format: a column with the names of the rows, and columns of numbers}
 
-\item{id}{a column name as id, will be shown as x axis, quoted ""}
+\item{id}{name of the column with the names of the rows, shown on the y axis}
 
-\item{show.values}{whether to show values in addition to color in the plot}
+\item{show.values}{whether to write the numbers into the plot}
 
-\item{remove.zero}{remove the leading 0 as in correlation, 0.02->.02 (0.00 becomes "<.01")
-\cr only works when show.value=T}
+\item{remove.zero}{write numbers as correlations: with two digits and without the 0 before the point, .02 (0.00 becomes "<.01").
+Only for show.values=TRUE}
 
-\item{xangle}{the x axis label angle, default=270 (vertical), suggests 330 if label is not too long}
+\item{xangle}{angle of the x axis labels, 270=vertical. 330 is good if the names are not too long}
 
-\item{colors}{low, middle, high}
+\item{colors}{colors for low, zero and high values}
 
 \item{basesize}{base font size}
 
-\item{xsize}{x axis label font relative size}
+\item{xsize}{relative size of the x axis labels}
 
-\item{ysize}{y axis label font relative size}
+\item{ysize}{relative size of the y axis labels}
 
 \item{legend.position}{"bottom", "top", "left", "right", "none"}
 
 \item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
-a ggplot object (+theme_apa() to get apa format plot)
+a ggplot object
 }
 \description{
-plot a heatmap with values shown
+plot a table of numbers as colors, eg, a correlation matrix
+}
+\examples{
+r = data.frame(ez.r(mtcars[1:5]))
+r$id = rownames(r)
+ez.heatmap(r, "id", show.values=TRUE)
+}
+\seealso{
+\code{\link{ez.corrmap}}
 }

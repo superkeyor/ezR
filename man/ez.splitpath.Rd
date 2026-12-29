@@ -3,7 +3,7 @@
 \name{ez.splitpath}
 \alias{ez.splitpath}
 \alias{ez.sp}
-\title{splitpath}
+\title{split a path into folder, name and extension}
 \usage{
 ez.splitpath(path)
 
@@ -16,7 +16,7 @@ ez.sp(path)
 list(dir, file, ext): the folder as a full path, the name without extension, the extension with its dot
 }
 \description{
-splitpath
+split a path into folder, name and extension
 }
 \examples{
 ez.splitpath("/Users/jerry/Downloads/report.pdf")   # "/Users/jerry/Downloads", "report", ".pdf"

@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats-view.R
 \name{ez.vc}
 \alias{ez.vc}
-\title{format a vector for constructing a sprintf command}
+\title{write a vector as text with c() around it, to copy or to put into code}
 \usage{
 ez.vc(x, ...)
 }
@@ -12,16 +12,16 @@ ez.vc(x, ...)
 \item{...}{passed to \code{\link{ez.vv}}: printn, quote, order}
 }
 \value{
-string
+the text
 }
 \description{
-vc (c(vv)), vi (view everything print out), vv (view format vector), vx (view excel), View (built-in).
+write a vector as text with c() around it, to copy or to put into code
 }
 \examples{
-\dontrun{
-# sprintf("c(\%s)",ez.vv(x,...)).
-# ez.sprintf('model = "|model|", type = |ez.vc(type)|')
-# use | to replace with brace for documentation purpose,
-# because of weird error of roxygen "mismatched braces or quotes"
+ez.vc(c("a","b"))        # "c('a', 'b')"
+cols = c("mpg","wt")
+ez.eval(sprintf("colMeans(mtcars[\%s])", ez.vc(cols)))
 }
+\seealso{
+\code{\link{ez.vv}}, \code{\link{ez.esp}}
 }

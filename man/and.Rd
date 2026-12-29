@@ -2,10 +2,13 @@
 % Please edit documentation in R/basic.R
 \name{and}
 \alias{and}
-\title{and}
+\title{the operator & as a function, eg, for a pipe}
 \usage{
 and()
 }
 \description{
-and
+the operator & as a function, eg, for a pipe
+}
+\examples{
+and(c(TRUE,FALSE), TRUE)    # TRUE FALSE
 }

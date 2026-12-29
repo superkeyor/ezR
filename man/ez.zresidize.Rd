@@ -2,26 +2,32 @@
 % Please edit documentation in R/stats-transform.R
 \name{ez.zresidize}
 \alias{ez.zresidize}
-\title{residualize variable, returning it changed in-place (i.e under its original column name)}
+\title{remove the effect of covariates from variables: each becomes its residuals, under the same name}
 \usage{
 ez.zresidize(df, col, covar, model = "lm", scale = TRUE, ...)
 }
 \arguments{
 \item{df}{a data frame}
 
-\item{col}{a single var or a vector of var names to regress out covar}
+\item{col}{the columns to change, evaluated by \code{\link{ez.colsel}}}
 
-\item{covar}{covariates, one or more than one covar}
+\item{covar}{one or more covariates to regress out}
 
 \item{model}{'lm', 'lmrob' (MM-type Estimators, robustbase), 'lmRob' (automatically chooses, robust), 'rlm' (MASS)}
 
-\item{scale}{unstandarize or standardize residual}
+\item{scale}{TRUE returns z scores of the residuals, FALSE the residuals as they are}
 
-\item{...}{additional param passed to the specified model}
+\item{...}{passed to the function of the model}
 }
 \value{
-dataframe with col residualized in place (i.e under its original column name). If covar have NA, then that row for col will be NA.
+a new data frame. A row with a missing covariate has NA in col. The variable labels are kept
 }
 \description{
-residualize variable, returning it changed in-place (i.e under its original column name)
+remove the effect of covariates from variables: each becomes its residuals, under the same name
+}
+\examples{
+d = ez.zresidize(mtcars, c('mpg','hp'), 'wt')
+}
+\seealso{
+\code{\link{ez.zresid}}
 }

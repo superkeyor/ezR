@@ -2,10 +2,16 @@
 % Please edit documentation in R/os-file.R
 \name{ez.go}
 \alias{ez.go}
-\title{cd(csd); source("shared.R")}
+\title{go to the folder of the running script and run shared.R there, if it exists}
 \usage{
 ez.go()
 }
 \description{
-cd(csd); source("shared.R")
+go to the folder of the running script and run shared.R there, if it exists
+}
+\details{
+The same as ez.cd(); source("shared.R"). No message if shared.R is missing, but also not if it has an error.
+}
+\seealso{
+\code{\link{ez.cd}}
 }

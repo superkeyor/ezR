@@ -1,28 +1,39 @@
 # simple data types: numbers, vectors, matrices
 
-#' not in
+#' which values are not in a table, the opposite of \code{\link{\%in\%}}
 #' @name not_in
 #' @param x the values to look for
 #' @param table the values to look in
+#' @return TRUE or FALSE for each element of x
+#' @examples
+#' c(1,5) %!in% 1:3    # FALSE TRUE
 #' @export
 # https://stackoverflow.com/questions/5831794/opposite-of-in
 `%!in%` = function (x, table) is.na(match(x, table, nomatch=NA_integer_))
 
-#' not
+#' the operator ! as a function, eg, for a pipe
+#' @examples
+#' not(c(TRUE,FALSE))    # FALSE TRUE
 #' @export
 not = `!`
 
-#' and
+#' the operator & as a function, eg, for a pipe
+#' @examples
+#' and(c(TRUE,FALSE), TRUE)    # TRUE FALSE
 #' @export
 and = `&`
 
-#' or
+#' the operator | as a function, eg, for a pipe
+#' @examples
+#' or(c(TRUE,FALSE), FALSE)    # TRUE FALSE
 #' @export
 or = `|`
 
-#' switch the names and values of a named vector, so that names->values, values->names
+#' swap the names and values of a named vector
 #' @param x a named vector
-#' @return a new named vector, if input is NULL or not named vector, return the inital input vector direclty.
+#' @return a new named vector. If x is NULL or has no names, x itself
+#' @examples
+#' ez.flipflop(c(a=1, b=2))    # c("1"="a", "2"="b")
 #' @export
 ez.flipflop = function(x){
     # is.null(names(NULL)) -> TRUE
@@ -33,40 +44,32 @@ ez.flipflop = function(x){
     return(theNames)
 }
 
-#' alias of \code{\link{class}}
+#' class of an object, same as \code{\link{class}} (not \code{\link{typeof}})
 #' @export
 ez.typeof = class
 
-#' alias of \code{\link{Sys.sleep}}, in seconds
+#' wait for some seconds, same as \code{\link{Sys.sleep}}
 #' @param ... passed to \code{\link{Sys.sleep}}
 #' @seealso \code{\link{ez.pause}}
 #' @export
 ez.sleep = function(...) Sys.sleep(...)
 
-#' Empty Value
-#'
-#' Rails-inspired helper that checks if vector values are "empty", i.e. if it's: \code{NULL}, zero-length, \code{NA}, \code{NaN}, \code{FALSE}, an empty string. Note that unlike its native R \code{is.<something>} sibling functions, \code{is.empty} is vectorised (hence the "values").
-#' @param x an object to check its emptiness
-#' @param trim trim whitespace? (\code{TRUE} by default)
-#' @param ... additional arguments for \code{\link{sapply}}
-#' @return a logical vector (vectorized).
-#' @note copied from https://cran.r-project.org/web/packages/rapportools/index.html
+#' check which values are empty: NULL, NA, NaN, FALSE, or text without characters
+#' @details Works on each element of a vector or list. An object of length 0 is empty as well. The number 0 is not empty.
+#' @param x an object
+#' @param trim whether text that has only spaces is empty
+#' @param ... passed to \code{\link{sapply}}
+#' @return TRUE or FALSE for each element
+#' @note modified from is.empty of the package rapportools, where 0 is empty, https://cran.r-project.org/web/packages/rapportools/index.html
 #' @examples
-#' \dontrun{
-#' is.empty(NULL)     # [1] TRUE
-#' is.empty(c())      # [1] TRUE
-#' is.empty(NA)       # [1] TRUE
-#' is.empty(NaN)      # [1] TRUE
-#' is.empty("")       # [1] TRUE
-#' is.empty(0)        # [1] TRUE --> (\code{0} jerry changed to FALSE)
-#' is.empty(0.00)     # [1] TRUE --> (\code{0} jerry changed to FALSE)
-#' is.empty("    ")   # [1] TRUE
-#' is.empty("foobar") # [1] FALSE
-#' is.empty("    ", trim = FALSE)    # [1] FALSE
-#' # is.empty is vectorised!
-#' all(is.empty(rep("", 10)))        # [1] TRUE
-#' all(is.empty(matrix(NA, 10, 10))) # [1] TRUE
-#' }
+#' ez.is.empty(NULL)                  # TRUE
+#' ez.is.empty(NA)                    # TRUE
+#' ez.is.empty(FALSE)                 # TRUE
+#' ez.is.empty(0)                     # FALSE
+#' ez.is.empty("    ")                # TRUE
+#' ez.is.empty("    ", trim=FALSE)    # FALSE
+#' ez.is.empty("foobar")              # FALSE
+#' all(ez.is.empty(rep("", 10)))      # TRUE
 #' @export
 ez.is.empty = function(x, trim = TRUE, ...) {
     vgsub = function(pattern, replacement, x, ...){
@@ -107,18 +110,18 @@ ez.is.empty = function(x, trim = TRUE, ...) {
         sapply(x, ez.is.empty, trim = trim, ...)
 }
 
-#' check numeric
-#' @description check if a str obj is actually numeric
-#' @param x a str vector, or a factor of str vector, or numeric vector. x will be coerced and trimws.
-#' @param na.as.true whether NA (including actual NA and na.strings) will be treated as numeric like
-#' @param na.strings case sensitive strings that will be treated to NA.
-#' @return a logical vector (vectorized).
-#' @note Using regular expression
-#' \cr TRUE for any actual numeric c(3,4,5,9.9) or c("-3","+4.4",   "-42","4L","9L",   "1.36e4","1.36E4",    NA, "NA", "","NaN", NaN):
-#' \cr positive or negative numbers with no more than one decimal c("-3","+4.4") OR
-#' \cr positive or negative integers (e.g., c("-42","4L","39L")) OR
-#' \cr positive or negative numbers in scientific notation c("1.36e4","1.36e-4","1.36e+4","1.36E4")
-#' \cr NA, or na.strings
+#' check which values are numbers, also when they are stored as text
+#' @details Numbers are, eg:
+#' \cr with or without sign and decimals: "-3", "+4.4", ".5"
+#' \cr integers as R writes them: "-42", "4L"
+#' \cr scientific notation: "1.36e4", "1.36E-4"
+#' @param x a vector or a factor. Spaces around a value are ignored
+#' @param na.as.true whether missing values, including na.strings, count as numbers
+#' @param na.strings text that counts as missing, case sensitive
+#' @return TRUE or FALSE for each element
+#' @examples
+#' ez.is.numeric.like(c("-3", "1.36e4", "4L", "a", "N/A", NA))                      # TRUE TRUE TRUE FALSE TRUE TRUE
+#' ez.is.numeric.like(c("-3", "1.36e4", "4L", "a", "N/A", NA), na.as.true=FALSE)    # TRUE TRUE TRUE FALSE FALSE FALSE
 #' @export
 ez.is.numeric.like = function(x,na.as.true=TRUE,na.strings=c('','.','NA','na','N/A','n/a','NaN','nan')){
     x = trimws(x,'both')
@@ -129,68 +132,39 @@ ez.is.numeric.like = function(x,na.as.true=TRUE,na.strings=c('','.','NA','na','N
     return((result))
 }
 
-#' convert a column (or all columns) in a data frame, or a vector into numeric type, call type.convert or as.numeric
-#' @details Both value and variable label attributes will be removed when converting variables to characters.
-#' @details see \url{http://stackoverflow.com/a/22701462/2292993}
+#' convert text that contains numbers to numbers, in a vector or in columns of a data frame
+#' @details By default, text is converted only if all of its values are numbers or na.strings, and a factor never is.
+#' With force=TRUE, text and factors are always converted, and what is not a number becomes NA.
+#' \cr A converted column loses its variable label and value labels.
+#' \cr See \url{http://stackoverflow.com/a/22701462/2292993}
 #' @param x a character vector, data frame, list, or a factor
-#' @param col internally evaluated by eval('dplyr::select()')()
-#' \cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only
-#' \cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all cols in x
-#' \cr        if x is not a data frame, col is ignored
-#' @param force T/F. a string vec/col that only has string of num or na.strings, eg c('1','2')->c(1,2) will always become num.
-#' \cr If T, convert everything (factor, etc) to character first then to numeric (no warning for NA coerce). Otherwise factor untouched, factor(1:2)->factor(1:2)
-#' \cr See example for more
-#' @param na.strings case sensitive strings that will be coverted to NA even if force=F. The function will NOT do a trimws(x,'both') before conversion, supposedly up to this step, spaces have already been trimmed.
-#' @param print2scr print what is done
+#' @param col the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns
+#' @param force TRUE also converts factors, and text that is not all numbers
+#' @param na.strings text that becomes NA, case sensitive. Spaces around a value are not removed before
+#' @param print2scr print how many NAs are new
 #' @param ... passed to \code{\link[utils]{type.convert}}
-#' @return a converted vector, data frame
-#' \cr with \code{\link{ez.2value}} if x is a factor with chars, will be converted to 1 2 3 etc, see its example
-#' \cr \code{\link{ez.num}} keeps the same char as is
+#' @return the converted vector or data frame
 #' @examples
-#' ez.num(c(1,2,3,NA),force=T)                        # -> c(1,2,3,NA), no change, directly pass through
-#' ez.num(c(1,2,3,NA),force=F)                        # -> c(1,2,3,NA), no change, directly pass through
+#' ez.num(c('1','2',NA))                          # c(1,2,NA)
+#' ez.num(c('1','','N/A'))                        # c(1,NA,NA)
+#' ez.num(c('1','N/A','a'))                       # no change, because of 'a'
+#' ez.num(c('1','N/A','a'), force=TRUE)           # c(1,NA,NA)
 #'
-#' ez.num(c('1','2','3',NA),force=F)                  # -> c(1,2,3,NA)
-#' ez.num(c('1','2','3',NA),force=T)                  # -> c(1,2,3,NA)
-#' ez.num(c('1','','NA',"N/A",NA),force=F)            # -> c(1,NA,NA,NA,NA)  # na.strings treated as NA even if force=F
-#' ez.num(c('1','','NA',"N/A",NA),force=T)            # -> c(1,NA,NA,NA,NA)
+#' ez.num(factor(c('1','2',NA)))                  # no change
+#' ez.num(factor(c('1','2',NA)), force=TRUE)      # c(1,2,NA)
+#' ez.num(factor(c('5','a')), force=TRUE)         # c(5,NA), while ez.2value gives c(0,1)
 #'
-#' ez.num(c('1','N/A','a',"NA",NA),force=F)           # -> same vector # more than na.strings
-#' ez.num(c('1','N/A','a',"NA",NA),force=T)           # -> c(1,NA,NA,NA,NA)
-#'
-#' ez.num(factor(c(1,2,3,NA)),force=F)                # -> factor [1,2,3,NA]
-#' ez.num(factor(c(1,2,3,NA)),force=T)                # -> c(1,2,3,NA)
-#' ez.num(factor(c('1','2','3',NA)),force=F)          # -> factor [1,2,3,NA]
-#' ez.num(factor(c('1','2','3',NA)),force=T)          # -> c(1,2,3,NA)
-#' ez.num(factor(c('1','','NA',"N/A",NA)),force=F)    # -> factor ['1','','NA',"N/A",NA]
-#' ez.num(factor(c('1','','NA',"N/A",NA)),force=T)    # -> c(1,NA,NA,NA,NA)
-#'
-#' ez.num(factor(c('1','N/A','a',"NA",NA)),force=F)   # -> same factor # more than na.strings
-#' ez.num(factor(c('1','N/A','a',"NA",NA)),force=T)   # -> c(1,NA,NA,NA,NA)
-#'
-#' d <- data.frame(char = letters[1:5],
-#'                 fake_char = as.character(1:5),
-#'                 fac = factor(1:5),
-#'                 char_fac = factor(letters[1:5]),
-#'                 mixed_char = c(1,2,'N/A','4','f'),
-#'                 num = 1:5, stringsAsFactors = FALSE)
-#' #   char fake_char fac char_fac mixed_char num
-#' # 1    a         1   1        a          1   1
-#' # 2    b         2   2        b          2   2
-#' # 3    c         3   3        c        N/A   3
-#' # 4    d         4   4        d          4   4
-#' # 5    e         5   5        e          f   5
+#' d = data.frame(char = letters[1:5],
+#'                fake_char = as.character(1:5),
+#'                fac = factor(1:5),
+#'                char_fac = factor(letters[1:5]),
+#'                mixed_char = c(1,2,'N/A','4','f'),
+#'                num = 1:5, stringsAsFactors = FALSE)
 #' sapply(d, class)
-#' #        char   fake_char         fac    char_fac  mixed_char         num
-#' # "character" "character"    "factor"    "factor" "character"   "integer"
-#' sapply(ez.num(d), class)
-#' #        char   fake_char         fac    char_fac  mixed_char         num
-#' # "character"   "integer"    "factor"    "factor" "character"   "integer"
-#' ez.num(d,col=NULL,force=F)
-#' ez.num(d,col=NULL,force=T)
-#' ez.num(d,col=c("char","mixed_char"),force=F)
-#' ez.num(d,col=c("char","mixed_char"),force=T)
-#' @seealso \code{\link{ez.2value}}
+#' sapply(ez.num(d), class)                       # only fake_char changes
+#' sapply(ez.num(d, force=TRUE), class)           # all are numeric, or integer
+#' ez.num(d, col=c("char","mixed_char"), force=TRUE)
+#' @seealso \code{\link{ez.2value}}, which turns a factor or text that is not a number into 0, 1, 2 etc
 #' @family data transformation functions
 #' @export
 ez.num = function(x, col=NULL, force=FALSE, print2scr=TRUE, na.strings=c('-','','.','NA','na','N/A','n/a','NaN','nan'), ...){
@@ -198,7 +172,7 @@ ez.num = function(x, col=NULL, force=FALSE, print2scr=TRUE, na.strings=c('-','',
         # http://stackoverflow.com/a/22701462/2292993
         # as.numeric(factor(5:10)) # not what you'd expect
         # protect factor, not converted unless force
-        if (force && (is.factor(e) || is.character(e))) return(suppressWarnings(as.numeric(as.character(e))))
+        if (force && (is.factor(e) || is.character(e))) return(.put.labels(suppressWarnings(as.numeric(as.character(e))), .value.labels(e), ez.label.var(e)))
         # type.convert() takes only character, not factor, numeric, logic
         if (!is.character(e) || !all(ez.is.numeric.like(e,na.strings=na.strings))) return(e)
         e = utils::type.convert(e, as.is=TRUE, na.strings=na.strings, ...)
@@ -216,16 +190,16 @@ ez.num = function(x, col=NULL, force=FALSE, print2scr=TRUE, na.strings=c('-','',
     return(result)
 }
 
-#' convert a column (or all columns) in a data frame, or a vector into character type, call as.character
-#' @details Both value and variable label attributes will be removed when converting variables to characters.
-#' @param x a data frame or a vector/col
-#' @param col internally evaluated by eval('dplyr::select()')()
-#' \cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only
-#' \cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all cols in x
-#' \cr        if x is a data frame, col is NA (a special case), convert all numeric NAs to character NAs, for bind_rows. see https://github.com/tidyverse/dplyr/issues/2584
-#' \cr        if x is not a data frame, col is ignored
-#' @return a character vector or a data frame with changed col(s)
-#' @note ez.2char only coverts factor, ez.str coverts all types, both use as.character
+#' convert to text, a vector or columns of a data frame
+#' @details The variable label and value labels are removed.
+#' @param x a data frame or a vector
+#' @param col the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns
+#' \cr NA (a special case) converts only the numeric columns that have missing values, for bind_rows, see https://github.com/tidyverse/dplyr/issues/2584
+#' @return a character vector or a data frame with changed columns
+#' @note \code{\link{ez.2char}} converts only factors, ez.str converts all types
+#' @examples
+#' ez.str(1:3)
+#' ez.str(iris[1:3,], c("Sepal.Length","Species"))
 #' @seealso \code{\link{ez.2char}}
 #' @family data transformation functions
 #' @export
@@ -238,73 +212,85 @@ ez.str = function(x, col=NULL){
     .each.col(x, col, function(e) as.character(e))
 }
 
-#' alias of \code{\link{ceiling}}
+#' round up to the next integer, same as \code{\link{ceiling}}
 #' @export
 ez.ceil = ceiling
 
-#' alias of \code{\link{floor}}
+#' round down to the next integer, same as \code{\link{floor}}
 #' @export
 ez.floor = floor
 
-#' alias of \code{\link{trunc}}
+#' cut off the decimals, rounding toward 0, same as \code{\link{trunc}}
 #' @export
 ez.fix = trunc
 
-#' alias of \code{\link{round}}
+#' round to a number of digits, same as \code{\link{round}}, where 0.5 becomes 0 (see \code{\link{round2}})
 #' @export
 ez.round = round
 
-#' quotient
-#' @param m dividend
-#' @param n divider
+#' whole number of times that n fits into m, same as m \%/\% n
+#' @param m dividend, the number to divide
+#' @param n divisor, the number to divide by
 #' @examples
-#' # 11 is given as the dividend and 5 the divider, (ie, 11 divided by 5, or divide 11 by 5), then 2(quotient) and 1(remainder).
+#' ez.quotient(11, 5)     # 2
+#' ez.remainder(11, 5)    # 1
 #' @seealso \code{\link{ez.remainder}}
 #' @export
 ez.quotient = function (m,n) {
     return(m%/%n)
 }
 
-#' remainder
-#' @param m dividend
-#' @param n divider
+#' what is left when m is divided by n, same as m \%\% n
+#' @param m dividend, the number to divide
+#' @param n divisor, the number to divide by
 #' @examples
-#' # 11 is given as the dividend and 5 the divider, (ie, 11 divided by 5, or divide 11 by 5), then 2(quotient) and 1(remainder).
+#' ez.quotient(11, 5)     # 2
+#' ez.remainder(11, 5)    # 1
 #' @seealso \code{\link{ez.quotient}}
 #' @export
 ez.remainder = function (m,n){
     return(m%%n)
 }
 
-#' similar to python range (python: left inclusive, right exclusive), wrapper of \code{\link{seq}}, may also consider 1:3
+#' numbers from start to stop with a fixed step, wrapper of \code{\link{seq}}
 #' @param start the first number
-#' @param stop the last number
+#' @param stop the last number, included if a step ends there (unlike range in python)
 #' @param step the distance between numbers
-#' @return a vector (both ends inclusive)
+#' @return a vector
 #' @examples
-#' ez.range(1,3) # 1 2 3, equivalent to 1:3
+#' ez.range(1,3)       # 1 2 3, the same as 1:3
+#' ez.range(0,1,.25)
+#' @seealso \code{\link{ez.linspace}}, which takes how many numbers instead of the step
 #' @export
 ez.range = function(start, stop, step=1){seq(start, stop, by=step)}
 
-#' linspace
+#' n equally spaced numbers from start to stop, like linspace in matlab
 #' @param start the first number
 #' @param stop the last number
-#' @param n number of points
+#' @param n how many numbers
+#' @return a vector
+#' @examples
+#' ez.linspace(0, 1, 5)    # 0 0.25 0.5 0.75 1
+#' @seealso \code{\link{ez.range}}, which takes the step instead of how many numbers
 #' @export
 ez.linspace = function(start, stop, n){
     seq(start, stop, length=n)
 }
 
-#' replicate a matrix, n * n (if m not provided) or n * m
-#' @param x a numeric vector or matrix
+#' repeat a matrix n times down and m times across, like repmat in matlab
+#' @param x a numeric vector (as one row) or matrix
 #' @param n number of copies vertically
-#' @param m number of copies horizontally
+#' @param m number of copies horizontally, the same as n by default
+#' @return a matrix
+#' @examples
+#' ez.repmat(1:2, 2, 3)
 #' @export
 ez.repmat = function(x, n, m = n) {
     if (length(x) == 0) return(c())
     if (!is.numeric(x) && !is.complex(x))
         stop("Argument 'a' must be a numeric or complex.")
-    if (is.vector(x))
+    # not is.vector, which is FALSE for a vector with labels
+    if (is.null(dim(x)))
         x = matrix(x, nrow = 1, ncol = length(x))
     if (!is.numeric(n) || !is.numeric(m) ||
         length(n) != 1 || length(m) != 1)
@@ -317,12 +303,14 @@ ez.repmat = function(x, n, m = n) {
     matrix(1, n, m) %x% x  # Kronecker product
 }
 
-#' reshape matrix
+#' change the number of rows and columns of a matrix, like reshape in matlab
 #' @param x a matrix or a vector
 #' @param n number of rows
-#' @param m number of columns
-#' @return ez.reshape(x, n, m) returns the n-by-m matrix whose elements are taken column-wise from x.
-#' \cr An error results if x does not have n*m elements. If m is missing, it will be calculated from n and the size of x.
+#' @param m number of columns, by default calculated from n and the size of x
+#' @return a matrix with n rows and m columns, filled column by column with the elements of x
+#' \cr An error if x does not have n*m elements
+#' @examples
+#' ez.reshape(1:6, 2)    # 2 rows, 3 columns
 #' @export
 ez.reshape = function (x, n, m){
     if (missing(m))
@@ -333,104 +321,102 @@ ez.reshape = function (x, n, m){
     return(x)
 }
 
-#' apply array function, wrapper of mapply
+#' apply a function to each element of one or more arrays, like arrayfun in matlab, wrapper of \code{\link{mapply}}
 #' @param fun a function
 #' @param ... one or more arrays of the same size, whose elements are the arguments of fun
-#' @seealso consider using \code{\link[dplyr]{mutate}}, eg beta = mutate(beta, Gr=substr(ez.trim(Gr),1,1))
+#' @return an array of the same size as the first one
+#' @examples
+#' ez.arrayfun(function(a,b) max(a,b), matrix(1:4,2), matrix(4:1,2))
+#' @seealso for columns of a data frame, \code{\link[dplyr]{mutate}}
 #' @export
 ez.arrayfun = function(fun, ...){
     dots = list(...)
     if (length(dots) < 1)
         stop("Empty list of arrays: Rsult cannot be computed.")
     d = dim(dots[[1]])
+    size = function(x) if (is.null(dim(x))) length(x) else dim(x)
+    # mapply repeats the shorter one without a message
+    if (!all(vapply(dots, function(x) identical(size(x), size(dots[[1]])), TRUE))) stop("the arrays must have the same size: ", toString(vapply(dots, function(x) paste(size(x), collapse="x"), "")))
     r = mapply(fun, ...)
+    if (length(r) != prod(size(dots[[1]]))) stop("fun must return one value for each element")
     dim(r) = d
     return(r)
 }
 
-#' similar to matlab find, find non-zero in a vector
-#' @param x logical input
-#' @return index vector
+#' positions of the values that are TRUE or not 0, like find in matlab
+#' @param x a logical or numeric vector, or a matrix
+#' @return the positions, for a matrix a matrix with their rows and columns. NA is left out
 #' @examples
-#' ez.find(a>1)
+#' x = c(1,5,3)
+#' ez.find(x>2)    # 2 3
 #' @export
 ez.find = function(x){
     which( if (is.logical(x)) x else x != 0, arr.ind = TRUE )
 }
 
-#' random number, alias of \code{\link{runif}}
-#' @param ... passed to \code{\link{runif}}
+#' random numbers between 0 and 1, or min and max, same as \code{\link{runif}}
+#' @param ... passed to \code{\link{runif}}: how many, min, max
 #' @examples
-#' runif(n, min = 0, max = 1)
-#' # runif(n) generates n uniform random numbers between 0 and 1.
-#' # runif(n, a, b) generates n uniform random numbers between a and b.
-#' # Two standard normal variates with a mean of 42 and a standard deviation of 9: rnorm(2, mean=42, sd=9).
-#' # A binomial variate: rbinom(1, size=6, prob=0.333)
-#' # Five poisson variate: rpois(5, lambda=8)
-#' # Nine gamma variates: rgamma(9, shape=4, rate=0.333)
-#' # Sample(1:10, 3, replace=T) ->get integers
+#' ez.rand(3)            # 3 numbers between 0 and 1
+#' ez.rand(3, 10, 20)    # 3 numbers between 10 and 20
+#' # other distributions
+#' rnorm(2, mean=42, sd=9)             # normal
+#' rbinom(1, size=6, prob=0.333)       # binomial
+#' rpois(5, lambda=8)                  # poisson
+#' rgamma(9, shape=4, rate=0.333)      # gamma
+#' sample(1:10, 3, replace=TRUE)       # integers
 #' @export
 ez.rand = function(...) runif(...)
 
-#' replaces non-finite values (Inf, -Inf, NaN, NA) with \code{NA}s in array-like objects
-#' @param x An array-like object, or vector
-#' @return Returns \code{x} with non-finite values (Inf, -Inf, NaN, NA) replaced with \code{NA}s.
-#' @note is.na() returns TRUE for both NA and NaN, however is.nan() return TRUE for NaN (0/0) and FALSE for NA.
-#' \cr mean(c(NA,NA),na.rm=T)  ---> NaN, mean(c(NA,NA),na.rm=F) ---> NA  sum(c(NA,NA),na.rm=T)  ---> 0, sum(c(NA,NA),na.rm=F) ---> NA
+#' replace all kinds of missing values with NA: empty text, text such as "N/A", NaN, Inf, and your own codes such as 999
+#' @details Text and factors: na.strings become NA, and spaces around the values are removed. Numbers: NaN, Inf and -Inf become NA.
+#' \cr Labels are kept, except the value labels of what is now NA.
+#' @param x a data frame, a vector, matrix or array
+#' @param col the columns if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns
+#' @param na.strings text that becomes NA, case sensitive, compared after spaces around it are removed. NULL only removes the spaces
+#' @param na.values more values that become NA, eg, c(-99,999)
+#' @param print2scr print how many values are replaced. NaN counts too
+#' @return the changed data, of the same type
+#' @note is.na() is TRUE for both NA and NaN, but is.nan() is TRUE for NaN (0/0) and FALSE for NA.
+#' \cr Without any value, the mean is NaN and the sum is 0: mean(c(NA,NA),na.rm=TRUE), sum(c(NA,NA),na.rm=TRUE)
 #' @examples
-#' ez.nan2na(Inf)
-#' ez.nan2na(rep(c(0, -Inf, Inf, NA, NaN), 3))
-#' ez.nan2na(matrix(c(0, Inf, -Inf, 0), 2, 2))
-#' ez.nan2na(array(c(0, -Inf, Inf, 1, NaN), dim = c(2, 3, 4)))
-#' ez.nan2na(ts(rep(c(0, -Inf, Inf), 2), frequency = 5))
-#' # ez.nan2na(factor(c('ab','de'))) ez.nan2na(c('ab','de'))  # returns the original
-#' @seealso \code{\link{is.finite}}, \code{\link{NA}}
+#' ez.2na(c(" a ", "", "N/A"))                     # "a" NA NA
+#' ez.2na(c(" a ", "", "N/A"), na.strings=NULL)    # "a" "" "N/A"
+#' ez.2na(c(1, NaN, Inf))                          # 1 NA NA
+#' ez.2na(matrix(c(0, Inf, -Inf, 0), 2, 2))
+#' d = data.frame(id=1:3, score=c(5,999,Inf), town=c("x","","NA"))
+#' ez.2na(d)
+#' ez.2na(d, "score", na.values=999)
+#' @seealso \code{\link{ez.replace}} for one value, \code{\link{ez.replacewhen}} for a condition, \code{\link{ez.num}} for text to numbers, \code{\link{ez.dropna}}
+#' @family data transformation functions
 #' @export
-ez.nan2na = function(x) {
-    if (is.character(x)) return(x)
-
-    # https://cran.r-project.org/web/packages/cmrutils/index.html
-    if(!is.null(x))
-    {
-        result = x
-        result[!is.finite(result)] = NA
+ez.2na = function(x, col=NULL, na.strings=c('','.','NA','na','N/A','n/a','NaN','nan'), na.values=NULL, print2scr=TRUE) {
+    if (is.data.frame(x)) {
+        for (name in ez.colsel(x,col)) {
+            old = x[[name]]; new = ez.2na(old, na.strings=na.strings, na.values=na.values, print2scr=FALSE)
+            if (print2scr) .report.na(old, new, sprintf(' in column %s', name))
+            x[[name]] = new
+        }
+        return(x)
     }
-    else {
-        result = NULL
+    if (is.null(x) || is.list(x)) return(x)
+    old = x
+    if (is.character(x) && !is.null(dim(x))) x[] = .blank2na(as.vector(x), na.strings)
+    else if (is.character(x) || is.factor(x)) x = .blank2na(x, na.strings)
+    else x = .nan2na(x)
+    if (length(na.values)) {
+        # the codes also lose their value labels
+        labs = .value.labels(x)
+        x[x %in% na.values] = NA
+        if (is.factor(x)) x = ez.factordrop(x)
+        if (any(labs %in% na.values)) x = .put.labels(x, labs[!labs %in% na.values], ez.label.var(x))
     }
-    return(result)
+    if (print2scr) .report.na(old, x)
+    return(x)
 }
 
-#' replaces blank-ish elements of a factor or character vector to NA
-#' @param x a vector of factor or character or any type
-#' @param na.strings case sensitive strings that will be coverted to NA. The function will do a trimws(x,'both') before conversion. If NULL, do only trimws, no conversion to NA.
-#' @return Returns a vector trimws (always for factor, character) and NA converted (if matching na.strings). Attributes will also be kept ('label','labels', 'value.labels').
-#' @seealso \code{\link{ez.nan2na}}, \code{\link{ez.is.numeric.like}}, \code{\link{ez.num}}
-#' @export
-ez.blank2na = function(x,na.strings=c('','.','NA','na','N/A','n/a','NaN','nan')) {
-    if (!is.factor(x) && !is.character(x)) return(x)
-    clean.labels = function(labs) {
-        if (is.null(labs)) return(NULL)
-        if (is.character(labs)) labs[] = trimws(labs,'both')
-        if (!is.null(names(labs))) names(labs) = trimws(names(labs),'both')
-        # also remember to remove na.strings from value labels
-        labs[! labs %in% na.strings]
-    }
-    lab = attr(x, 'label', exact = TRUE)
-    labs1 = clean.labels(attr(x, 'labels', exact = TRUE))
-    labs2 = clean.labels(attr(x, 'value.labels', exact = TRUE))
-    if (! is.null(lab)) lab = trimws(lab,'both')
-
-    factored = is.factor(x)
-    # trimws will convert factor to character
-    x = trimws(x,'both')
-    x[x %in% na.strings] = NA
-    # the levels will be reset here
-    if (factored) x = factor(x)
-
-    # NULL removes the attr, but '' results in empty attr
-    attr(x, 'label') = lab
-    attr(x, 'labels') = labs1
-    attr(x, 'value.labels') = labs2
-    return(x)
+# how many values became NA
+.report.na = function(old, new, where='') {
+    n = sum(is.na(new) & (!is.na(old) | if (is.numeric(old)) is.nan(old) else FALSE))
+    if (n>0) cat(sprintf('%5.0f values to NA%s\n', n, where))
 }

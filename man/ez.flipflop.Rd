@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic.R
 \name{ez.flipflop}
 \alias{ez.flipflop}
-\title{switch the names and values of a named vector, so that names->values, values->names}
+\title{swap the names and values of a named vector}
 \usage{
 ez.flipflop(x)
 }
@@ -10,8 +10,11 @@ ez.flipflop(x)
 \item{x}{a named vector}
 }
 \value{
-a new named vector, if input is NULL or not named vector, return the inital input vector direclty.
+a new named vector. If x is NULL or has no names, x itself
 }
 \description{
-switch the names and values of a named vector, so that names->values, values->names
+swap the names and values of a named vector
+}
+\examples{
+ez.flipflop(c(a=1, b=2))    # c("1"="a", "2"="b")
 }

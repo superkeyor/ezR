@@ -2,23 +2,30 @@
 % Please edit documentation in R/stats-transform.R
 \name{ez.zresid}
 \alias{ez.zresid}
-\title{(z) residual}
+\title{residuals of a fitted model, as z scores by default}
 \usage{
 ez.zresid(model, method = 1)
 }
 \arguments{
-\item{model}{a fitted model}
+\item{model}{a fitted model, eg, from lm()}
 
-\item{method}{1=scale(resid), 2=resid (unstandarized), 3=stats::rstandard}
+\item{method}{1=z scores of the residuals, 2=residuals as they are, 3=\code{\link[stats]{rstandard}}}
+}
+\value{
+a vector
 }
 \description{
-(z) residual
+residuals of a fitted model, as z scores by default
 }
 \note{
-according to jerry's test, \code{\link[stats]{rstandard}} and \code{\link[MASS]{stdres}} give the same results, both of which are slightly different from (but very close to, highly correlated with) method 1
-\cr SPSS linear regression->save->residuals (menu)
-\cr r z score of resid or residuals = SPSS z score of unstandardized residual
-\cr r resid or residuals = SPSS unstandardized residual
-\cr r stats::rstandard = MASS::stdres = SPSS studentized residual
-\cr \href{https://stackoverflow.com/q/40062482/2292993}{https://stackoverflow.com/q/40062482/2292993}
+The names in SPSS (linear regression, save, residuals):
+\cr method 2 = unstandardized residual, and method 1 = its z score
+\cr method 3 = studentized residual, the same as \code{\link[MASS]{stdres}}. It is very close to method 1
+\cr see \href{https://stackoverflow.com/q/40062482/2292993}{https://stackoverflow.com/q/40062482/2292993}
+}
+\examples{
+ez.zresid(lm(mpg~wt, mtcars))
+}
+\seealso{
+\code{\link{ez.zresidize}}
 }

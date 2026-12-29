@@ -1,20 +1,23 @@
 # environment, packages, repositories, system, notification
 
-#' alias of \code{\link{stop}}
+#' stop with an error message, same as \code{\link{stop}}, but without the call in the message
 #' @param ... passed to \code{\link{stop}}
 #' @param call. whether the call is part of the error message
 #' @export
 ez.error = function(..., call.=FALSE) stop(..., call.=call.)
 
-#' retry, wrapper of \code{\link{try}}
-#' @param expr no need to quote the expr
-#' @param times max number of retry attempts
-#' @param pause time in seconds between attempts
-#' @param print2scr print each failed attempt
-#' @param is.error a function that tells whether the result is an error
-#' @note see also \code{\link[purrr]{insistently}}
-#' retry(func_that_might_fail(param1, param2), times=10, pause=2) to retry calling that function
-#' with those parameters, give up after 10 errors, and pause 2 seconds between attempts.
+#' run code again if it fails, up to a number of times, eg, for a download
+#' @param expr the code to run, not quoted. Several lines go into braces
+#' @param times how many times to try in total
+#' @param pause seconds to wait between attempts
+#' @param print2scr print the error of each failed attempt
+#' @param is.error a function that tells whether the result is an error, eg, function(x) is.null(x). By default only a real error is one
+#' @return the result of the code. An error if the last attempt fails as well
+#' @examples
+#' \dontrun{
+#' d = ez.retry(read.csv("https://example.com/data.csv"), times=10, pause=2)
+#' }
+#' @seealso \code{\link{try}}, \code{\link[purrr]{insistently}}
 #' @export
 ez.retry = function(expr, times=5, pause=3, print2scr=FALSE, is.error=function(x) "try-error" %in% class(x)) {
     # https://stackoverflow.com/a/26973761/2292993
@@ -50,13 +53,17 @@ ez.retry = function(expr, times=5, pause=3, print2scr=FALSE, is.error=function(x
     return(retval)
 }
 
-#' exit without prompt to save workspace image
+#' quit R at once, without saving the workspace and without asking
 #' @export
 exit = function() { q("no") }
 
-#' debug mode on/off 1/0 T/F. NULL-> getOption('debug')
-#' @param on 1/TRUE=on, 0/FALSE=off, NULL=return the current mode
-#' @return if mode=NULL, returns invisible T/F (unset=T in an interactive session). if mode=1/0, returns nothings
+#' switch debug mode on or off, or show it: whether \code{\link{ez.vx}} opens Excel
+#' @details Sets the option 'debug' until R is closed. If it was never set, debug mode is on in an interactive session and off in a script.
+#' @param on 1/TRUE=on, 0/FALSE=off, NULL=show the current mode
+#' @return for on=NULL, TRUE or FALSE, invisibly. Otherwise nothing
+#' @examples
+#' ez.debug(0)    # Excel does not open any more
+#' ez.debug()
 #' @export
 ez.debug = function(on=NULL) {
     if (is.null(on)) {
@@ -71,10 +78,14 @@ ez.debug = function(on=NULL) {
     return(invisible(NULL))
 }
 
-#' get/set warn error mode
-#' @param mode 1/0/NULL. if 1/0, set mode; if NULL, get mode, wrapper of getOption('warn')
-#' @param print2scr print what is done
-#' @return invisible 1/0/NULL (corresponding to old--if set, or current--if get, status on/off/Not set)
+#' turn warnings into errors, or back, to find where a warning comes from
+#' @details Sets the option 'warn': 2 (each warning is an error) for on, and 1 (warnings are shown at once) for off.
+#' @param mode 1=on, 0=off, NULL=show the current mode
+#' @param print2scr print the mode
+#' @return the mode before the change, or the current one for mode=NULL, invisibly: 1=on, 0=off
+#' @examples
+#' ez.warn(1)
+#' ez.warn(0)
 #' @export
 ez.warn = function(mode=NULL,print2scr=TRUE) {
     opt = getOption('warn')
@@ -92,13 +103,22 @@ ez.warn = function(mode=NULL,print2scr=TRUE) {
         if (print2scr) ez.pprint('Warn Error Mode Status: Off')}
 
     if (is.null(opt)) return(invisible(NULL))
-    else return(invisible(opt-1))
+    else return(invisible(if (opt>=2) 1 else 0))
 }
 
-#' print out or set the repo
-#' @param repo NULL=print out current repo; 'default'='https://cloud.r-project.org' (standard CRAN); 'latest'='https://packagemanager.posit.co/cran/latest'; else like '2016-08-01'='https://packagemanager.posit.co/cran/2016-08-01'
-#' \cr 'pinned'=the dated snapshot this version of ezR was tested with
-#' @return NULL
+#' show or set the repository that packages are installed from
+#' @param repo NULL shows the current one, otherwise until R is closed:
+#' \cr 'default': standard CRAN, https://cloud.r-project.org
+#' \cr 'latest': https://packagemanager.posit.co/cran/latest
+#' \cr a date like '2024-01-15': CRAN as it was on this day, https://packagemanager.posit.co/cran/2024-01-15
+#' \cr 'pinned': the date with which this version of ezR was tested
+#' @return nothing
+#' @examples
+#' ez.repo()
+#' \dontrun{
+#' ez.repo('pinned')
+#' }
+#' @seealso \code{\link{ez.install}}, whose repo is for one call only
 #' @export
 ez.repo = function(repo=NULL){
     if (is.null(repo)) {
@@ -224,26 +244,41 @@ ez.find.bin = function(package, start="2023-12-21", end=Sys.Date(), by="1 month"
     return(invisible(NULL))
 }
 
-#' print env
-#' @return invisible NULL
+#' show the folder (library) that packages are installed into
+#' @return nothing
+#' @seealso \code{\link{ez.ver}} for more information
 #' @export
 ez.env=function(){
     message('\n',"Using library: ", .libPaths()[1])
     return(invisible(NULL))
 }
 
-#' @rdname ez.env
-#' @export
-ez.envr = ez.env
-
-#' sedit
-#' @param path path of the file, the current script by default
+#' edit a file in Sublime Text, by default the script that is open or running
+#' @details On macOS and Windows, if Sublime Text is installed (on Windows, version 3 in C:\\Program Files).
+#' @param path path of the file, can be several. Default: the current script, see \code{\link{ez.csf}}
+#' @examples
+#' \dontrun{
+#' sedit()
+#' sedit("~/notes.txt")
+#' }
+#' @seealso \code{\link{profile}}, \code{\link{rprofile}} for the startup files, \code{\link{ez.edit}} for the editor of R
 #' @export
 sedit = function(path=ez.csf()) .sublime(path)
 
-#' profile
+#' edit the startup file of the terminal in Sublime Text: ~/.bash_profile
+#' @details On Windows, it opens the files of the terminal cmder instead: note.txt, user_profile.cmd and user_aliases.cmd in
+#' \%WINAPPS\%/PortableApps/cmder. Needs Sublime Text, see \code{\link{sedit}}.
+#' @param fitted,... a fitted model and other arguments: they are passed to \code{\link[stats]{profile}} of the stats package, which has the same name
+#' @return nothing, or for a model the result of \code{\link[stats]{profile}}
+#' @examples
+#' \dontrun{
+#' profile()
+#' }
+#' p = profile(nls(mpg ~ a + b*wt, mtcars, start=list(a=40, b=-5)))    # stats::profile
+#' @seealso \code{\link{rprofile}} for the startup file of R, \code{\link{sedit}}
 #' @export
-profile = function(){
+profile = function(fitted, ...){
+    if (!missing(fitted)) return(stats::profile(fitted, ...))
     if (ez.getos()=='Windows'){
         .sublime(ez.fp("%WINAPPS%/PortableApps/cmder/note.txt"), ez.fp("%WINAPPS%/PortableApps/cmder/cmder/config/user_profile.cmd"), ez.fp("%WINAPPS%/PortableApps/cmder/cmder/config/user_aliases.cmd"))
     } else {
@@ -262,38 +297,52 @@ profile = function(){
     return(invisible(NULL))
 }
 
-#' rprofile
+#' edit the startup file of R in Sublime Text: ~/.Rprofile, whose code runs each time R starts
+#' @details Restart R after a change. Needs Sublime Text, see \code{\link{sedit}}.
+#' @examples
+#' \dontrun{
+#' rprofile()
+#' }
+#' @seealso \code{\link{profile}} for the startup file of the terminal, \code{\link{sedit}}, \code{\link{Startup}}
 #' @export
 rprofile = function() .sublime("~/.Rprofile")
 
-#' wrapper of \code{\link{eval}}
-#' @param code R code in text, e.g., constructed with sprintf()
-#' @param env caller's envir, could be environment(), .GlobalEnv (same as globalenv()), default is parent.frame()
-#'        if default parent.frame() does not work properly, try passing environment()
-#'        tricky/hard to hard-code/default it in this wrapper function, R does not support call stack well.
-#' @return this function evaluates the code in the caller's envir, so the actual return depends on the caller/code
+#' run R code that is given as text, wrapper of \code{\link{eval}}
+#' @param code R code as text, eg, made with sprintf()
+#' @param env where the code runs and where its variables are made, by default where the function is called. If this does not work properly, try environment()
+#' @return the result of the code
 #' @examples
-#' ez.eval('z=9',environment())
+#' ez.eval('z=9')
+#' z    # 9
+#' @seealso \code{\link{ez.esp}}, which first fills in values
 #' @export
 ez.eval = function(code,env = parent.frame()){
     eval(parse(text = code),envir = env)
 }
 
-#' @rdname ez.eval
-#' @export
-ez.evaluate = ez.eval
-
-#' eval sprintf
-#' @param code code as a string, values in braces are filled in by \code{\link{ez.sprintf}}
-#' @param env where the code is evaluated
+#' run R code that is given as text, after filling in the values in braces
+#' @param code R code as text, values in braces are filled in as by \code{\link{ez.sprintf}}
+#' @param env where the values are looked up and the code runs, by default where the function is called
+#' @return the result of the code
+#' @examples
+#' name = "wt"
+#' ez.esp('mean(mtcars${name})')    # the same as mean(mtcars$wt)
+#' @seealso \code{\link{ez.eval}}
 #' @export
 ez.esp = function(code,env = parent.frame()){
     code = glue::glue(code,.envir=env)
     eval(parse(text = code),envir = env)
 }
 
-#' update ez package itself
-#' @param force install from github even if the local source exists
+#' update ezR to its newest version
+#' @details What it does depends on how ezR is installed:
+#' \cr on the computer of the developer (macOS with the source in ~/Dropbox/Apps/RStudio/ezR): publishes the source with publish.sh,
+#' which commits and pushes it, and restarts RStudio
+#' \cr in a library of uvr (eg, ~/uvr/rho): runs the installer of ezR, which also updates R and the packages. On Windows it prints the command to run
+#' \cr otherwise: installs it from GitHub
+#' \cr Restart R afterwards.
+#' @param force skip the first way, and install from GitHub even if nothing is new
+#' @return nothing
 #' @export
 ez.updateself = function(force=FALSE) {
     # file.exists works for folder as well
@@ -359,15 +408,14 @@ ez.updateself = function(force=FALSE) {
     return(invisible(NULL))
 }
 
-#' print the version of a package
-#' @param package package name in quotes, default is NULL
-#' @param all logical.  If \code{TRUE} all of the functions from the package
-#' will be displayed regardless of whether they're exported or not.
-#' @param character.only logical. If \code{TRUE} the input is a variable
-#' containing the package name.
-#' @return if package not provided, prints R version, installed packages/versions and etc
+#' show the version and the functions of a package, or R and all installed packages
+#' @param package name of the package in quotes. NULL shows the version of R, the repository, the library and all installed packages with their versions
+#' @param all TRUE lists all functions of the package, FALSE only those for users (exported)
+#' @examples
+#' ez.ver('glue')
+#' @seealso \code{\link{ez.session}} for the packages in use
 #' @export
-ez.ver = function(package=NULL, all = FALSE, character.only = FALSE){
+ez.ver = function(package=NULL, all = FALSE){
     if (!is.null(package)) {
         # https://github.com/trinker/pacman/blob/master/R/p_functions.R
         ns = loadNamespace(package)
@@ -387,19 +435,6 @@ ez.ver = function(package=NULL, all = FALSE, character.only = FALSE){
         message(sprintf("Library: %s",paste0(.libPaths(),collapse = '; ')))
     }
 }
-
-#' @rdname ez.ver
-#' @export
-ez.verr = ez.ver
-
-#' alias of \code{\link{library}}
-#' @param ... passed to \code{\link{library}}
-#' @export
-ez.import = function(...) library(...)
-
-#' @rdname ez.import
-#' @export
-ez.include = ez.import
 
 # the folder of the uvr project whose library R uses, NULL in a normal R library
 .uvr.project = function() {
@@ -520,8 +555,9 @@ ez.require = function(package, ..., lib.loc=NULL, repo=NULL){
     invisible(res)
 }
 
-#' unload a package, wrapper of detach(package, unload=TRUE, character.only = TRUE)
-#' @param package package name in string
+#' detach a package and unload it, the opposite of library()
+#' @param package name of the package, in quotes
+#' @seealso \code{\link{ez.remove}} to delete it from the computer
 #' @export
 ez.unload = function(package){
     search_item = paste("package", package, sep = ":")
@@ -583,13 +619,15 @@ ez.remove = function(package, ...) {
 #' @export
 ez.uninstall = function(package, ...) ez.remove(package, ...)
 
-#' clear, clean  console, workspace, plot or variable(s)
-#' @param area 0 all, \cr
-#'             1 console only \cr
-#'             2 workspace only \cr
-#'             3 plot only \cr
-#'             'var' particular var \cr
-#'             c('var1','var2') particular vars
+#' clear the console, delete all variables and close the plot, or only one of these
+#' @param area 0 (default)=all three, 1=console, 2=all variables of the workspace, except those that start with a dot, 3=plot,
+#' \cr or the names of variables to delete: 'var', c('var1','var2')
+#' @examples
+#' \dontrun{
+#' ez.clear()               # also deletes all variables
+#' ez.clear(1)
+#' ez.clear(c('x','y'))
+#' }
 #' @export
 ez.clear = function(area=0) {
     # area[1] used, to work around when c('var1','var2') provided
@@ -615,39 +653,31 @@ ez.clear = function(area=0) {
     null = gc()  # call garbage collection
 }
 
-#' @rdname ez.clear
-#' @export
-ez.clean = ez.clear
-
-#' @rdname ez.clear
-#' @export
-ez.cl = ez.clear
-
-#' alias of \code{\link{find}}
+#' find which attached package a function or variable is in, same as \code{\link{find}}
 #' @param ... passed to \code{\link{find}}
+#' @examples
+#' ez.which("lm")    # "package:stats"
 #' @export
 ez.which = function(...) find(...)
 
-#' alias of \code{\link{sessionInfo}}
+#' versions of R, the system and the packages in use, same as \code{\link{sessionInfo}}
 #' @param ... passed to \code{\link{sessionInfo}}
-#' @return Print version information about R, the OS and attached or loaded packages.
-#' @seealso \code{\link{objects}}
+#' @note For the variables, see \code{\link{ls.str}}
+#' @seealso \code{\link{ez.ver}} for all installed packages
 #' @export
-ez.whos = function(...) sessionInfo(...)
+ez.session = function(...) sessionInfo(...)
 
-#' @rdname ez.whos
-#' @export
-ez.who = ez.whos
-
-#' user path like in Matlab
-#' @description alias of \code{\link{search}}
+#' list the attached packages in the order in which R searches them, like path in matlab, same as \code{\link{search}}
 #' @param ... passed to \code{\link{search}}
+#' @seealso \code{\link{ez.which}}, \code{\link{ez.env}} for the folder of the packages
 #' @export
 ez.path = function(...) search(...)
 
 #' run a command in the shell, wrapper of \code{\link{system}}
 #' @param cmd the command, one text
 #' @param ... passed to \code{\link{system}}, eg, intern=TRUE to return what it prints
+#' @examples
+#' ez.run("echo hello")
 #' @export
 ez.run = function(cmd, ...) system(cmd, ...)
 
@@ -715,8 +745,10 @@ ez.notify = function(message, title=NULL) {
     invisible(is.null(problem))
 }
 
-#' detect os
-#' @return 'Darwin','Linux', 'Windows', test with ==
+#' name of the operating system
+#' @return 'Darwin' (macOS), 'Linux' or 'Windows'
+#' @examples
+#' if (ez.getos()=='Darwin') cat('this is a Mac')
 #' @export
 ez.getos = function(){
     # https://stackoverflow.com/a/40212214/2292993
@@ -724,8 +756,8 @@ ez.getos = function(){
     Sys.info()[['sysname']]
 }
 
-#' pause the execution of an R script until a user presses the Enter key, no parameter () needed
-#' @seealso \code{\link{ez.sleep}}
+#' wait until the user presses Enter
+#' @seealso \code{\link{ez.sleep}} to wait for some seconds
 #' @export
 ez.pause = function(){
     # https://diego.assencio.com/?index=86c137b502561d44b8be02f06d80ee16

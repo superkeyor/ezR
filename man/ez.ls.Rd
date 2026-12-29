@@ -2,7 +2,7 @@
 % Please edit documentation in R/os-file.R
 \name{ez.ls}
 \alias{ez.ls}
-\title{ls, the files in a folder, without its folders: ez.lsd lists those}
+\title{list the files in a folder, without its folders}
 \usage{
 ez.ls(pattern = "*", folder = ".", regex = NULL, full = TRUE, hidden = FALSE)
 }
@@ -21,7 +21,7 @@ ez.ls(pattern = "*", folder = ".", regex = NULL, full = TRUE, hidden = FALSE)
 a char vector with 0, 1 or more elements, sorted by name
 }
 \description{
-ls, the files in a folder, without its folders: ez.lsd lists those
+list the files in a folder, without its folders
 }
 \note{
 Nothing found gives an empty vector, also for a misspelled folder: ez.ls("Downlods") looks for a file with that name.
@@ -36,4 +36,7 @@ ez.ls("~/Downloads")             # all files in it
 ez.ls(regex="^Class_.*xlsx$")    # names that match a regular expression
 ez.ls("~/Downloads", regex="csv$")   # in another folder, the same as ez.ls(regex="csv$", folder="~/Downloads")
 }
+}
+\seealso{
+\code{\link{ez.lsd}} for the folders, \code{\link{ez.fls}} for the files in all subfolders as well
 }

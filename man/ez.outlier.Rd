@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats-transform.R
 \name{ez.outlier}
 \alias{ez.outlier}
-\title{univariate outlier cleanup}
+\title{find outliers in each variable, and remove or replace them}
 \usage{
 ez.outlier(
   x,
@@ -19,58 +19,46 @@ ez.outlier(
 \arguments{
 \item{x}{a data frame or a vector}
 
-\item{col}{passed to \code{\link{ez.selcol}}. colwise processing
-\cr        if x is a data frame, col specified, process that col only.
-\cr        if x is a data frame, col unspecified (i.e., NULL default), process all cols
-\cr        if x is not a data frame, col is ignored
-\cr        could be multiple cols}
+\item{col}{the columns if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns. Each one is checked on its own}
 
-\item{method}{z score, mad, or IQR (John Tukey)}
+\item{method}{how to measure the distance from the middle:
+\cr 'z': from the mean, in standard deviations
+\cr 'mad': from the median, in median absolute deviations (modified z score)
+\cr 'iqr': beyond the quartiles, in interquartile ranges (John Tukey, as in a boxplot)}
 
-\item{cutoff}{abs(x) > cutoff will be treated as outliers. Default/auto values (i.e. if NA):
-\cr z 95% of values fall within 1.96, qnorm(0.025,lower.tail=F), or 3
-\cr mad 2.5, which is the standard recommendation, or 5.2
-\cr iqr 1.5
-\cr if multiple values specified, use the first one (an exception is hack=T, during which method and cutoff same length or scalar)}
+\item{cutoff}{a value with a larger distance is an outlier. NA=3 for z, 2.5 for mad, 1.5 for iqr.
+Others in use are 1.96 for z (95\% of the values are within), and 5.2 for mad}
 
-\item{fillout}{how to process outlier, fill with na, mean, median (columnwise for data frame), or
-null --> remove outlier (only for vector or df with single col specified, auto switch to na if otherwise)}
+\item{fillout}{what to do with outliers:
+\cr 'null' (default): remove them, so that a vector gets shorter, and a data frame loses these rows. With several columns, 'na' is used instead
+\cr 'na', 'mean', 'median': replace them, with the mean or median of the column}
 
-\item{hack}{call mapply to try all method and cutoff (same length or scalar, ie, different methods with
-corresponding cutoff, or same method with different cutoff).}
+\item{hack}{TRUE tries several methods and cutoffs and only prints (and plots) what each one finds. method and cutoff then have the same length, or one of them is a single value}
 
-\item{plot}{boxplot and hist before and after outlier processing.}
+\item{plot}{boxplot and histogram, with and without the outliers}
 
 \item{na.rm}{leave out NA when the cutoff is calculated}
 
-\item{print2scr}{print what is done}
+\item{print2scr}{print how many outliers are found}
 }
 \value{
-a new data frame or vector. If hack=T, returns nothings
+a new data frame or vector, invisibly. Nothing if hack=TRUE
 }
 \description{
-univariate outlier cleanup
+find outliers in each variable, and remove or replace them
 }
 \note{
-univariate outlier approach
-The Z-score method relies on the mean and standard deviation of a group of data to measure central
-tendency and dispersion. This is troublesome, because the mean and standard deviation are highly
-affected by outliers – they are not robust. In fact, the skewing that outliers bring is one of the
-biggest reasons for finding and removing outliers from a dataset!
-Another drawback of the Z-score method is that it behaves strangely in small datasets – in fact,
-the Z-score method will never detect an outlier if the dataset has fewer than 12 items in it.
-\cr
-\cr
-Median absolute deviation, modified z-score. The median and MAD are robust measures of central tendency and dispersion, respectively.
-\cr
-\cr
-Interquartile range method is that, like the modified Z-score method, it uses a robust measure of dispersion.
-\cr
+The mean and standard deviation of the z score method are themselves strongly affected by outliers. In small samples it misses them:
+the largest possible z is (n-1)/sqrt(n), so with the cutoff 3 it never finds one among 10 or fewer values.
+\cr The median, the MAD and the interquartile range are robust, which means that outliers hardly change them.
 }
 \examples{
-set.seed(1234)
-x = rnorm(10)
-iris \%>\% ez.outlier(1,fillout='na',plot=T,hack=T,method=c('mad'),cutoff=c(1,3,2))
-iris \%>\% ez.outlier(1,fillout='null',plot=T,hack=T,method=c('z','mad','iqr'),cutoff=c(3,5,1.5))
-iris \%>\% ez.outlier(1,fillout='null',plot=T,hack=T,method=c('z','mad','iqr'),cutoff=NA)
+x = c(1:10, 100)
+ez.outlier(x)                                  # z finds none in this small sample
+ez.outlier(x, method='mad')                    # 100 is removed
+print(ez.outlier(x, method='mad', fillout='na'))
+d = ez.outlier(iris, 'Sepal.Width', method='iqr', plot=TRUE)
+# compare methods, without changing the data
+ez.outlier(iris, 1, hack=TRUE, method=c('z','mad','iqr'))
+ez.outlier(iris, 1, hack=TRUE, method='mad', cutoff=c(1,3,2))
 }

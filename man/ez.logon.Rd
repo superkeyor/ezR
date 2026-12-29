@@ -2,29 +2,37 @@
 % Please edit documentation in R/io.R
 \name{ez.logon}
 \alias{ez.logon}
-\title{prints/Directs output to both terminal and a file (log.txt) globally, wrapper of \code{\link{ez.log}}}
+\alias{ez.logoff}
+\title{write everything that is printed also to a log file, wrapper of \code{\link{sink}}}
 \usage{
-ez.logon(path = "log.txt", mode = "a", status = TRUE, timestamp = TRUE)
+ez.logon(path = "log.txt", mode = "a", timestamp = TRUE)
+
+ez.logoff()
 }
 \arguments{
-\item{path}{name of the log file}
+\item{path}{path of the log file}
 
-\item{mode}{a=append; w=overwrite}
+\item{mode}{a=append to an existing file, w=overwrite it}
 
-\item{status}{T=open the redirection/file, F=close the redirection}
-
-\item{timestamp}{T=insert timestamp at the beginning and end, F=otherwise}
+\item{timestamp}{whether to write the date and time at the start and at the end}
 }
 \value{
 nothing
 }
 \description{
-prints/Directs output to both terminal and a file (log.txt) globally, wrapper of \code{\link{ez.log}}
+write everything that is printed also to a log file, wrapper of \code{\link{sink}}
+}
+\details{
+Messages, warnings and errors are not written to the file.
+\cr Only one log can be on: starting another one stops the first.
 }
 \examples{
-# logging on: logon()
-# logging off: logoff()  # does not accept any parameter
+\dontrun{
+ez.logon("thelog.txt")
+print("this is on the screen and in the file")
+ez.logoff()
+}
 }
 \seealso{
-\code{\link{ez.print}}
+\code{\link{ez.print}}, which writes one text to a file
 }

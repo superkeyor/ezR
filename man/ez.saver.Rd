@@ -3,7 +3,7 @@
 \name{ez.saver}
 \alias{ez.saver}
 \alias{ez.writer}
-\title{save one (only one) object to a rds file}
+\title{save one R object to an rds file, same as \code{\link{saveRDS}}}
 \usage{
 ez.saver(data, path, ...)
 
@@ -17,19 +17,18 @@ ez.writer(data, path, ...)
 \item{...}{passed to \code{\link{saveRDS}}}
 }
 \description{
-save one (only one) object to a rds file
+save one R object to an rds file, same as \code{\link{saveRDS}}
 }
 \note{
-alias of \code{\link{saveRDS}}
-\cr x=5; saveRDS(x, "my.rds")
-\cr
-\cr usage for save (you have to always explicitly specify file=):
-\cr      1) save(x, file='my.rda'), save(x, y, file='my.rda'), save('x', y, file='my.rda')
-\cr      2) save(list='x', file='my.rda'), save(list=c('x', 'y'), file='my.rda')
-\cr      the variable name will also be the same as when you save
-\cr      if you want a different name, you have to assign variable to that name first
-\cr
-\cr save.image(file='my.rda')
-\cr
-\cr load(file)
+To save several objects with their names, use base R: \code{save(x, y, file='my.rda')}, or \code{save.image(file='my.rda')} for all.
+\code{load('my.rda')} brings them back under the same names
+}
+\examples{
+\dontrun{
+ez.saver(iris, "iris.rds")
+d = ez.readr("iris.rds")
+}
+}
+\seealso{
+\code{\link{ez.readr}}
 }

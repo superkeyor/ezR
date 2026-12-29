@@ -2,7 +2,7 @@
 % Please edit documentation in R/io.R
 \name{ez.type}
 \alias{ez.type}
-\title{show the content of a file in read-only mode, wrapper of wrapper of \code{\link{file.show}}}
+\title{show the content of a text file, read-only, wrapper of \code{\link{file.show}}}
 \usage{
 ez.type(path)
 }
@@ -10,5 +10,8 @@ ez.type(path)
 \item{path}{path of the file}
 }
 \description{
-show the content of a file in read-only mode, wrapper of wrapper of \code{\link{file.show}}
+show the content of a text file, read-only, wrapper of \code{\link{file.show}}
+}
+\seealso{
+\code{\link{ez.edit}}
 }

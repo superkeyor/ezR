@@ -2,7 +2,7 @@
 % Please edit documentation in R/basic.R
 \name{ez.num}
 \alias{ez.num}
-\title{convert a column (or all columns) in a data frame, or a vector into numeric type, call type.convert or as.numeric}
+\title{convert text that contains numbers to numbers, in a vector or in columns of a data frame}
 \usage{
 ez.num(
   x,
@@ -16,104 +16,65 @@ ez.num(
 \arguments{
 \item{x}{a character vector, data frame, list, or a factor}
 
-\item{col}{internally evaluated by eval('dplyr::select()')()
-\cr        if x is a data frame, col is specified (e.g., "cond"), convert that col only
-\cr        if x is a data frame, col is unspecified (i.e., NULL default), convert all cols in x
-\cr        if x is not a data frame, col is ignored}
+\item{col}{the columns to convert if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns}
 
-\item{force}{T/F. a string vec/col that only has string of num or na.strings, eg c('1','2')->c(1,2) will always become num.
-\cr If T, convert everything (factor, etc) to character first then to numeric (no warning for NA coerce). Otherwise factor untouched, factor(1:2)->factor(1:2)
-\cr See example for more}
+\item{force}{TRUE also converts factors, and text that is not all numbers}
 
-\item{print2scr}{print what is done}
+\item{print2scr}{print how many NAs are new}
 
-\item{na.strings}{case sensitive strings that will be coverted to NA even if force=F. The function will NOT do a trimws(x,'both') before conversion, supposedly up to this step, spaces have already been trimmed.}
+\item{na.strings}{text that becomes NA, case sensitive. Spaces around a value are not removed before}
 
 \item{...}{passed to \code{\link[utils]{type.convert}}}
 }
 \value{
-a converted vector, data frame
-\cr with \code{\link{ez.2value}} if x is a factor with chars, will be converted to 1 2 3 etc, see its example
-\cr \code{\link{ez.num}} keeps the same char as is
+the converted vector or data frame
 }
 \description{
-convert a column (or all columns) in a data frame, or a vector into numeric type, call type.convert or as.numeric
+convert text that contains numbers to numbers, in a vector or in columns of a data frame
 }
 \details{
-Both value and variable label attributes will be removed when converting variables to characters.
-
-see \url{http://stackoverflow.com/a/22701462/2292993}
+By default, text is converted only if all of its values are numbers or na.strings, and a factor never is.
+With force=TRUE, text and factors are always converted, and what is not a number becomes NA.
+\cr A converted column loses its variable label and value labels.
+\cr See \url{http://stackoverflow.com/a/22701462/2292993}
 }
 \examples{
-ez.num(c(1,2,3,NA),force=T)                        # -> c(1,2,3,NA), no change, directly pass through
-ez.num(c(1,2,3,NA),force=F)                        # -> c(1,2,3,NA), no change, directly pass through
+ez.num(c('1','2',NA))                          # c(1,2,NA)
+ez.num(c('1','','N/A'))                        # c(1,NA,NA)
+ez.num(c('1','N/A','a'))                       # no change, because of 'a'
+ez.num(c('1','N/A','a'), force=TRUE)           # c(1,NA,NA)
 
-ez.num(c('1','2','3',NA),force=F)                  # -> c(1,2,3,NA)
-ez.num(c('1','2','3',NA),force=T)                  # -> c(1,2,3,NA)
-ez.num(c('1','','NA',"N/A",NA),force=F)            # -> c(1,NA,NA,NA,NA)  # na.strings treated as NA even if force=F
-ez.num(c('1','','NA',"N/A",NA),force=T)            # -> c(1,NA,NA,NA,NA)
+ez.num(factor(c('1','2',NA)))                  # no change
+ez.num(factor(c('1','2',NA)), force=TRUE)      # c(1,2,NA)
+ez.num(factor(c('5','a')), force=TRUE)         # c(5,NA), while ez.2value gives c(0,1)
 
-ez.num(c('1','N/A','a',"NA",NA),force=F)           # -> same vector # more than na.strings
-ez.num(c('1','N/A','a',"NA",NA),force=T)           # -> c(1,NA,NA,NA,NA)
-
-ez.num(factor(c(1,2,3,NA)),force=F)                # -> factor [1,2,3,NA]
-ez.num(factor(c(1,2,3,NA)),force=T)                # -> c(1,2,3,NA)
-ez.num(factor(c('1','2','3',NA)),force=F)          # -> factor [1,2,3,NA]
-ez.num(factor(c('1','2','3',NA)),force=T)          # -> c(1,2,3,NA)
-ez.num(factor(c('1','','NA',"N/A",NA)),force=F)    # -> factor ['1','','NA',"N/A",NA]
-ez.num(factor(c('1','','NA',"N/A",NA)),force=T)    # -> c(1,NA,NA,NA,NA)
-
-ez.num(factor(c('1','N/A','a',"NA",NA)),force=F)   # -> same factor # more than na.strings
-ez.num(factor(c('1','N/A','a',"NA",NA)),force=T)   # -> c(1,NA,NA,NA,NA)
-
-d <- data.frame(char = letters[1:5],
-                fake_char = as.character(1:5),
-                fac = factor(1:5),
-                char_fac = factor(letters[1:5]),
-                mixed_char = c(1,2,'N/A','4','f'),
-                num = 1:5, stringsAsFactors = FALSE)
-#   char fake_char fac char_fac mixed_char num
-# 1    a         1   1        a          1   1
-# 2    b         2   2        b          2   2
-# 3    c         3   3        c        N/A   3
-# 4    d         4   4        d          4   4
-# 5    e         5   5        e          f   5
+d = data.frame(char = letters[1:5],
+               fake_char = as.character(1:5),
+               fac = factor(1:5),
+               char_fac = factor(letters[1:5]),
+               mixed_char = c(1,2,'N/A','4','f'),
+               num = 1:5, stringsAsFactors = FALSE)
 sapply(d, class)
-#        char   fake_char         fac    char_fac  mixed_char         num
-# "character" "character"    "factor"    "factor" "character"   "integer"
-sapply(ez.num(d), class)
-#        char   fake_char         fac    char_fac  mixed_char         num
-# "character"   "integer"    "factor"    "factor" "character"   "integer"
-ez.num(d,col=NULL,force=F)
-ez.num(d,col=NULL,force=T)
-ez.num(d,col=c("char","mixed_char"),force=F)
-ez.num(d,col=c("char","mixed_char"),force=T)
+sapply(ez.num(d), class)                       # only fake_char changes
+sapply(ez.num(d, force=TRUE), class)           # all are numeric, or integer
+ez.num(d, col=c("char","mixed_char"), force=TRUE)
 }
 \seealso{
-\code{\link{ez.2value}}
+\code{\link{ez.2value}}, which turns a factor or text that is not a number into 0, 1, 2 etc
 
 Other data transformation functions:
 \code{\link[=ez.2char]{ez.2char()}},
 \code{\link[=ez.2factor]{ez.2factor()}},
 \code{\link[=ez.2label]{ez.2label()}},
 \code{\link[=ez.2long]{ez.2long()}},
-\code{\link[=ez.2lower]{ez.2lower()}},
+\code{\link[=ez.2na]{ez.2na()}},
 \code{\link[=ez.2value]{ez.2value()}},
 \code{\link[=ez.2wide]{ez.2wide()}},
+\code{\link{ez.col}},
 \code{\link[=ez.compute]{ez.compute()}},
-\code{\link[=ez.del]{ez.del()}},
-\code{\link[=ez.label.get]{ez.label.get()}},
-\code{\link[=ez.label.set]{ez.label.set()}},
-\code{\link[=ez.labels.get]{ez.labels.get()}},
-\code{\link[=ez.labels.set]{ez.labels.set()}},
-\code{\link[=ez.newcol]{ez.newcol()}},
+\code{\link[=ez.label.var]{ez.label.var()}},
 \code{\link[=ez.recode]{ez.recode()}},
-\code{\link[=ez.recol]{ez.recol()}},
-\code{\link[=ez.recols]{ez.recols()}},
-\code{\link[=ez.rename]{ez.rename()}},
 \code{\link[=ez.replace]{ez.replace()}},
-\code{\link[=ez.rncol]{ez.rncol()}},
-\code{\link[=ez.rncols]{ez.rncols()}},
 \code{\link[=ez.select]{ez.select()}},
 \code{\link[=ez.sort]{ez.sort()}},
 \code{\link[=ez.split]{ez.split()}},

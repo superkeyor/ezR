@@ -2,18 +2,19 @@
 % Please edit documentation in R/basic-string.R
 \name{ez.join}
 \alias{ez.join}
-\title{mimic python join, supports vectorization, wrapper of \code{\link{paste}}}
+\title{join strings with a separator, which comes first as in python, wrapper of \code{\link{paste}}}
 \usage{
 ez.join(sep = "", ...)
 }
 \arguments{
-\item{sep}{default is nothing}
+\item{sep}{what to put between the strings, nothing by default}
 
-\item{...}{strings or vectors to join}
+\item{...}{strings or vectors to join. Vectors are joined element by element}
 }
 \description{
-mimic python join, supports vectorization, wrapper of \code{\link{paste}}
+join strings with a separator, which comes first as in python, wrapper of \code{\link{paste}}
 }
 \examples{
-ez.join('','a',' x ','b') # "a x b"
+ez.join('','a',' x ','b')     # "a x b"
+ez.join('_',c('a','b'),1:2)    # "a_1" "b_2"
 }

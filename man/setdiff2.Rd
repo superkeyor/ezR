@@ -2,7 +2,7 @@
 % Please edit documentation in R/stats.R
 \name{setdiff2}
 \alias{setdiff2}
-\title{setdiff2(x,y)=setdiff(y,x)}
+\title{values that are in y but not in x, the reverse of setdiff(x,y)}
 \usage{
 setdiff2(x, y, ...)
 }
@@ -14,5 +14,8 @@ setdiff2(x, y, ...)
 \item{...}{passed to \code{\link[dplyr]{setdiff}}}
 }
 \description{
-setdiff2(x,y)=setdiff(y,x)
+values that are in y but not in x, the reverse of setdiff(x,y)
+}
+\examples{
+setdiff2(1:3, 2:5)    # 4 5
 }
