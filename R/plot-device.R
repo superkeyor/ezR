@@ -17,7 +17,7 @@ ggmultiplot = function(...) multiplot(...)
 #' @return nothing (NULL)
 #' @examples
 #' \dontrun{
-#' p1 = ez.barplot(iris, "Sepal.Length|Species")
+#' p1 = ez.barplot(iris, "Sepal.Length~Species")
 #' p2 = ez.hist(iris, "Sepal.Length|Species")
 #' p3 = ez.scatterplot(iris, "Sepal.Length~Petal.Length")
 #' multiplot(p1, p2, p3, cols=3)
@@ -67,7 +67,7 @@ multiplot = function(..., plotlist=NULL, cols=NULL, layout=NULL, title='', title
 #' @param ... passed to \code{\link{dev.copy2pdf}}
 #' @examples
 #' \dontrun{
-#' ez.barplot(iris, "Sepal.Length|Species")
+#' ez.barplot(iris, "Sepal.Length~Species")
 #' ez.export("barplot.pdf", width=7, height=5)
 #' }
 #' @seealso \code{\link{ez.pdfon}} to save without showing the plot, \code{\link[extrafont]{embed_fonts}}
@@ -86,8 +86,8 @@ ez.export = function(path = "RPlot.pdf", width = 11, height = 8.5, ...) {
 #' @examples
 #' \dontrun{
 #' ez.pdfon("plots.pdf", width=10, height=10, onefile=TRUE)
-#' print(ez.barplot(iris, "Sepal.Length|Species"))
-#' print(ez.barplot(iris, "Sepal.Width|Species"))
+#' print(ez.barplot(iris, "Sepal.Length~Species"))
+#' print(ez.barplot(iris, "Sepal.Width~Species"))
 #' ez.pdfoff()
 #' }
 #' @seealso \code{\link{ez.pdfoff}}, \code{\link{ez.export}}, \code{\link[extrafont]{embed_fonts}} to embed the fonts afterwards

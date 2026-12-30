@@ -39,7 +39,7 @@ ggmultiplot is the same function.
 }
 \examples{
 \dontrun{
-p1 = ez.barplot(iris, "Sepal.Length|Species")
+p1 = ez.barplot(iris, "Sepal.Length~Species")
 p2 = ez.hist(iris, "Sepal.Length|Species")
 p3 = ez.scatterplot(iris, "Sepal.Length~Petal.Length")
 multiplot(p1, p2, p3, cols=3)

@@ -121,30 +121,27 @@
     code
 }
 
-# reads a cmd like "y|x z", the only place that knows how it is written
+# reads a cmd like "y~x|z,a", the only place that knows how it is written. What the signs mean: ?ez.cmd (R/guide.R)
 # forms: what the function accepts, written as in its help. Their letters are the names in the result:
-#   .cmd("mpg|cyl am", c("y|x","y|x z")) is list(y="mpg", x="cyl", z="am", covar=NULL, bars=1, vars=c("mpg","cyl","am"))
+#   .cmd("mpg~cyl|am", c("y~x","y~x|z")) is list(y="mpg", x="cyl", z="am", covar=NULL, bars=1, vars=c("mpg","cyl","am"))
 # "+a+b" is any number of covariates, they are in covar. bars is the number of | in the form, vars has all variables in order
-# As in a formula of R, "~" after y and "+" before covariates are always right, and spaces around the signs do not matter.
-# In forms with "y|x", "|" is the same as "~" there. A comma between columns is the same as a space, except in "y|x,g".
 # Anything else stops and lists the forms
 # df: the variables must be its columns. NULL=not checked, because they can also be selections as in ez.colsel, eg, "y~a:c" or "y~a,c"
 .cmd = function(cmd, forms, df=NULL) {
-    if (!is.character(cmd) || length(cmd)!=1 || is.na(cmd)) stop('cmd must be one text like "', forms[1], '"', call.=FALSE)
-    # without df it can be part of a selection, eg, "y~c(a,b)"
-    comma = any(grepl(',',forms,fixed=TRUE))
-    name = if (comma) '[^~|+, ]+' else '[^~|+ ]+'
-    tidy = gsub('\\s*([~|+,:])\\s*', '\\1', ez.trim(if (comma || is.null(df)) cmd else gsub(',',' ',cmd,fixed=TRUE)))
+    if (!is.character(cmd) || length(cmd)!=1 || is.na(cmd)) stop('cmd must be one text like "', forms[1], '", see ?ez.cmd', call.=FALSE)
+    # spaces do not matter, except within quotes in a selection, eg, "y~starts_with('a b')"
+    tidy = gsub("('[^']*'|\"[^\"]*\")|\\s+", '\\1', cmd, perl=TRUE)
+    name = if (is.null(df)) '[^~|+]+' else '[^~|+,/]+'
     shape = function(s) gsub('(\\+v)+', '+v', gsub(name,'v',s))
-    form = forms[shape(forms) %in% c(shape(tidy), sub('~','|',shape(tidy),fixed=TRUE))]
-    if (length(form)!=1) stop(sprintf('cmd "%s" cannot be used here. It can be: %s', cmd, paste(sprintf('"%s"',forms),collapse=', ')), call.=FALSE)
+    form = forms[shape(forms)==shape(tidy)]
+    if (length(form)!=1) stop(sprintf('cmd "%s" cannot be used here. It can be: %s, see ?ez.cmd', cmd, paste(sprintf('"%s"',forms),collapse=', ')), call.=FALSE)
 
     split = function(s) regmatches(s, gregexpr(paste0('[+]?',name), s))[[1]]
     vars = split(tidy); covar = startsWith(vars,'+')
     letters = split(form); letters = letters[!startsWith(letters,'+')]
     vars = sub('+', '', vars, fixed=TRUE)
     unknown = if (!is.null(df)) setdiff(vars, colnames(df))
-    if (length(unknown)) stop(sprintf('cmd "%s": the data has no column %s', cmd, toString(unknown)), call.=FALSE)
+    if (length(unknown)) stop(sprintf('cmd "%s": the data has no column %s, see ?ez.cmd', cmd, toString(unknown)), call.=FALSE)
     c(stats::setNames(as.list(vars[!covar]),letters),
       list(covar=if (any(covar)) vars[covar], bars=lengths(regmatches(form,gregexpr('|',form,fixed=TRUE))), vars=vars))
 }

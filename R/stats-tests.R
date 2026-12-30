@@ -184,7 +184,7 @@
 #' \cr
 #' \cr Repeated measures, mixed models and interactions are not possible here: see \code{\link[stats]{aov}}, \code{\link[nlme]{lme}}
 #' @param df a data frame
-#' @param y the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y|x", "y|x+covar1+covar2" (or ~ instead of |), for one y and one x
+#' @param y the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y~x", "y~x+covar1+covar2", for one y and one x, see \link{ez.cmd}
 #' @param covar covariates, evaluated by \code{\link{ez.colsel}}. NULL=none
 #' @param reportF include F in the printed list of means
 #' @param pmethods methods to correct p for the number of tests in this call, see \code{\link{p.adjust.methods}}. Each one gives a column
@@ -202,15 +202,15 @@
 #' \cr
 #' \cr posthoc results are very close to spss output, but may have tiny differences (e.g., R .304 vs. SPSS .310)
 #' @examples
-#' r = ez.anovas1b(iris, "Sepal.Length|Species")
-#' r = ez.anovas1b(iris, "Sepal.Length|Species+Petal.Width")       # ancova
+#' r = ez.anovas1b(iris, "Sepal.Length~Species")
+#' r = ez.anovas1b(iris, "Sepal.Length~Species+Petal.Width")       # ancova
 #' r = ez.anovas1b(iris, c("Sepal.Length","Sepal.Width"), "Species")
 #' r[c("y","x","p","petasq2","bonferroni")]
 #' @seealso \code{\link{ez.lms}} for a numeric x, \code{\link{ez.fishers}} for a categorical y, \code{\link{ez.barplot}}
 #' @export
 ez.anovas1b = function(df,y,x=NULL,covar=NULL,report=TRUE,reportF=FALSE,view=FALSE,plot=FALSE,cols=3,pmethods=c('bonferroni','fdr'),point.size=10,point.shape=16,lab.size=18,text.size=16,error=TRUE,p.style='p',pe=FALSE,...) {
     .choice(p.style, c('value','sign','p','star','raw'))
-    v = .test.vars(df, y, x, covar, forms=c("y|x","y|x+a+b"))
+    v = .test.vars(df, y, x, covar, forms=c("y~x","y~x+a+b"))
     y = v$y; x = v$x; covar = v$covar
     args = .args(ez.anovas1b, environment(), ...)
 
@@ -285,7 +285,7 @@ ez.anovas1b = function(df,y,x=NULL,covar=NULL,report=TRUE,reportF=FALSE,view=FAL
 #' \cr A factor x with 2 levels, such as sex, gives the same p as in lm(). With 3 or more levels it is used as a number, with a message:
 #' use \code{\link{ez.anovas1b}} instead. As a covariate it is dummy coded.
 #' @param df a data frame
-#' @param y the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y~x", "y~x+covar1+covar2", "y~x+covar|by", for one y and one x
+#' @param y the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y~x", "y~x+covar1+covar2", "y~x+covar|by", for one y and one x, see \link{ez.cmd}
 #' @param x the predictor columns, evaluated by \code{\link{ez.colsel}}. Each one is tested in its own model
 #' @param covar covariates that are in every model, evaluated by \code{\link{ez.colsel}}. NULL=none. A factor or text with 3 or more levels is dummy coded
 #' @param by name of a grouping column: the tests are done with all rows (ALL), and for each group. The result is then a list. NULL=no groups
@@ -445,7 +445,7 @@ ez.lms = function(df,y,x=NULL,covar=NULL,by=NULL,report=TRUE,model=c('lm', 'lmro
 #' @param df a data frame
 #' @param y the outcome columns, evaluated by \code{\link{ez.colsel}}: 0/1, or a factor, text or other numbers
 #' with 2 values, eg, 1/2 (the odds of the second one).
-#' Or everything in one text: "y~x", "y~x+covar1+covar2"
+#' Or everything in one text: "y~x", "y~x+covar1+covar2", see \link{ez.cmd}
 #' @param x the predictor columns, evaluated by \code{\link{ez.colsel}}. Each one is tested in its own model.
 #' A factor is dummy coded. With 3 or more levels, only the second vs. the first level is returned
 #' @param covar covariates that are in every model, evaluated by \code{\link{ez.colsel}}. NULL=none
@@ -500,7 +500,7 @@ ez.logistics = function(df,y,x=NULL,covar=NULL,report=TRUE,view=FALSE,plot=FALSE
 #' @details Rows with missing values are left out for each test, and both variables become factors.
 #' \cr p is from Fisher's test, p.chisq from the chi-square test. Fisher is preferred if any expected (not observed) count is less than 5.
 #' @param df a data frame
-#' @param y the columns for the rows of the table, evaluated by \code{\link{ez.colsel}}. Or both variables in one text: "y~x"
+#' @param y the columns for the rows of the table, evaluated by \code{\link{ez.colsel}}. Or both variables in one text: "y~x", see \link{ez.cmd}
 #' @param x the columns for the columns of the table, evaluated by \code{\link{ez.colsel}}
 #' @param pmethods methods to correct p for the number of tests in this call, see \code{\link{p.adjust.methods}}. Each one gives a column
 #' @param compare which groups the posthoc tests compare: "col" (default)=the levels of x, "row"=the levels of y, see \code{\link{fisher.posthoc}}

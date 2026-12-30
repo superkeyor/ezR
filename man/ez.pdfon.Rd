@@ -18,8 +18,8 @@ within a function, a loop or a script that is sourced, use print() around each p
 \examples{
 \dontrun{
 ez.pdfon("plots.pdf", width=10, height=10, onefile=TRUE)
-print(ez.barplot(iris, "Sepal.Length|Species"))
-print(ez.barplot(iris, "Sepal.Width|Species"))
+print(ez.barplot(iris, "Sepal.Length~Species"))
+print(ez.barplot(iris, "Sepal.Width~Species"))
 ez.pdfoff()
 }
 }

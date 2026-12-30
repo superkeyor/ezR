@@ -85,31 +85,42 @@ test_that("matrix functions reject wrong sizes", {
 })
 
 test_that(".cmd names the variables of a cmd by the letters of the form", {
-    groups = c("y|x","y|x z","y|x z a","y|x+a+b"); lms = .cmd.regression(4)
-    expect_equal(.cmd("mpg|cyl am",groups), list(y="mpg",x="cyl",z="am",covar=NULL,bars=1,vars=c("mpg","cyl","am")), ignore_attr=TRUE)
+    groups = c("y~x","y~x|z","y~x|z,a","y~x+a+b"); lms = .cmd.regression(4); person = c("y~x/g","y~x|z/g","y~x|z,a/g")
+    expect_equal(.cmd("mpg~cyl|am",groups,mtcars), list(y="mpg",x="cyl",z="am",covar=NULL,bars=1,vars=c("mpg","cyl","am")), ignore_attr=TRUE)
+    expect_equal(.cmd("mpg~cyl|am,vs",groups,mtcars)[c("y","x","z","a")], list(y="mpg",x="cyl",z="am",a="vs")); expect_equal(.cmd("mpg~cyl+wt+hp",groups,mtcars)$covar, c("wt","hp"))
     expect_equal(.cmd("mpg~wt+hp+qsec||am",lms), list(y="mpg",x="wt",z="am",covar=c("hp","qsec"),bars=2,vars=c("mpg","wt","hp","qsec","am")), ignore_attr=TRUE)
-    for (cmd in c("mpg~cyl  am"," mpg | cyl am ","mpg ~ cyl am")) expect_equal(.cmd(cmd,groups), .cmd("mpg|cyl am",groups))
-    expect_equal(.cmd(" mpg ~ wt + hp || am ",lms), .cmd("mpg~wt+hp||am",lms)); for (n in 0:4) expect_equal(.cmd(paste0("y~x",strrep("|",n),if (n) "z"),lms)$bars, n)
-    for (cmd in c("Final.Mem|Att_1 b2, ID","Final.Mem ~ Att_1 b2,ID")) expect_equal(.cmd(cmd,c("y|x,g","y|x z,g"))[c("y","x","z","g")], list(y="Final.Mem",x="Att_1",z="b2",g="ID"))
+    for (n in 0:4) expect_equal(.cmd(paste0("y~x",strrep("|",n),if (n) "z"),lms)$bars, n)
+    d = data.frame(Final.Mem=1, Att_1=1, b2=1, c=1, ID=1)
+    expect_equal(.cmd("Final.Mem~Att_1/ID",person,d)[c("y","x","g")], list(y="Final.Mem",x="Att_1",g="ID")); expect_equal(.cmd("Final.Mem~Att_1|b2,c/ID",person,d)[c("y","x","z","a","g")], list(y="Final.Mem",x="Att_1",z="b2",a="c",g="ID"))
     expect_equal(.cmd("v|vv",c("x","x|z"))[c("x","z")], list(x="v",z="vv"))
-    for (cmd in c("mpg|cyl,am","mpg|cyl, am","mpg|cyl    am","mpg | cyl , am")) expect_equal(.cmd(cmd,groups,mtcars), .cmd("mpg|cyl am",groups,mtcars))
-    # selections as in ez.colsel
-    expect_equal(.cmd("mpg~c(wt, hp)+a:b",lms)[c("x","covar")], list(x="c(wt,hp)",covar="a:b")); expect_equal(.cmd("mpg~wt, hp",lms)$x, "wt,hp")
+    # spaces do not matter
+    for (cmd in c("mpg~cyl|am, vs"," mpg ~ cyl | am , vs ","mpg~cyl|\tam,vs")) expect_equal(.cmd(cmd,groups,mtcars), .cmd("mpg~cyl|am,vs",groups,mtcars))
+    expect_equal(.cmd(" mpg ~ wt + hp || am ",lms), .cmd("mpg~wt+hp||am",lms)); expect_equal(.cmd("Final.Mem ~ Att_1 | b2 / ID",person,d), .cmd("Final.Mem~Att_1|b2/ID",person,d))
+    # selections as in ez.colsel, with spaces only in quotes
+    expect_equal(.cmd("mpg~c(wt, hp)+a:b",lms)[c("x","covar")], list(x="c(wt,hp)",covar="a:b")); expect_equal(.cmd("mpg~wt, hp",lms)$x, "wt,hp"); expect_equal(.cmd("mpg ~ starts_with('a b')",lms)$x, "starts_with('a b')")
 })
 
 test_that(".cmd stops for what a function does not accept, and says what it does", {
-    groups = c("y|x","y|x z","y|x z a","y|x+a+b"); lms = .cmd.regression(3)
-    for (cmd in c("mpg","mpg|","","mpg|cyl+wt am","mpg|a b c d","mpg|cyl|am","mpg||cyl")) expect_error(.cmd(cmd,groups), '"y|x z a"', fixed=TRUE)
-    for (cmd in c("mpg~wt am","mpg|wt","mpg||wt","mpg|wt~am","mpg~wt||am+hp","mpg~wt||am vs","mpg~wt||||am","mpg~wt+","mpg~+wt")) expect_error(.cmd(cmd,lms), "cannot be used here")
-    expect_error(.cmd("mpg|cyll",groups,mtcars), "no column cyll"); expect_error(.cmd("mpg|cyl,amm",groups,mtcars), "no column amm"); expect_error(.cmd("mpg|cyl id",c("y|x,g","y|x z,g")), "cannot be used here"); expect_error(.cmd(c("a","b"),"x"), "one text")
-    # spellings that are not in the help
-    expect_error(ez.scatterplot2(mtcars,"mpg~wt am"), "cannot be used here"); expect_error(ez.barplot(mtcars,"mpg|cyl+wt am"), "cannot be used here")
+    groups = c("y~x","y~x|z","y~x|z,a","y~x+a+b"); lms = .cmd.regression(3)
+    for (cmd in c("mpg","mpg~","","mpg|cyl","mpg~cyl+wt|am","mpg~cyl|am,vs,gear","mpg~cyl,am","mpg~cyl|am|vs","mpg~cyl||am","mpg~cyl/am")) expect_error(.cmd(cmd,groups,mtcars), '"y~x|z,a"', fixed=TRUE)
+    for (cmd in c("mpg|wt","mpg||wt","mpg|wt~am","mpg~wt||am+hp","mpg~wt||||am","mpg~wt+","mpg~+wt")) expect_error(.cmd(cmd,lms), "cannot be used here.*see \\?ez.cmd")
+    expect_error(.cmd("mpg~cyll",groups,mtcars), "no column cyll"); expect_error(.cmd("mpg~cyl|amm",groups,mtcars), "no column amm"); expect_error(.cmd("mpg~cyl|am vs",groups,mtcars), "no column amvs"); expect_error(.cmd("mpg~cyl,id",c("y~x/g","y~x|z/g"),mtcars), "cannot be used here"); expect_error(.cmd(c("a","b"),"x"), "one text")
+    expect_error(ez.scatterplot2(mtcars,"mpg~wt||am,vs"), "cannot be used here"); expect_error(ez.countplot(mtcars,"am/vs"), "cannot be used here")
     expect_error(ez.barplot(mtcars,"mpg"), "cannot be used here"); expect_error(ez.anovas1b(mtcars,"mpg~cyl|am"), "cannot be used here")
+})
+
+test_that("?ez.cmd lists the forms that each function accepts", {
+    text = printed(ez.guide("ez.cmd")); d = mtcars
+    for (f in c("ez.barplot","ez.lineplot","ez.violinplot","ez.xyplot","ez.hist","ez.piechart","ez.scatterplot","ez.scatterplot2","ez.anovas1b","ez.lms","ez.logistics","ez.fishers")) {
+        said = tryCatch(get(f)(d,"~"), error=conditionMessage); forms = regmatches(said, gregexpr('"[^"]+"', said))[[1]][-1]
+        line = text[startsWith(trimws(text), paste0(f," "))][1]
+        expect_equal(strsplit(trimws(sub(f,"",line,fixed=TRUE))," +")[[1]], gsub('"',"",forms), info=f)
+    }
 })
 
 test_that("choices are words, and a number or another word lists them", {
     f = tempfile(fileext=".sav"); on.exit(unlink(f)); ez.saves(data.frame(a=1:2), f)
     expect_error(ez.p(.03, 2), 'p.style is one of "value", "sign", "p", "star", "raw", not 2', fixed=TRUE); expect_error(ez.trim("a", 4), '"all", "both"'); expect_error(ez.zresid(lm(mpg~wt,mtcars), 1), '"standard"')
     expect_error(ez.reads(f, 3), '"text", not 3'); expect_error(ez.reads2(f, labels=1), '"number"'); expect_error(ez.clear("x"), '"console", "vars", "plot"'); expect_error(ez.clear(1), "not 1")
-    expect_error(ez.piechart(mtcars, "cyl", n.type=1), '"n.pct"'); expect_error(ez.countplot(mtcars, "cyl|am", n.type="x"), '"n.pct"'); expect_error(ez.anovas1b(iris, "Sepal.Length|Species", p.style=2), "p.style is one of")
+    expect_error(ez.piechart(mtcars, "cyl", n.type=1), '"n.pct"'); expect_error(ez.countplot(mtcars, "cyl|am", n.type="x"), '"n.pct"'); expect_error(ez.anovas1b(iris, "Sepal.Length~Species", p.style=2), "p.style is one of")
 })

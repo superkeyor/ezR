@@ -23,7 +23,7 @@ The fonts are embedded in the file if Ghostscript is installed, so that it looks
 }
 \examples{
 \dontrun{
-ez.barplot(iris, "Sepal.Length|Species")
+ez.barplot(iris, "Sepal.Length~Species")
 ez.export("barplot.pdf", width=7, height=5)
 }
 }

@@ -55,7 +55,7 @@ ez.scatterplot(
 \arguments{
 \item{df}{data frame}
 
-\item{cmd}{"y~x", where y and x are continuous. Covariates and groups are optional:
+\item{cmd}{"y~x", where y and x are continuous. Covariates and groups are optional, see \link{ez.cmd}:
 \cr "y~x+a+b": the effects of a and b are removed from x (see \code{\link{ez.zresidize}})
 \cr "y~x|z": colors for the groups of z, and one regression line for all
 \cr "y~x||z": a regression line for each group in addition to the one for all

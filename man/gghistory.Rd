@@ -17,7 +17,7 @@ show the ggplot2 or lattice code of a plot of ezR, to copy and adapt it, and dra
 }
 \examples{
 \dontrun{
-pp = ez.barplot(iris, "Sepal.Length|Species")
+pp = ez.barplot(iris, "Sepal.Length~Species")
 gghistory(pp)
 }
 }

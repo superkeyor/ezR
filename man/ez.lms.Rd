@@ -28,7 +28,7 @@ ez.lms(
 \arguments{
 \item{df}{a data frame}
 
-\item{y}{the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y~x", "y~x+covar1+covar2", "y~x+covar|by", for one y and one x}
+\item{y}{the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y~x", "y~x+covar1+covar2", "y~x+covar|by", for one y and one x, see \link{ez.cmd}}
 
 \item{x}{the predictor columns, evaluated by \code{\link{ez.colsel}}. Each one is tested in its own model}
 

@@ -70,7 +70,7 @@ same = alist(
     ez.logistics(d, "sex", c("age","score"), plot=TRUE), ez.logistics(d, "hit~age+sex"), ez.fishers(d, "sex", c("grp","txt"), plot=TRUE), ez.r(d[c("age","score","sex")]), {f = tempfile(fileext=".xlsx"); ez.corrmatrix(d[c("age","score","sex")],f)},
     ez.table(d, "sex", "grp"), ez.table2(d, sex, grp), fisher.posthoc(table(d$sex,d$grp)), ez.maxnp(d), ez.count(d), ez.count(d$sex, 1), ez.countif(d["sex"], ".>1"), ez.compare(d$sex, d$hit), ez.se(d$sex), ez.sd(d$sex),
     ez.duplicated(d, "sex"), ez.notduplicated(d, "sex"), ez.coalesce(ez.labelcp(d$sex[d$sex==1],d$sex)), ez.outlier(d$score), round2(d$sex, 0), setdiff2(d$sex, d$hit),
-    ez.barplot(d, "score|sex"), ez.barplot(d, "score|grp sex"), ez.lineplot(d, "score|grp sex"), ez.xyplot(d, "score|sex,id"), ez.countplot(d, "sex|grp"), ez.piechart(d, "sex"), ez.hist(d, "score|sex"), ez.violinplot(d, "score~sex"),
+    ez.barplot(d, "score~sex"), ez.barplot(d, "score~grp|sex"), ez.lineplot(d, "score~grp|sex"), ez.xyplot(d, "score~sex/id"), ez.countplot(d, "sex|grp"), ez.piechart(d, "sex"), ez.hist(d, "score|sex"), ez.violinplot(d, "score~sex"),
     ez.scatterplot(d, "score~age"), ez.scatterplot(d, "score~age|sex"), ez.scatterplot2(d, "score~age|sex"), ez.corrmap(d[c("age","score","hit")]), ez.heatmap(d[c("id","age","score")], "id"),
     ez.radarplot(d[c("grp","age","score","hit")], "grp"), ez.wherena(d), ez.2wide(ez.2long(d[c("id","age","score")],"id","time",list(value=c("age","score"))), "id", "time", "value"),
     ez.vv(d$sex), ez.vc(d$txt), ez.find(d$sex==1), ez.len(d$sex), ez.size(d), ez.colsel(d, "sex:age"), ez.colnames(d), ez.rownames(d), ez.transpose(d[c("age","score")]),

@@ -173,7 +173,7 @@ test_that("ez.setup offers to install Times New Roman on Debian", {
 })
 
 test_that("plots find Times New Roman, also when no fonts were imported", {
-    f = tempfile(); on.exit(unlink(f)); draw = function(device) {device(f); on.exit(dev.off()); print(ez.barplot(iris, "Sepal.Length|Species")); plot(1, main="a", family=RMN)}
+    f = tempfile(); on.exit(unlink(f)); draw = function(device) {device(f); on.exit(dev.off()); print(ez.barplot(iris, "Sepal.Length~Species")); plot(1, main="a", family=RMN)}
     expect_no_warning(draw(png)); expect_no_warning(draw(pdf))
     # not readLines, which on Windows stops at a byte 1A
     bytes = readBin(f, "raw", file.size(f)); expect_true(grepl("/BaseFont /Times", rawToChar(bytes[bytes!=0]), useBytes=TRUE))

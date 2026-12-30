@@ -15,7 +15,7 @@ test_that("the code in the guide works", {
 
 test_that("every function named in the guide exists", {
     named = unique(unlist(regmatches(text, gregexpr("\\bez\\.[A-Za-z0-9.]*[A-Za-z0-9]", text))))
-    expect_gt(length(named), 25); expect_equal(setdiff(named, getNamespaceExports("ezR")), character())
+    expect_gt(length(named), 25); expect_equal(setdiff(named, c(getNamespaceExports("ezR"),"ez.cmd")), character())    # ez.cmd is only a help page
 })
 
 test_that("what the guide says about the tests is so", {

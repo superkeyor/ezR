@@ -31,7 +31,7 @@ ez.hist(
 \arguments{
 \item{x}{a data frame, or a vector (cmd is then ignored)}
 
-\item{cmd}{like "x", "x|z", "x|z a" where x is continuous, z (colors) and a (panels) are discrete}
+\item{cmd}{"x", "x|z", "x|z,a", where x is continuous, z (colors) and a (panels) are discrete. See \link{ez.cmd}}
 
 \item{bins}{number of bars (or pass binwidth, the width of a bar in units of x)}
 

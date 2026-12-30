@@ -19,7 +19,7 @@ ez.violinplot(
 \arguments{
 \item{df}{data frame in long format}
 
-\item{cmd}{like "y", "y|x", "y|x z", "y|x z a" where y is continuous, x z a are discrete. z and a make separate panels}
+\item{cmd}{"y", "y~x", "y~x|z", "y~x|z,a", where y is continuous, x, z, a are discrete. z and a make separate panels. See \link{ez.cmd}}
 
 \item{violin}{whether to draw the violins}
 
@@ -36,13 +36,13 @@ ez.violinplot(
 \item{theme.apa}{apply \code{\link{theme_apa}}}
 }
 \value{
-a ggplot object. With "y|x", the title has the p value of a one-way anova
+a ggplot object. With "y~x", the title has the p value of a one-way anova
 }
 \description{
 boxplot with violins, all data points, means and n, for each group
 }
 \examples{
-ez.violinplot(iris, "Sepal.Length|Species")
+ez.violinplot(iris, "Sepal.Length~Species")
 }
 \seealso{
 \code{\link{ez.barplot}}, \code{\link{ez.hist}}

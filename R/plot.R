@@ -5,7 +5,7 @@
 #' @return the code as text, invisibly. The same as pp$gghistory
 #' @examples
 #' \dontrun{
-#' pp = ez.barplot(iris, "Sepal.Length|Species")
+#' pp = ez.barplot(iris, "Sepal.Length~Species")
 #' gghistory(pp)
 #' }
 #' @export
@@ -32,12 +32,11 @@ ggpass = function(pp){
 }
 
 #' bar plot of group means with standard errors and posthoc tests
-#' @details With "y|x" and covariates, it also prints an anova or ancova (\code{\link{ez.anovas1b}}) and draws brackets with its posthoc tests.
+#' @details With "y~x" and covariates, it also prints an anova or ancova (\code{\link{ez.anovas1b}}) and draws brackets with its posthoc tests.
 #' With covariates, the bars are adjusted means.
 #' @param df data frame in long format. If a person has several rows, the standard error may be wrong, because all rows count as independent
 #' \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format
-#' @param cmd like "y|x, y|x z, y|x z a", where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete
-#' \cr or "y|x+covar1+covar2+..." with covariates, for one x
+#' @param cmd "y~x", "y~x|z", "y~x|z,a", where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete, or "y~x+a+b" with covariates a and b. See \link{ez.cmd}
 #' @param color  "color" uses colors, "bw" shades of grey
 #' @param colors colors of the groups, see \code{\link{ez.palette}}. Ignored if color="bw"
 #' @param bar.gap  distance between the bars of one x, from center to center
@@ -60,7 +59,7 @@ ggpass = function(pp){
 #' @param xangle  angle of the text of the x axis
 #' @param vjust  vertical adjustment of this text, 0-1. NULL=default
 #' @param hjust  horizontal adjustment of this text, 0-1. NULL=default
-#' @param print2scr print the anova (in APA format), only for "y|x" with or without covariates
+#' @param print2scr print the anova (in APA format), only for "y~x" with or without covariates
 #' @param point add the data points (not adjusted for covariates)
 #' @param point.jitter how much the points are spread horizontally
 #' @param point.size size of the points
@@ -69,7 +68,7 @@ ggpass = function(pp){
 #' @param theme.apa apply \code{\link{theme_apa}}
 #' @param reorder whether to sort x by the means shown
 #' @param reorder.direction 'az' from the smallest to the largest mean, 'za' the reverse
-#' @param signif  add brackets with the posthoc tests, only for "y|x" with or without covariates
+#' @param signif  add brackets with the posthoc tests, only for "y~x" with or without covariates
 #' @param p.style how p is written at the brackets: "star" (****,***,**,*,ns), "value" (.003), "sign" (= .003), "p" (p = .003), "raw" (not rounded), see \code{\link{ez.p}}
 #' @param pe how p < .001 is written: TRUE like 3.14e-04, FALSE as < .001 or < .0001
 #' @param showns TRUE shows all brackets, FALSE only those with p <= .05
@@ -97,9 +96,9 @@ ggpass = function(pp){
 #' @return a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 #' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
 #' @examples
-#' ez.barplot(iris, "Sepal.Length|Species")
-#' ez.barplot(iris, "Sepal.Length|Species+Petal.Width", p.style="p")    # adjusted means, p as text
-#' ez.barplot(mtcars, "mpg|cyl am", zlab="Transmission", ylimits=c(0,35))
+#' ez.barplot(iris, "Sepal.Length~Species")
+#' ez.barplot(iris, "Sepal.Length~Species+Petal.Width", p.style="p")    # adjusted means, p as text
+#' ez.barplot(mtcars, "mpg~cyl|am", zlab="Transmission", ylimits=c(0,35))
 #' @seealso \code{\link{ez.lineplot}}, \code{\link{ez.violinplot}}, \code{\link{ez.anovas1b}}, \code{\link{ez.palette}}, \code{\link{ez.gallery}}
 #' @export
 ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,bar.width=0.7,error.size=0.7,error.gap=0.7,error.width=0.3,error.direction='both',ylimits=NULL,ybreaks=NULL,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,print2scr=TRUE,
@@ -107,7 +106,7 @@ ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,
     reorder=FALSE,reorder.direction='az',
     signif=TRUE,p.style='star',pe=TRUE,showns=FALSE,comparisons=NULL,annotations=NULL,map_signif_level=FALSE,y_position=NULL,xmin=NULL,xmax=NULL,margin_top=0.1,step_increase=0.5,extend_line=0,tip_length=0.15,size=0.5,textsize=3.88,family="",vjust2=0.4,parse=FALSE,manual=FALSE,orientation=NA,na.rm=TRUE,...) {
     data = substitute(df)    # before df is changed
-    v = .cmd(cmd, c("y|x","y|x z","y|x z a","y|x+a+b"), df)
+    v = .cmd(cmd, c("y~x","y~x|z","y~x|z,a","y~x+a+b"), df)
     several = !is.null(v$z)
     signif = signif & !several
 
@@ -201,7 +200,7 @@ ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,
 }
 
 #' line plot of group means with standard errors
-#' @param cmd like "y|x, y|x z, y|x z a" where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete
+#' @param cmd "y~x", "y~x|z", "y~x|z,a", where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete. See \link{ez.cmd}
 #' @param line.width  width of the lines
 #' @param error.size  the thickness of error bar line
 #' @param error.gap  distance between the error bars at one x. Leave it at 0, because the lines do not move with them
@@ -211,12 +210,12 @@ ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,
 #' @return a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 #' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
 #' @examples
-#' ez.lineplot(mtcars, "mpg|cyl")
-#' ez.lineplot(mtcars, "mpg|cyl am", zlab="Transmission")
+#' ez.lineplot(mtcars, "mpg~cyl")
+#' ez.lineplot(mtcars, "mpg~cyl|am", zlab="Transmission")
 #' @seealso \code{\link{ez.barplot}}, \code{\link{ez.xyplot}}
 #' @export
 ez.lineplot = function(df,cmd,colors=ez.palette("Zhu"),line.width=0.7,error.size=0.7,error.gap=0,error.width=0.3,error.direction='both',ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,theme.apa=TRUE) {
-    v = .cmd(cmd, c("y|x","y|x z","y|x z a"), df)
+    v = .cmd(cmd, c("y~x","y~x|z","y~x|z,a"), df)
     vars = v$vars; y = sym(v$y); x = sym(v$x)
     z = if (!is.null(v$z)) sym(v$z)
     combined = if (!is.null(v$a)) expr({
@@ -246,8 +245,8 @@ ez.lineplot = function(df,cmd,colors=ez.palette("Zhu"),line.width=0.7,error.size
 #' line for each person across conditions, eg, before and after
 #' @details The points are moved a little to the side, so that they do not cover each other.
 #' @param df data frame in long format
-#' @param cmd like "y|x,g", "y|x z,g", or "y|x z a,g" where y is continuous or discrete (e.g., dx), x (axis), z and a (panels) are discrete, and g is the person, or whatever a line connects
-#' \cr 'FinalMem|Attention, SubjectID'     'FinalMem|Attention Condition, SubjectID'
+#' @param cmd "y~x/g", "y~x|z/g", "y~x|z,a/g", where y is continuous or discrete (e.g., dx), x (axis), z and a (panels) are discrete, and g is the person, or whatever a line connects. See \link{ez.cmd}
+#' \cr eg, "FinalMem~Attention/SubjectID", "FinalMem~Attention|Condition/SubjectID"
 #' @param xangle  angle of the text of the x axis
 #' @param vjust  vertical adjustment of this text, 0-1. NULL=default
 #' @param hjust  horizontal adjustment of this text: 0=left, 1=right. NULL=default
@@ -256,11 +255,11 @@ ez.lineplot = function(df,cmd,colors=ez.palette("Zhu"),line.width=0.7,error.size
 #' @return a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-5,8),breaks=seq(-5,8,by=2),oob=scales::rescale_none)
 #' \cr see http://stackoverflow.com/a/31437048/2292993 for discussion
 #' @examples
-#' ez.xyplot(sleep, "extra|group,ID")
+#' ez.xyplot(sleep, "extra~group/ID")
 #' @seealso \code{\link{ez.lineplot}}
 #' @export
 ez.xyplot = function(df,cmd,ylab=NULL,xlab=NULL,xangle=0,vjust=NULL,hjust=NULL,facet='cols',theme.apa=TRUE){
-    v = .cmd(cmd, c("y|x,g","y|x z,g","y|x z a,g"), df)
+    v = .cmd(cmd, c("y~x/g","y~x|z/g","y~x|z,a/g"), df)
     vars = v$vars; y = sym(v$y); x = sym(v$x); g = sym(v$g)
     panels = if (!is.null(v$a)) expr(facet_grid(!!sym(v$a) ~ !!sym(v$z))) else if (!is.null(v$z)) .plot.facet(facet, sym(v$z))
 
@@ -550,9 +549,9 @@ ez.wherena = function(df,id=NULL,color="red",xangle=270,basesize=9,xsize=1,ysize
 #' @details For "x|z", the title has the p value of Fisher's exact test.
 #' @param df a data frame with a row for each case, eg, person
 #' \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format
-#' @param cmd like "x", c("x1", "x2", "x3"), "x|z", "x|z a" where x z a are all discrete.
+#' @param cmd "x", c("x1", "x2", "x3"), "x|z", "x|z,a", where x, z, a are all discrete. See \link{ez.cmd}
 #' \cr "x": one bar, divided by the values of x
-#' \cr "x|z": a bar for each x, divided by z, and "x|z a" with a panel for each a
+#' \cr "x|z": a bar for each x, divided by z, and "x|z,a" with a panel for each a
 #' \cr c("x1", "x2", "x3"): a bar for each of several variables with the same values, eg, answers of a questionnaire
 #' @param position "stack" for counts, "fill" for percentages (each bar is 100\%), "both" (default) for both plots, one above the other
 #' @param alpha transparency of the bars, 0-1
@@ -584,8 +583,8 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
 
     fisher = NULL ; panels = NULL
     if (!any(grepl('[~|]',cmd))) {
-        # c("x1", "x2", "x3") or "x1/x2/x3"
-        vars = vapply(unlist(strsplit(cmd,'/',fixed=TRUE)), function(one) .cmd(one,"x",df)$x, '', USE.NAMES=FALSE)
+        # "x" or c("x1", "x2", "x3")
+        vars = vapply(cmd, function(one) .cmd(one,"x",df)$x, '', USE.NAMES=FALSE)
         x = quote(theKey); z = quote(theValue)
         # the values of all variables, not only of the first one
         lvls = lapply(df[vars], function(v) levels(if (is.factor(v)) v else factor(v)))
@@ -600,7 +599,7 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
         })
         if (is.null(xlab)) xlab = ''
     } else {
-        v = .cmd(cmd, c("x|z","x|z a"), df)
+        v = .cmd(cmd, c("x|z","x|z,a"), df)
         vars = v$vars; x = sym(v$x); z = sym(v$z)
         # percentage within x, and within the panel
         counts = expr({
@@ -693,7 +692,7 @@ ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palett
 
 #' histogram or density curve of a continuous variable, also for several groups
 #' @param x a data frame, or a vector (cmd is then ignored)
-#' @param cmd like "x", "x|z", "x|z a" where x is continuous, z (colors) and a (panels) are discrete
+#' @param cmd "x", "x|z", "x|z,a", where x is continuous, z (colors) and a (panels) are discrete. See \link{ez.cmd}
 #' @param bins  number of bars (or pass binwidth, the width of a bar in units of x)
 #' @param density TRUE draws a density curve (a smoothed histogram, bins is ignored), FALSE a histogram
 #' @param xline position of red vertical lines, eg, 2.5 or c(2.5,4). NULL=the mean. Only without groups
@@ -721,7 +720,7 @@ ez.hist = function(x,cmd,bins=60,density=FALSE,xline=NULL,color='color',colors=e
         data = rlang::call2('data.frame', !!!stats::setNames(list(data),cmd))
     }
 
-    v = .cmd(cmd, c("x","x|z","x|z a"), df)
+    v = .cmd(cmd, c("x","x|z","x|z,a"), df)
     vars = v$vars; xx = v$x
     z = if (!is.null(v$z)) sym(v$z)
     if (is.null(z)) {

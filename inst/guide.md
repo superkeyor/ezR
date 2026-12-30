@@ -21,14 +21,14 @@ ez.vi(d$Pulse, plot=FALSE)                                # one column: values, 
 d = ez.recode(d, "Smoke", "NA=NA; 'Never'='no'; else='yes'")   # NA=NA keeps NA
 d$Pulse = ez.outlier(d$Pulse, method="z", cutoff=3, fillout="na")
 
-r = ez.anovas1b(d, "Pulse|Exer")                          # one-way anova with posthoc tests
-r = ez.anovas1b(d, "Pulse|Exer+Age")                      # ancova
+r = ez.anovas1b(d, "Pulse~Exer")                          # one-way anova with posthoc tests
+r = ez.anovas1b(d, "Pulse~Exer+Age")                      # ancova
 r = ez.lms(d, "Pulse~Height+Age", model="lm")             # regression, Age is a covariate
 r = ez.lms(d, c("Pulse","Wr.Hnd"), c("Height","Age"), model="lm")   # each y with each x
 r = ez.logistics(mtcars, "am~wt+hp")                      # odds ratio
 r = ez.fishers(d, "Smoke~Sex")                            # two categorical variables
 
-pp = ez.barplot(d, "Pulse|Exer Sex")                      # means with standard errors
+pp = ez.barplot(d, "Pulse~Exer|Sex")                      # means with standard errors
 pp = ez.scatterplot(d, "Wr.Hnd~Height|Sex")
 ```
 
@@ -61,9 +61,9 @@ s = ez.recode(s, "mood", "1=0; 2:3=1")                    # new codes: the old v
 s$mood = ez.labelval(s$mood, c(bad=0, fine=1))           # so set new ones
 
 # 3. test with the codes, convert where it is needed
-r = ez.anovas1b(s, "age|sex")
+r = ez.anovas1b(s, "age~sex")
 mean(ez.2value(s$mood))                                   # a factor has no mean
-pp = ez.barplot(ez.2label(s), "age|sex")                  # male, female instead of 1, 2
+pp = ez.barplot(ez.2label(s), "age~sex")                  # male, female instead of 1, 2
 
 # 4. save the codes with their labels
 ez.saves(s, file.path(folder, "clean.sav"))
@@ -79,15 +79,7 @@ ez.saves(s, file.path(folder, "clean.sav"))
 
 - **Results are printed and also returned.** The tests print APA text and return a data frame invisibly, one row per test (with several y and several x: a list of data frames). Assign it (`r = `) and take numbers from it, not from the printed text.
 - **Data is never changed in place.** Assign the result: `d = ez.recode(d, ...)`.
-- **Variables are named in one string**, y first:
-
-  | string | meaning |
-  |---|---|
-  | `"y\|x"`, `"y\|x z"`, `"y\|x z a"` | groups: `ez.barplot`, `ez.lineplot`, `ez.violinplot` |
-  | `"y\|x+a+b"` | with covariates a and b: `ez.anovas1b`, `ez.barplot` |
-  | `"y~x+a+b"` | `ez.logistics`; `ez.lms`, `ez.scatterplot`: add `\|z` for groups |
-  | `"y~x"` | `ez.fishers` |
-  | `"x"`, `"x\|z"`, `"x\|z a"` | counts and distributions: `ez.countplot`, `ez.hist` |
+- **Variables are named in one string**, the cmd: `"y ~ x + covariates | groups, groups / person"`, eg, `"score~time+age|sex"`. Each function takes a part of it. `ez.guide("ez.cmd")` explains the signs and lists the forms of each function.
 
 - **Columns** (`col`, `cols`, `y`, `x`, `covar`) can be names, numbers, or text for `dplyr::select`, such as `"a:c"` or `"starts_with('q')"`. `ez.colsel(d, ...)` shows which columns that gives. To show, order, rename or delete columns: `ez.guide("ez.colorder")`.
 - **Missing values** are left out for each test separately, so n differs between tests. It is in the result.

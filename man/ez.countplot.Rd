@@ -31,9 +31,9 @@ ez.countplot(
 \item{df}{a data frame with a row for each case, eg, person
 \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format}
 
-\item{cmd}{like "x", c("x1", "x2", "x3"), "x|z", "x|z a" where x z a are all discrete.
+\item{cmd}{"x", c("x1", "x2", "x3"), "x|z", "x|z,a", where x, z, a are all discrete. See \link{ez.cmd}
 \cr "x": one bar, divided by the values of x
-\cr "x|z": a bar for each x, divided by z, and "x|z a" with a panel for each a
+\cr "x|z": a bar for each x, divided by z, and "x|z,a" with a panel for each a
 \cr c("x1", "x2", "x3"): a bar for each of several variables with the same values, eg, answers of a questionnaire}
 
 \item{position}{"stack" for counts, "fill" for percentages (each bar is 100\%), "both" (default) for both plots, one above the other}

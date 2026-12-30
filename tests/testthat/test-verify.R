@@ -54,7 +54,7 @@ test_that("ez.anovas1b: F, p, eta squared, means and Tukey", {
     expect_identical(quiet(ez.anovas1b(d,"y","g",p.style="raw")), quiet(ez.anovas1b(d,"y","g",p.style="raw")))
     # means that differ only after the second digit
     d$y = d$y/1000; m = strsplit(quiet(ez.anovas1b(d,"y","g"))$means,"\t")[[1]][c(FALSE,TRUE)]; expect_false(anyDuplicated(m)>0)
-    p = quiet(ez.barplot(d,"y|g",reorder=TRUE,print2scr=FALSE)); expect_equal(levels(p$data$g), names(sort(tapply(d$y,d$g,mean,na.rm=TRUE))))
+    p = quiet(ez.barplot(d,"y~g",reorder=TRUE,print2scr=FALSE)); expect_equal(levels(p$data$g), names(sort(tapply(d$y,d$g,mean,na.rm=TRUE))))
 })
 
 test_that("ez.logistics: odds ratio and p, also for a text or factor outcome", {
@@ -202,11 +202,11 @@ test_that("ez.maxnp keeps the most complete variables first", {
 
 test_that("means and standard errors in plots", {
     d = random_data(10); d$g = factor(d$g); se = function(v) sd(v,na.rm=TRUE)/sqrt(sum(!is.na(v)))
-    for (p in list(ez.barplot(d,"y|g",print2scr=FALSE), ez.lineplot(d,"y|g"))) {expect_equal(p$data$avgAverage, as.vector(tapply(d$y,d$g,mean,na.rm=TRUE))); expect_equal(p$data$se, as.vector(tapply(d$y,d$g,se)))}
+    for (p in list(ez.barplot(d,"y~g",print2scr=FALSE), ez.lineplot(d,"y~g"))) {expect_equal(p$data$avgAverage, as.vector(tapply(d$y,d$g,mean,na.rm=TRUE))); expect_equal(p$data$se, as.vector(tapply(d$y,d$g,se)))}
     # four variables: every combination is drawn on its own
-    for (f in list(ez.barplot,ez.lineplot)) {e = ggplot2::layer_data(f(cars2(),"mpg~cyl am vs"),1); expect_false(any(is.na(e$fill)&is.na(e$colour))); expect_gt(length(unique(paste(e$fill,e$colour))), 3)}
+    for (f in list(ez.barplot,ez.lineplot)) {e = ggplot2::layer_data(f(cars2(),"mpg~cyl|am,vs"),1); expect_false(any(is.na(e$fill)&is.na(e$colour))); expect_gt(length(unique(paste(e$fill,e$colour))), 3)}
     # ancova with numbers as groups has adjusted means of the groups, not a regression line
-    d$num = as.numeric(d$g); a = suppressMessages(ez.barplot(d,"y|num+age",print2scr=FALSE)); b = suppressMessages(ez.barplot(d,"y|g+age",print2scr=FALSE)); expect_equal(a$data$avgAverage, b$data$avgAverage); expect_equal(a$data$se, b$data$se)
+    d$num = as.numeric(d$g); a = suppressMessages(ez.barplot(d,"y~num+age",print2scr=FALSE)); b = suppressMessages(ez.barplot(d,"y~g+age",print2scr=FALSE)); expect_equal(a$data$avgAverage, b$data$avgAverage); expect_equal(a$data$se, b$data$se)
     n = ezR:::.count.pct(cars2(),c("cyl","am"),"cyl"); t = prop.table(table(mtcars$cyl,mtcars$am),1); expect_equal(n$pct, as.vector(t(t))[as.vector(t(t))>0])
 })
 

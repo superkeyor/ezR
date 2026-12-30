@@ -19,8 +19,8 @@ ez.xyplot(
 \arguments{
 \item{df}{data frame in long format}
 
-\item{cmd}{like "y|x,g", "y|x z,g", or "y|x z a,g" where y is continuous or discrete (e.g., dx), x (axis), z and a (panels) are discrete, and g is the person, or whatever a line connects
-\cr 'FinalMem|Attention, SubjectID'     'FinalMem|Attention Condition, SubjectID'}
+\item{cmd}{"y~x/g", "y~x|z/g", "y~x|z,a/g", where y is continuous or discrete (e.g., dx), x (axis), z and a (panels) are discrete, and g is the person, or whatever a line connects. See \link{ez.cmd}
+\cr eg, "FinalMem~Attention/SubjectID", "FinalMem~Attention|Condition/SubjectID"}
 
 \item{ylab}{title of the y axis. NULL=name of the variable}
 
@@ -47,7 +47,7 @@ line for each person across conditions, eg, before and after
 The points are moved a little to the side, so that they do not cover each other.
 }
 \examples{
-ez.xyplot(sleep, "extra|group,ID")
+ez.xyplot(sleep, "extra~group/ID")
 }
 \seealso{
 \code{\link{ez.lineplot}}

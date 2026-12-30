@@ -301,7 +301,7 @@ ez.vi = function(x,printn=35,plot=TRUE,...) {
 
 #' boxplot with violins, all data points, means and n, for each group
 #' @param df data frame in long format
-#' @param cmd like "y", "y|x", "y|x z", "y|x z a" where y is continuous, x z a are discrete. z and a make separate panels
+#' @param cmd "y", "y~x", "y~x|z", "y~x|z,a", where y is continuous, x, z, a are discrete. z and a make separate panels. See \link{ez.cmd}
 #' @param violin whether to draw the violins
 #' @param colors colors of the groups, see \code{\link{ez.palette}}
 #' @param n.size font size of n, 0 to hide
@@ -309,13 +309,13 @@ ez.vi = function(x,printn=35,plot=TRUE,...) {
 #' @param alpha transparency of the boxes, 0-1
 #' @param facet arrangement of the panels, one of 'cols', 'rows', 'wrap'
 #' @inheritParams ez.barplot
-#' @return a ggplot object. With "y|x", the title has the p value of a one-way anova
+#' @return a ggplot object. With "y~x", the title has the p value of a one-way anova
 #' @examples
-#' ez.violinplot(iris, "Sepal.Length|Species")
+#' ez.violinplot(iris, "Sepal.Length~Species")
 #' @seealso \code{\link{ez.barplot}}, \code{\link{ez.hist}}
 #' @export
 ez.violinplot = function(df,cmd,violin=TRUE,colors=ez.palette('Zhu'),n.size=4.5,m.size=4.5,alpha=0.7,facet='cols',theme.apa=TRUE){
-    v = .cmd(cmd, c("y","y|x","y|x z","y|x z a"), df)
+    v = .cmd(cmd, c("y","y~x","y~x|z","y~x|z,a"), df)
     vars = v$vars; y = sym(v$y)
     x = if (!is.null(v$x)) sym(v$x)
     panels = if (!is.null(v$a)) expr(facet_grid(!!sym(v$z) ~ !!sym(v$a))) else if (!is.null(v$z)) .plot.facet(facet, sym(v$z))

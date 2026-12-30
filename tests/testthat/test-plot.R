@@ -3,13 +3,13 @@ test_cases(list(
     show = function() on_device({show.shape(); show.line(); show.color(c("red","blue"),"n"); ez.embed(plot(1:3), "topright"); TRUE}),
     bar1 = function() gg(ez.barplot(cars2(),"mpg~cyl",print2scr=FALSE)),
     bar_point = function() gg(ez.barplot(cars2(),"mpg~cyl",print2scr=FALSE,point=TRUE,signif=FALSE,reorder=TRUE,ylimits=c(0,40),color="bw",ylab="Miles",xlab="Cyl")),
-    bar2 = function() gg(ez.barplot(cars2(),"mpg~cyl am",print2scr=FALSE)),
-    bar3 = function() gg(ez.barplot(cars2(),"mpg~cyl am vs",print2scr=FALSE,legend.position=c(.8,.8))),
+    bar2 = function() gg(ez.barplot(cars2(),"mpg~cyl|am",print2scr=FALSE)),
+    bar3 = function() gg(ez.barplot(cars2(),"mpg~cyl|am,vs",print2scr=FALSE,legend.position=c(.8,.8))),
     bar_covar = function() gg(ez.barplot(cars2(),"mpg~cyl+wt",print2scr=FALSE)),
     line1 = function() gg(ez.lineplot(cars2(),"mpg~cyl")),
-    line2 = function() gg(ez.lineplot(cars2(),"mpg~cyl am")),
-    line3 = function() gg(ez.lineplot(cars2(),"mpg~cyl am vs")),
-    xyplot = function() {d = data.frame(y=1:8,t=rep(1:2,4),s=factor(rep(1:4,each=2)),g=factor(rep(1:2,each=4)),h=factor(rep(1:2,4))); list(gg(ez.xyplot(d,"y|t,s")), gg(ez.xyplot(d,"y|t g,s")), gg(ez.xyplot(d,"y|t g h,s")))},
+    line2 = function() gg(ez.lineplot(cars2(),"mpg~cyl|am")),
+    line3 = function() gg(ez.lineplot(cars2(),"mpg~cyl|am,vs")),
+    xyplot = function() {d = data.frame(y=1:8,t=rep(1:2,4),s=factor(rep(1:4,each=2)),g=factor(rep(1:2,each=4)),h=factor(rep(1:2,4))); list(gg(ez.xyplot(d,"y~t/s")), gg(ez.xyplot(d,"y~t|g/s")), gg(ez.xyplot(d,"y~t|g,h/s")))},
     heatmap = function() {d = data.frame(id=c("a","b"),p=c(.1,-.5),q=c(0,1)); list(gg(ez.heatmap(d,"id")), gg(ez.heatmap(d,"id",show.values=TRUE)))},
     corrmap = function() on_device(list(ez.corrmap(mtcars[1:5])$p, ez.corrmap(mtcars,c("mpg","wt"),c("hp","qsec"),type="full")$p)),
     scatterplots = function() on_device({ez.scatterplots(iris,"Species"); ez.scatterplots(mtcars[1:3],ellipses=TRUE,ci=TRUE,lm=TRUE); TRUE}),
@@ -21,10 +21,10 @@ test_cases(list(
     rnp = function() lapply(c("lm","rlm","lmrob"), function(m) ezR:::.scatterplot.rnp(mtcars,"mpg","wt",m,"spartial")),
     scatter2 = function() lapply(c("mpg~wt","mpg~wt|am","mpg~wt||am","mpg~wt+hp+qsec","mpg~wt+hp||am"), function(cmd) gg(ez.scatterplot2(cars2(),cmd))),
     countplot1 = function() lapply(c("stack","fill"), function(pos) gg(ez.countplot(cars2(),"cyl",position=pos))),
-    countplot = function() lapply(c("cyl|am","cyl|am vs"), function(cmd) lapply(c("stack","fill"), function(pos) gg(ez.countplot(cars2(),cmd,position=pos)))),
+    countplot = function() lapply(c("cyl|am","cyl|am,vs"), function(cmd) lapply(c("stack","fill"), function(pos) gg(ez.countplot(cars2(),cmd,position=pos)))),
     piechart = function() gg(ez.piechart(cars2(),"cyl")),
     hist = function() list(gg(ez.hist(mtcars,"mpg",bins=10)), gg(ez.hist(cars2(),"mpg|am",bins=10,density=TRUE)), gg(ez.hist(mtcars$mpg,bins=5,xline=20))),
-    violinplot = function() list(gg(ez.violinplot(mtcars,"mpg")), gg(ez.violinplot(cars2(),"mpg~cyl")), gg(ez.violinplot(cars2(),"mpg~cyl am")), gg(ez.violinplot(cars2(),"mpg~cyl am vs",violin=FALSE))),
+    violinplot = function() list(gg(ez.violinplot(mtcars,"mpg")), gg(ez.violinplot(cars2(),"mpg~cyl")), gg(ez.violinplot(cars2(),"mpg~cyl|am")), gg(ez.violinplot(cars2(),"mpg~cyl|am,vs",violin=FALSE))),
     themes = function() lapply(list(theme_apa(), theme_apa_nosize(TRUE), theme_blackapa(), theme_blackapa_nosize(FALSE)), function(t) {drawn(ggplot2::ggplot(mtcars, ggplot2::aes(wt,mpg)) + ggplot2::geom_point() + t); t$axis.text.x$colour}),
     multiplot = function() on_device({p = ez.lineplot(cars2(),"mpg~cyl"); q = lattice::xyplot(mpg~wt,mtcars); ggmultiplot(p,p,cols=2,title="T"); multiplot(q,q); ggmultiplot(q,q); multiplot(p,p); identical(suppressMessages(ggpass(p)), p$df)})
 ))
@@ -64,8 +64,8 @@ test_that("colour helpers and gghistory", {
 
 test_that("the code in gghistory draws the same plot again", {
     cars = cars2()
-    plots = list(ez.barplot(cars,"mpg~cyl",print2scr=FALSE), ez.lineplot(cars,"mpg~cyl am"), ez.countplot(cars,"cyl|am",position="stack"), ez.piechart(cars,"cyl"), ez.hist(cars,"mpg|am",bins=9), ez.scatterplot2(cars,"mpg~wt|am"), ez.violinplot(cars,"mpg~cyl"))
-    plots = c(plots, list(ez.barplot(cars,"mpg~cyl",reorder=TRUE,colors=c("red","blue","green"),print2scr=FALSE), ez.hist(cars$mpg,bins=9), ez.hist(cars,"mpg",density=TRUE,adjust=2), ez.radarplot(iris,"Species"), ez.heatmap(data.frame(id=c("a","b"),p=1:2),"id"), ez.xyplot(cars,"mpg|wt,cyl")))
+    plots = list(ez.barplot(cars,"mpg~cyl",print2scr=FALSE), ez.lineplot(cars,"mpg~cyl|am"), ez.countplot(cars,"cyl|am",position="stack"), ez.piechart(cars,"cyl"), ez.hist(cars,"mpg|am",bins=9), ez.scatterplot2(cars,"mpg~wt|am"), ez.violinplot(cars,"mpg~cyl"))
+    plots = c(plots, list(ez.barplot(cars,"mpg~cyl",reorder=TRUE,colors=c("red","blue","green"),print2scr=FALSE), ez.hist(cars$mpg,bins=9), ez.hist(cars,"mpg",density=TRUE,adjust=2), ez.radarplot(iris,"Species"), ez.heatmap(data.frame(id=c("a","b"),p=1:2),"id"), ez.xyplot(sleep,"extra~group/ID")))
     # as for a user: only the data, ezR and ggplot2, nothing from inside the functions
     user = list2env(mget(getNamespaceExports("ggplot2"), asNamespace("ggplot2"), inherits=TRUE), parent=globalenv()); user$cars = cars
     for (p in plots) {
@@ -78,15 +78,15 @@ test_that("the code in gghistory draws the same plot again", {
     }
 })
 
-test_that("a cmd can be spelled in several ways", {
+test_that("spaces in a cmd do not matter", {
     cars = cars2(); cars$id = 1:32
     plotted = function(f, cmd, ...) {on_device(suppressMessages(printed(p <- f(cars,cmd,...)))); p}
     same = function(f, cmds, ...) expect_length(unique(lapply(cmds, function(cmd) plotted(f,cmd,...)$gghistory)), 1)
-    same(ez.barplot, c("mpg|cyl am","mpg ~ cyl am","mpg|cyl,am","mpg|cyl, am")); same(ez.xyplot, c("mpg|cyl,id","mpg ~ cyl, id")); same(ez.hist, c("mpg|cyl am","mpg~cyl am"))
-    same(ez.scatterplot2, c("mpg~wt+hp||am","mpg ~ wt + hp || am")); same(ez.scatterplot, c("mpg~wt|||am","mpg ~ wt ||| am")); same(ez.countplot, list("cyl/am",c("cyl","am")), position="stack")
+    same(ez.barplot, c("mpg~cyl|am,vs","mpg ~ cyl | am, vs")); same(ez.xyplot, c("mpg~cyl|am/id","mpg ~ cyl | am / id")); same(ez.hist, c("mpg|cyl,am","mpg | cyl, am"))
+    same(ez.scatterplot2, c("mpg~wt+hp||am","mpg ~ wt + hp || am")); same(ez.scatterplot, c("mpg~wt|||am","mpg ~ wt ||| am")); same(ez.countplot, list(c("cyl","am"),c(" cyl","am ")), position="stack")
     expect_length(plotted(ez.scatterplot2,"mpg ~ wt ||| am"), 2)
     # x is sorted by its means, also with a second group
-    p = ez.barplot(cars,"mpg|cyl am",reorder=TRUE,print2scr=FALSE); expect_match(p$gghistory, 'ord = c("8", "6", "4")', fixed=TRUE)
+    p = ez.barplot(cars,"mpg~cyl|am",reorder=TRUE,print2scr=FALSE); expect_match(p$gghistory, 'ord = c("8", "6", "4")', fixed=TRUE)
 })
 
 test_that("regression lines of ez.scatterplot have a confidence band in their color", {
@@ -97,14 +97,14 @@ test_that("options of the plots", {
     cars = cars2()
     expect_equal(ggplot2::layer_data(ez.barplot(cars,"mpg~cyl",reorder=TRUE,reorder.direction="za",print2scr=FALSE))$y |> suppressMessages() |> max(), max(tapply(mtcars$mpg,mtcars$cyl,mean)))
     expect_match(printed(p <- ez.barplot(cars,"mpg~cyl+wt",point=TRUE)), "not adjusted", all=FALSE); expect_no_error(drawn(p))
-    expect_no_error(drawn(ez.barplot(cars,"mpg~cyl am",zlab="Gears",legend.box=FALSE,print2scr=FALSE))); for (fc in c("cols","rows","wrap")) expect_no_error(drawn(ez.countplot(cars,"cyl|am vs",position="stack",zlab="Z",facet=fc)))
+    expect_no_error(drawn(ez.barplot(cars,"mpg~cyl|am",zlab="Gears",legend.box=FALSE,print2scr=FALSE))); for (fc in c("cols","rows","wrap")) expect_no_error(drawn(ez.countplot(cars,"cyl|am,vs",position="stack",zlab="Z",facet=fc)))
     expect_no_error(on_device(ez.countplot(cars,"cyl|am",position="both",zlab="Z"))); expect_no_error(on_device(ez.countplot(cars,c("am","vs"),position="stack")))
     # the names of the bars are at the axis, "fill" is horizontal
     for (apa in c(TRUE,FALSE)) for (axis in c("x","y")) {
         p = ez.countplot(cars,"cyl|am",position=if (axis=="x") "stack" else "fill",theme.apa=apa)
         expect_false(ggplot2::is_theme_element(ggplot2::calc_element(paste0("axis.text.",axis), ggplot2::theme_grey()+p$theme), "blank"))
     }
-    expect_no_error(drawn(ez.piechart(cars,"cyl",zlab="Z"))); p = ez.hist(cars,"mpg|am vs",bins=5,zlab="Z"); expect_no_error(drawn(p)); expect_equal(sum(suppressMessages(ggplot2::layer_data(p,1))$count), 32)
+    expect_no_error(drawn(ez.piechart(cars,"cyl",zlab="Z"))); p = ez.hist(cars,"mpg|am,vs",bins=5,zlab="Z"); expect_no_error(drawn(p)); expect_equal(sum(suppressMessages(ggplot2::layer_data(p,1))$count), 32)
     d = aggregate(.~Species, iris, mean); expect_equal(ez.radarplot(d,"Species",stats="none")$df, d); expect_no_error(on_device(ez.corrmap(mtcars[1:4],tl.pos="n")))
 })
 
@@ -127,25 +127,25 @@ test_that("the type of a group column does not matter: numbers, text and factors
     d = mtcars[c("mpg","cyl","am","vs","gear")]; f = d; f[-1] = lapply(f[-1], factor)
     # without the names of the groups, positions and colors only
     same = function(plot) expect_equal(plot(d), plot(f))
-    same(function(d) gg(ez.barplot(d,"mpg|cyl",print2scr=FALSE))); same(function(d) gg(ez.barplot(d,"mpg|cyl am"))); same(function(d) gg(ez.barplot(d,"mpg|cyl am vs")))
-    same(function(d) gg(ez.countplot(d,"cyl|am",position="stack"))); same(function(d) gg(ez.countplot(d,"cyl|am vs",position="fill"))); same(function(d) gg(ez.countplot(d,"am/vs",position="stack")))
-    same(function(d) gg(ez.piechart(d,"cyl"))); same(function(d) gg(ez.hist(d,"mpg|am"))); same(function(d) gg(ez.hist(d,"mpg|am vs")))
+    same(function(d) gg(ez.barplot(d,"mpg~cyl",print2scr=FALSE))); same(function(d) gg(ez.barplot(d,"mpg~cyl|am"))); same(function(d) gg(ez.barplot(d,"mpg~cyl|am,vs")))
+    same(function(d) gg(ez.countplot(d,"cyl|am",position="stack"))); same(function(d) gg(ez.countplot(d,"cyl|am,vs",position="fill"))); same(function(d) gg(ez.countplot(d,c("am","vs"),position="stack")))
+    same(function(d) gg(ez.piechart(d,"cyl"))); same(function(d) gg(ez.hist(d,"mpg|am"))); same(function(d) gg(ez.hist(d,"mpg|am,vs")))
     same(function(d) gg(ez.radarplot(d[1:2],"cyl")))
     # x of a line stays a number, 4 to 6 is as far as 6 to 8
-    p = gg(ez.lineplot(transform(d,cyl=ifelse(cyl==8,20,cyl)),"mpg|cyl am")); expect_equal(sort(unique(p$layers[[1]]$x)), c(4,6,20)); expect_length(unique(p$layers[[1]]$colour), 2)
+    p = gg(ez.lineplot(transform(d,cyl=ifelse(cyl==8,20,cyl)),"mpg~cyl|am")); expect_equal(sort(unique(p$layers[[1]]$x)), c(4,6,20)); expect_length(unique(p$layers[[1]]$colour), 2)
 })
 
 test_that("brackets of ez.barplot have the p of their own pair, however p is written", {
     d = transform(mtcars, cyl=factor(cyl)); m = TukeyHSD(aov(mpg~cyl,d))$cyl[,"p adj"]    # 6-4, 8-4, 8-6
-    brackets = function(...) {b = ez.barplot(d,"mpg|cyl",print2scr=FALSE,...); b = suppressMessages(on_device(ggplot2::layer_data(b,3))); b = unique(b[b$x!=b$xend,c("x","xend","annotation")]); stats::setNames(as.character(b$annotation), paste(b$x,b$xend))}
+    brackets = function(...) {b = ez.barplot(d,"mpg~cyl",print2scr=FALSE,...); b = suppressMessages(on_device(ggplot2::layer_data(b,3))); b = unique(b[b$x!=b$xend,c("x","xend","annotation")]); stats::setNames(as.character(b$annotation), paste(b$x,b$xend))}
     third = sub("^0","",sprintf("%.3f",m[["8-6"]])); expect_equal(brackets(p.style="sign",pe=FALSE), c("1 2"="< .001","1 3"="< .0001","2 3"=paste("=",third)))
     expect_equal(brackets(p.style="p",pe=FALSE), c("1 2"="p < .001","1 3"="p < .0001","2 3"=paste("p =",third))); expect_equal(brackets(), c("1 2"="***","1 3"="****","2 3"="*"))
     expect_equal(brackets(comparisons=list(c("8","6"))), c("2 3"="*")); expect_equal(brackets(comparisons=list(c(1,3),c(1,2))), c("1 3"="****","1 2"="***"))
-    expect_error(ez.barplot(d,"mpg|cyl",print2scr=FALSE,comparisons=list(c("4","5"))), "4, 6, 8")
+    expect_error(ez.barplot(d,"mpg~cyl",print2scr=FALSE,comparisons=list(c("4","5"))), "4, 6, 8")
 })
 
 test_that("ez.countplot of several variables shows the values of all of them", {
-    d = data.frame(a=factor(c("x","y","y")), b=factor(c("z","z","y"))); p = ez.countplot(d,"a/b",position="stack")
+    d = data.frame(a=factor(c("x","y","y")), b=factor(c("z","z","y"))); p = ez.countplot(d,c("a","b"),position="stack")
     expect_equal(as.character(p$data$theValue), c("x","y","y","z")); expect_equal(p$data$n, c(1,2,1,2)); expect_no_error(drawn(p))
 })
 
@@ -157,19 +157,19 @@ test_that("options that had no effect or failed", {
     r = on_device(ez.corrmap(mtcars,"mpg",c("wt","hp"))); expect_equal(as.vector(r$r), as.vector(cor(mtcars$mpg,mtcars[c("wt","hp")])))
     # more groups than the shapes of ggplot2
     d = mtcars; d$g = factor(rep(1:8,4)); d$t = rep(1:2,each=16)
-    expect_length(unique(suppressMessages(on_device(ggplot2::layer_data(ez.scatterplot2(d,"mpg~wt|g"),1)))$shape), 8); expect_length(unique(gg(ez.lineplot(d,"mpg|t g"))$layers[[1]]$shape), 8); expect_false(anyNA(ez.scatterplot(d,"mpg~wt|g",print2scr=FALSE)$panel.args.common$pch))
+    expect_length(unique(suppressMessages(on_device(ggplot2::layer_data(ez.scatterplot2(d,"mpg~wt|g"),1)))$shape), 8); expect_length(unique(gg(ez.lineplot(d,"mpg~t|g"))$layers[[1]]$shape), 8); expect_false(anyNA(ez.scatterplot(d,"mpg~wt|g",print2scr=FALSE)$panel.args.common$pch))
     # a single group has no p
-    expect_match(gg(ez.violinplot(transform(d,g="a"),"mpg|g"))$title, "N.A.", fixed=TRUE)
+    expect_match(gg(ez.violinplot(transform(d,g="a"),"mpg~g"))$title, "N.A.", fixed=TRUE)
 })
 
 test_that("ez.violinplot writes n and M next to their own group", {
-    b = suppressMessages(on_device(ggplot2::ggplot_build(ez.violinplot(mtcars,"mpg|am cyl",facet="rows"))$data)); text = Filter(function(l) "label" %in% names(l), b)
+    b = suppressMessages(on_device(ggplot2::ggplot_build(ez.violinplot(mtcars,"mpg~am|cyl",facet="rows"))$data)); text = Filter(function(l) "label" %in% names(l), b)
     for (l in text) expect_equal(l$x, as.numeric(l$group)-.45, ignore_attr=TRUE)
 })
 
 test_that("ez.barplot with a covariate accepts any names of columns", {
     d = transform(mtcars, my.group=factor(cyl), my_group=factor(cyl))
-    for (cmd in c("mpg|my.group+wt","mpg|my_group+wt")) {expect_s3_class(pp <- ez.barplot(d,cmd,print2scr=FALSE), "ggplot"); expect_length(gg(pp)$layers[[1]]$x, 3)}
+    for (cmd in c("mpg~my.group+wt","mpg~my_group+wt")) {expect_s3_class(pp <- ez.barplot(d,cmd,print2scr=FALSE), "ggplot"); expect_length(gg(pp)$layers[[1]]$x, 3)}
 })
 
 test_that("n.type means the same in all plots of counts", {

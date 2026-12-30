@@ -25,7 +25,7 @@ ez.fishers(
 \arguments{
 \item{df}{a data frame}
 
-\item{y}{the columns for the rows of the table, evaluated by \code{\link{ez.colsel}}. Or both variables in one text: "y~x"}
+\item{y}{the columns for the rows of the table, evaluated by \code{\link{ez.colsel}}. Or both variables in one text: "y~x", see \link{ez.cmd}}
 
 \item{x}{the columns for the columns of the table, evaluated by \code{\link{ez.colsel}}}
 

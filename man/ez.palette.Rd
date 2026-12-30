@@ -35,7 +35,7 @@ image(volcano, col=ez.palette("Zissou1", 21, type="continuous"))
 image(volcano, col=ez.palette('matlab1', nn=100))
 
 # in a plot of ezR
-ez.barplot(iris, "Sepal.Length|Species", colors=ez.palette("GrandBudapest1"))
+ez.barplot(iris, "Sepal.Length~Species", colors=ez.palette("GrandBudapest1"))
 # in a plot of ggplot2: + scale_color_manual(values=ez.palette("GrandBudapest1", 3))
 }
 \seealso{

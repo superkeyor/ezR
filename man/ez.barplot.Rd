@@ -65,8 +65,7 @@ ez.barplot(
 \item{df}{data frame in long format. If a person has several rows, the standard error may be wrong, because all rows count as independent
 \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format}
 
-\item{cmd}{like "y|x, y|x z, y|x z a", where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete
-\cr or "y|x+covar1+covar2+..." with covariates, for one x}
+\item{cmd}{"y~x", "y~x|z", "y~x|z,a", where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete, or "y~x+a+b" with covariates a and b. See \link{ez.cmd}}
 
 \item{color}{"color" uses colors, "bw" shades of grey}
 
@@ -110,7 +109,7 @@ ez.barplot(
 
 \item{hjust}{horizontal adjustment of this text, 0-1. NULL=default}
 
-\item{print2scr}{print the anova (in APA format), only for "y|x" with or without covariates}
+\item{print2scr}{print the anova (in APA format), only for "y~x" with or without covariates}
 
 \item{point}{add the data points (not adjusted for covariates)}
 
@@ -128,7 +127,7 @@ ez.barplot(
 
 \item{reorder.direction}{'az' from the smallest to the largest mean, 'za' the reverse}
 
-\item{signif}{add brackets with the posthoc tests, only for "y|x" with or without covariates}
+\item{signif}{add brackets with the posthoc tests, only for "y~x" with or without covariates}
 
 \item{p.style}{how p is written at the brackets: "star" (****,***,**,*,ns), "value" (.003), "sign" (= .003), "p" (p = .003), "raw" (not rounded), see \code{\link{ez.p}}}
 
@@ -183,13 +182,13 @@ a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-
 bar plot of group means with standard errors and posthoc tests
 }
 \details{
-With "y|x" and covariates, it also prints an anova or ancova (\code{\link{ez.anovas1b}}) and draws brackets with its posthoc tests.
+With "y~x" and covariates, it also prints an anova or ancova (\code{\link{ez.anovas1b}}) and draws brackets with its posthoc tests.
 With covariates, the bars are adjusted means.
 }
 \examples{
-ez.barplot(iris, "Sepal.Length|Species")
-ez.barplot(iris, "Sepal.Length|Species+Petal.Width", p.style="p")    # adjusted means, p as text
-ez.barplot(mtcars, "mpg|cyl am", zlab="Transmission", ylimits=c(0,35))
+ez.barplot(iris, "Sepal.Length~Species")
+ez.barplot(iris, "Sepal.Length~Species+Petal.Width", p.style="p")    # adjusted means, p as text
+ez.barplot(mtcars, "mpg~cyl|am", zlab="Transmission", ylimits=c(0,35))
 }
 \seealso{
 \code{\link{ez.lineplot}}, \code{\link{ez.violinplot}}, \code{\link{ez.anovas1b}}, \code{\link{ez.palette}}, \code{\link{ez.gallery}}

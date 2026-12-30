@@ -30,7 +30,7 @@ ez.lineplot(
 \item{df}{data frame in long format. If a person has several rows, the standard error may be wrong, because all rows count as independent
 \cr         if it is already summary data, use mutate(tidyr::uncount(counter), value = 1) to turn into long format}
 
-\item{cmd}{like "y|x, y|x z, y|x z a" where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete}
+\item{cmd}{"y~x", "y~x|z", "y~x|z,a", where y (axis) is continuous, x (axis) and z, a (legend, combined) are discrete. See \link{ez.cmd}}
 
 \item{colors}{colors of the groups, see \code{\link{ez.palette}}. Ignored if color="bw"}
 
@@ -76,8 +76,8 @@ a ggplot object, which can be changed with +, eg, +scale_y_continuous(limits=c(-
 line plot of group means with standard errors
 }
 \examples{
-ez.lineplot(mtcars, "mpg|cyl")
-ez.lineplot(mtcars, "mpg|cyl am", zlab="Transmission")
+ez.lineplot(mtcars, "mpg~cyl")
+ez.lineplot(mtcars, "mpg~cyl|am", zlab="Transmission")
 }
 \seealso{
 \code{\link{ez.barplot}}, \code{\link{ez.xyplot}}

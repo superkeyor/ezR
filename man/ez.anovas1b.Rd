@@ -28,7 +28,7 @@ ez.anovas1b(
 \arguments{
 \item{df}{a data frame}
 
-\item{y}{the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y|x", "y|x+covar1+covar2" (or ~ instead of |), for one y and one x}
+\item{y}{the outcome columns, evaluated by \code{\link{ez.colsel}}, or everything in one text: "y~x", "y~x+covar1+covar2", for one y and one x, see \link{ez.cmd}}
 
 \item{x}{the predictor columns, evaluated by \code{\link{ez.colsel}}. Each one is tested in its own model}
 
@@ -87,8 +87,8 @@ Eta squared is the share of the total variance of y that x explains: SSx/SStotal
 \cr posthoc results are very close to spss output, but may have tiny differences (e.g., R .304 vs. SPSS .310)
 }
 \examples{
-r = ez.anovas1b(iris, "Sepal.Length|Species")
-r = ez.anovas1b(iris, "Sepal.Length|Species+Petal.Width")       # ancova
+r = ez.anovas1b(iris, "Sepal.Length~Species")
+r = ez.anovas1b(iris, "Sepal.Length~Species+Petal.Width")       # ancova
 r = ez.anovas1b(iris, c("Sepal.Length","Sepal.Width"), "Species")
 r[c("y","x","p","petasq2","bonferroni")]
 }

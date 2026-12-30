@@ -28,7 +28,7 @@ ez.logistics(
 
 \item{y}{the outcome columns, evaluated by \code{\link{ez.colsel}}: 0/1, or a factor, text or other numbers
 with 2 values, eg, 1/2 (the odds of the second one).
-Or everything in one text: "y~x", "y~x+covar1+covar2"}
+Or everything in one text: "y~x", "y~x+covar1+covar2", see \link{ez.cmd}}
 
 \item{x}{the predictor columns, evaluated by \code{\link{ez.colsel}}. Each one is tested in its own model.
 A factor is dummy coded. With 3 or more levels, only the second vs. the first level is returned}

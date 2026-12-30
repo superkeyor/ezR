@@ -175,7 +175,7 @@ lm=FALSE,cor=TRUE,jiggle=FALSE,factor=2,hist.col="light grey",show.points=TRUE,r
 
 #' scatter plot with regression line, r and p, for groups and covariates (lattice)
 #' @param df data frame
-#' @param cmd "y~x", where y and x are continuous. Covariates and groups are optional:
+#' @param cmd "y~x", where y and x are continuous. Covariates and groups are optional, see \link{ez.cmd}:
 #' \cr "y~x+a+b": the effects of a and b are removed from x (see \code{\link{ez.zresidize}})
 #' \cr "y~x|z": colors for the groups of z, and one regression line for all
 #' \cr "y~x||z": a regression line for each group in addition to the one for all
@@ -341,7 +341,7 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
 
 #' scatter plot with regression line, r and p, for groups and covariates (ggplot2)
 #' @param df data frame
-#' @param cmd "y~x", where y and x are continuous. Covariates and groups are optional:
+#' @param cmd "y~x", where y and x are continuous. Covariates and groups are optional, see \link{ez.cmd}:
 #' \cr "y~x+a+b": the effects of a and b are removed from x (see \code{\link{ez.zresidize}})
 #' \cr "y~x|z": colors for the groups of z, and one regression line for all
 #' \cr "y~x||z": a regression line for each group, and p of the interaction (whether the slopes differ)
