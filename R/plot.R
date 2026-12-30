@@ -1,7 +1,7 @@
 # bar, line, xy, heat map, correlation map, radar, missing values, count, pie, histogram
 
-#' show the ggplot2 or lattice code of a plot of ezR, to copy and adapt it, and draw the plot
-#' @param pp a plot made by ezR
+#' show the ggplot2 or lattice code of a plot of Rez, to copy and adapt it, and draw the plot
+#' @param pp a plot made by Rez
 #' @return the code as text, invisibly. The same as pp$gghistory
 #' @examples
 #' \dontrun{
@@ -306,7 +306,7 @@ ez.heatmap = function(df, id, show.values=FALSE, remove.zero=TRUE, xangle=270, c
         ggplot(df, aes(x=key, y=!!sym(id))) +
             geom_tile(aes(fill=value)) +
             scale_fill_gradient2(low=!!colors[1], mid=!!colors[2], high=!!colors[3]) +
-            !!(if (show.values) expr(geom_text(aes(label=!!(if (remove.zero) expr(ezR:::.heatmap.text(value)) else quote(value)))))) +
+            !!(if (show.values) expr(geom_text(aes(label=!!(if (remove.zero) expr(Rez::.heatmap.text(value)) else quote(value)))))) +
             scale_x_discrete('', expand=c(0,0)) +
             scale_y_discrete('', expand=c(0,0)) +
             theme_grey(base_size=!!basesize) +
@@ -316,7 +316,10 @@ ez.heatmap = function(df, id, show.values=FALSE, remove.zero=TRUE, xangle=270, c
     })
 }
 
-# correlations with two digits, without leading 0: 0.05 -> .05, -0.05 -> -.05, 0.001 -> <.01
+#' correlations with two digits, without leading 0: 0.05 -> .05, -0.05 -> -.05, 0.001 -> <.01, for the recorded code of plots
+#' @param value numbers
+#' @keywords internal
+#' @export
 .heatmap.text = function(value) {
     text = sub('^(-?)0+', '\\1', as.character(round(value,2)))
     text[text==''] = '<.01'
@@ -377,10 +380,11 @@ ez.corrmap = function(df,x=NULL,y=NULL,cor.method="pearson",sig.level=0.05,insig
         x = ez.colsel(df,x); y = ez.colsel(df,y)
         # two sets of columns have no half or diagonal that could be left out
         type = 'full'; diag = TRUE
-        # alpha level of confidence intervals, ci=FALSE raise an error
-        corrmatrix = psych::corr.test(.cor.matrix(df[,x,drop=FALSE]), .cor.matrix(df[,y,drop=FALSE]), use = "pairwise", method=cor.method, adjust="none", alpha=.05, ci=TRUE)
-        M = corrmatrix$r
-        p.mat = corrmatrix$p
+        a = .cor.matrix(df[,x,drop=FALSE]); b = .cor.matrix(df[,y,drop=FALSE])
+        M = cor(a, b, use="pairwise", method=cor.method)
+        # the t test of r, n = number of complete pairs
+        n = crossprod(!is.na(a), !is.na(b))
+        p.mat = 2*pt(-abs(M*sqrt(n-2)/sqrt(1-M^2)), n-2)
     }
 
 
@@ -457,7 +461,7 @@ coord_radar = function (theta = "x", start = 0, direction = 1)
 #' @return a ggplot object
 #' @examples
 #' ez.radarplot(iris, "Species")
-#' @references \href{http://www.cmap.polytechnique.fr/~lepennec/R/Radar/RadarAndParallelPlots.html}{Erwan Le Pennec - CMAP}
+#' @references Erwan Le Pennec, CMAP, Radar and parallel plots
 #' @export
 ez.radarplot = function(df, id, stats="mean", line.width=1, xangle=0, text.size=0.8, facet=FALSE, facet.text.size=1, color=id, line.style=NULL){
     by = sym(id)
@@ -595,7 +599,7 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
                 # keep factor order
                 ez.factorder('theKey', ord=!!(if (position=='fill') rev(vars) else vars)) %>%
                 ez.factorder('theValue', ord=!!lvls) %>%
-                ezR:::.count.pct(c('theKey','theValue'), 'theKey')
+                Rez::.count.pct(c('theKey','theValue'), 'theKey')
         })
         if (is.null(xlab)) xlab = ''
     } else {
@@ -604,7 +608,7 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
         # percentage within x, and within the panel
         counts = expr({
             !!.plot.factors(df, vars)
-            counts = ezR:::.count.pct(df, !!vars, !!c(v$a,v$x))
+            counts = Rez::.count.pct(df, !!vars, !!c(v$a,v$x))
         })
         if (is.null(v$a)) {
             # only available for two factors
@@ -665,7 +669,7 @@ ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palett
     .plot(substitute(df), df, {
         df = ez.dropna(df, !!x)
         !!.plot.factors(df, x)
-        counts = ezR:::.count.pct(df, !!x)
+        counts = Rez::.count.pct(df, !!x)
         ggplot(counts, aes(x='', y=n, fill=!!sym(x))) +
             geom_bar(position=position_fill(reverse=TRUE), stat='identity', alpha=!!alpha, width=1) +
             geom_text(aes(label=!!text, y=n.pos), color='white', size=!!n.size, angle=!!n.angle) +

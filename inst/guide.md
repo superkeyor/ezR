@@ -1,16 +1,16 @@
-# Using ezR for an analysis
+# Using Rez for an analysis
 
-For people and AI agents. ezR wraps common steps of an analysis: read, check, recode, test, plot, save. The R code below runs as a test of the package, so it works as written.
+For people and AI agents. Rez wraps common steps of an analysis: read, check, recode, test, plot, save. The R code below runs as a test of the package, so it works as written.
 
 ## Find a function
 
 ```r
-library(ezR)
+library(Rez)
 ez.guide("outlier")     # all functions about a topic (regular expression)
 ez.guide("ez.lms")      # the full help of one function
 ```
 
-From a shell: `Rscript -e 'ezR::ez.guide("outlier")'`
+From a shell: `Rscript -e 'Rez::ez.guide("outlier")'`
 
 ## A typical analysis
 

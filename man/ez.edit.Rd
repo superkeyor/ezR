@@ -13,5 +13,5 @@ ez.edit(path)
 open a text file in the editor of R or RStudio, wrapper of \code{\link{file.edit}}
 }
 \seealso{
-\code{\link{ez.type}} to only look at it, \code{\link{sedit}} for Sublime Text, \code{\link{ez.open}} for the default program
+\code{\link{ez.type}} to only look at it, \code{\link{ez.open}} for the default program
 }

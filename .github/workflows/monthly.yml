@@ -1,4 +1,4 @@
-# Tests ezR with its pinned versions, the newest packages and newer R versions. GitHub mails a failed run
+# Tests Rez with its pinned versions, the newest packages and newer R versions, and runs the check of CRAN. GitHub mails a failed run
 # by itself, so nothing here sends mail or opens an issue. Nothing in the code is changed: see README.md, Tests on GitHub.
 name: Monthly test
 on:
@@ -46,9 +46,24 @@ jobs:
           name: ${{ matrix.os }} ${{ matrix.setup }}
           path: tools/results/monthly
 
+  cran:
+    name: CRAN check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/monthly.sh check
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: CRAN check
+          path: tools/results/monthly
+
   report:
-    needs: [versions, test]
-    if: always() && (needs.versions.result != 'success' || needs.test.result != 'success')
+    needs: [versions, test, cran]
+    if: always() && (needs.versions.result != 'success' || needs.test.result != 'success' || needs.cran.result != 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -79,7 +94,7 @@ jobs:
   # GitHub's own token as here, the runs still belonged to a person (seen from the account of the runs, not from mails).
   # Turning it off and on again with a bot does move the runs to the bot, so do not do that here.
   keep-alive:
-    needs: [versions, test]
+    needs: [versions, test, cran]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -95,7 +110,7 @@ jobs:
           if [ -n "$(git ls-remote "$url" refs/heads/monthly-log)" ]; then git clone -q --depth 1 --branch monthly-log "$url" log
           else git init -q -b monthly-log log; fi
           cd log
-          echo "$(date -u +%F) ${{ needs.test.result }} $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> results.txt
+          echo "$(date -u +%F) ${{ needs.test.result }}, CRAN check ${{ needs.cran.result }} $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> results.txt
           git add results.txt
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Monthly test: ${{ needs.test.result }}"
           git push -q "$url" monthly-log

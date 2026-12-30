@@ -20,8 +20,8 @@ write a vector as text with c() around it, to copy or to put into code
 \examples{
 ez.vc(c("a","b"))        # "c('a', 'b')"
 cols = c("mpg","wt")
-ez.eval(sprintf("colMeans(mtcars[\%s])", ez.vc(cols)))
+eval(str2lang(sprintf("colMeans(mtcars[\%s])", ez.vc(cols))))
 }
 \seealso{
-\code{\link{ez.vv}}, \code{\link{ez.esp}}
+\code{\link{ez.vv}}
 }

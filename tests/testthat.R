@@ -1,3 +1,3 @@
 library(testthat)
-library(ezR)
-test_check("ezR")
+library(Rez)
+test_check("Rez")

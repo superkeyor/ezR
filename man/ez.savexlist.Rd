@@ -7,7 +7,7 @@
 \usage{
 ez.savexlist(
   data,
-  path = "RData.xlsx",
+  path,
   filter = TRUE,
   row.names = TRUE,
   col.names = TRUE,
@@ -16,7 +16,7 @@ ez.savexlist(
 
 ez.writexlist(
   data,
-  path = "RData.xlsx",
+  path,
   filter = TRUE,
   row.names = TRUE,
   col.names = TRUE,

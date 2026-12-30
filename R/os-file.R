@@ -1,4 +1,4 @@
-# paths, files and folders
+# paths, files and folders, and what other files need to know about the system
 
 # +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # environment, file, folder, os
@@ -271,7 +271,7 @@ ez.csd = function() {
 #' ez.ls("*.csv", "~/Downloads")    # in another folder, the same as ez.ls("~/Downloads/*.csv")
 #' ez.ls("~/Downloads")             # all files in it
 #' ez.ls(regex="^Class_.*xlsx$")    # names that match a regular expression
-#' ez.ls("~/Downloads", regex="csv$")   # in another folder, the same as ez.ls(regex="csv$", folder="~/Downloads")
+#' ez.ls("~/Downloads", regex="csv$")   # in another folder
 #' }
 #' @seealso \code{\link{ez.lsd}} for the folders, \code{\link{ez.fls}} for the files in all subfolders as well
 #' @export
@@ -579,4 +579,23 @@ ez.mv = function(src, dest) {
     ez.mkdir(unique(dirname(steps$dest)))
     for (i in seq_len(nrow(steps))) .move(steps$src[i], steps$dest[i])
     return(invisible(steps$dest))
+}
+
+#' run a command in the shell, wrapper of \code{\link{system}}
+#' @param cmd the command, one text
+#' @param ... passed to \code{\link{system}}, eg, intern=TRUE to return what it prints
+#' @examples
+#' ez.run("echo hello")
+#' @export
+ez.run = function(cmd, ...) system(cmd, ...)
+
+#' name of the operating system
+#' @return 'Darwin' (macOS), 'Linux' or 'Windows'
+#' @examples
+#' if (ez.getos()=='Darwin') cat('this is a Mac')
+#' @export
+ez.getos = function(){
+    # https://stackoverflow.com/a/40212214/2292993
+    # consistent with python: Darwin, Linux, Windows
+    Sys.info()[['sysname']]
 }

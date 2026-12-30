@@ -1,6 +1,6 @@
 # the guide and search for users and AI agents
 
-#' how to use ezR for an analysis, and search for functions
+#' how to use Rez for an analysis, and search for functions
 #' @description prints the guide without pattern, the full help of a function with its name, otherwise a list of all functions with the pattern in their name or description
 #' @param topic NULL, the name of a function, or a regular expression (case insensitive)
 #' @return the names of the functions found, or the path of the guide (invisible)
@@ -10,7 +10,7 @@
 #' ez.guide('ez.lms')
 #' @export
 ez.guide = function(topic=NULL) {
-    path = getNamespaceInfo('ezR','path')
+    path = getNamespaceInfo('Rez','path')
     if (is.null(topic)) {
         file = file.path(path,'guide.md')
         cat(readLines(file,encoding='UTF-8',warn=FALSE), sep='\n')

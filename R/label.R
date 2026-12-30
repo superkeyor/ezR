@@ -1,7 +1,7 @@
 # variable labels and value labels
 
 # SPSS-like variable and value labels, stored as attributes.
-# haven style, used everywhere in ezR: attributes "label" (variable) and "labels" (values) of a column
+# haven style, used everywhere in Rez: attributes "label" (variable) and "labels" (values) of a column
 # foreign style: attribute "variable.labels" of the data frame and "value.labels" of a column
 
 # foreign style to haven style, for a vector or a data frame

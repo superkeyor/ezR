@@ -19,13 +19,29 @@ ez.play = function() {
     out
 }
 
-#' swap the rows and columns of a data frame, same as \code{\link[data.table]{transpose}}
-#' @param x a data frame or a list
-#' @param ... passed to \code{\link[data.table]{transpose}}, eg, keep.names="name" to keep the column names as a column
+#' swap the rows and columns of a data frame
+#' @details If the columns are of different types, all become text, as in a matrix.
+#' @param x a data frame, or a list of vectors, where shorter ones are filled with NA
+#' @param keep.names name of a new first column with the old column names. NULL=leave them out
+#' @param make.names name or number of the column that has the new column names. NULL=V1, V2, V3 etc
+#' @return a data frame, or for a list a list
 #' @examples
 #' ez.transpose(data.frame(a=1:2, b=3:4), keep.names="name")
+#' ez.transpose(data.frame(item=c("x","y"), a=1:2, b=3:4), make.names="item")
 #' @export
-ez.transpose = function(x, ...) data.table::transpose(x, ...)
+ez.transpose = function(x, keep.names=NULL, make.names=NULL) {
+    cols = lapply(x, function(v) if (is.factor(v)) as.character(v) else as.vector(v))
+    titles = if (!is.null(make.names)) as.character(cols[[make.names]])
+    if (!is.null(make.names)) cols = cols[names(cols[make.names])!=names(cols)]
+    n = max(0, lengths(cols))
+    # c() gives all the same type
+    values = matrix(do.call(c, unname(lapply(cols, `[`, seq_len(n)))), nrow=n)
+    rows = lapply(seq_len(n), function(i) values[i,])
+    if (!is.data.frame(x)) return(rows)
+    names(rows) = if (is.null(titles)) paste0('V',seq_len(n), recycle0=TRUE) else titles
+    if (!is.null(keep.names)) rows = c(stats::setNames(list(names(cols)),keep.names), rows)
+    data.frame(rows, check.names=FALSE, stringsAsFactors=FALSE)
+}
 
 #' length: characters of a single text, elements of a vector, or rows of a data frame
 #' @param x a vector or a data frame
@@ -108,11 +124,13 @@ ez.rownames = function(df) row.names(df)
 #' @return a new data frame: first all rows of the first repetition. The new column with the repetition is a factor in the order of index, or a number.
 #' \cr The labels are kept. A measure gets the variable label of its first column, and value labels only if those of its columns do not contradict each other
 #' @examples
-#' d = data.frame(id=1:3, BDI_Pre=c(20,25,30), BDI_Post=c(10,15,12), HAM_Pre=c(9,8,7), HAM_Post=c(5,4,6))
+#' d = data.frame(id=1:3, BDI_Pre=c(20,25,30), BDI_Post=c(10,15,12))
+#' d$HAM_Pre = c(9,8,7); d$HAM_Post = c(5,4,6)
 #' ez.2long(d, "id", "session", c("BDI","HAM"))
 #' ez.2long(d, "id", "session", "BDI", drop=c("HAM_Pre","HAM_Post"))
 #' # any names
-#' ez.2long(d, "id", "session", list(depression=c("BDI_Pre","BDI_Post"), anxiety=c("HAM_Pre","HAM_Post")), c("before","after"))
+#' items = list(depression=c("BDI_Pre","BDI_Post"), anxiety=c("HAM_Pre","HAM_Post"))
+#' ez.2long(d, "id", "session", items, c("before","after"))
 #' @eval .see.dplyr()
 #' @family data transformation functions
 #' @export
@@ -186,7 +204,8 @@ ez.2long = function(df, id, indexname, measure, index=NULL, drop=NULL, sep='_', 
 #' @return a new data frame with one row for each id. The labels are kept, each new column gets those of its measure
 #' \cr Of columns that are not in measure, the value in the first row of each id is used, with a warning if others are different
 #' @examples
-#' d = data.frame(id=c(1,1,2,2), session=c("Pre","Post","Pre","Post"), BDI=c(20,10,25,15), HAM=c(9,5,8,4))
+#' d = data.frame(id=c(1,1,2,2), session=c("Pre","Post","Pre","Post"))
+#' d$BDI = c(20,10,25,15); d$HAM = c(9,5,8,4)
 #' ez.2wide(d, "id", "session", c("BDI","HAM"))    # id, BDI_Pre, HAM_Pre, BDI_Post, HAM_Post
 #' @eval .see.dplyr()
 #' @family data transformation functions

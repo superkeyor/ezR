@@ -19,13 +19,13 @@ test_cases(list(
     lms_by = function() ez.lms(cars2(),"mpg~wt|am",model="lm",report=FALSE),
     logistics = function() on_device(list(printed(r <- ez.logistics(mtcars,"am",c("mpg","qsec"),covar="hp",plot=TRUE)), r, ez.logistics(mtcars,c("am","vs"),c("mpg","qsec"),report=FALSE,plot=TRUE))),
     fishers = function() on_device(list(printed(r <- ez.fishers(cars2(),"am",c("cyl","gear"),plot=TRUE)), r, ez.fishers(cars2(),c("am","cyl"),"gear",report=FALSE,plot=TRUE), ez.fishers(cars2(),c("am","cyl"),c("gear","vs"),report=FALSE,plot=TRUE))),
-    posthoc = function() ezR:::fisher.posthoc(table(mtcars$cyl,mtcars$gear), gtest=TRUE),
+    posthoc = function() Rez:::fisher.posthoc(table(mtcars$cyl,mtcars$gear), gtest=TRUE),
     tables = function() list(printed(ez.table(cars2(),"cyl","am")), printed(ez.table(mtcars$cyl,mtcars$am)), printed(ez.table2(mtcars,cyl,am,dnn=c("cyl","am"))), printed(ez.table2(mtcars$cyl,mtcars$am))),
     maxnp = function() {d = airquality; on_device(ez.maxnp(d,"Temp",text.size=8))},
     dprime = function() list(ez.dprime(10,3,5,12), ez.dprime(c(10,8),c(3,4),c(5,7),c(12,11)), ez.dprime(10,3,5,12,adjusted=FALSE)),
     effect_size = function() list(printed(r1 <- ez.esd(m1=10,s1=2,n1=20,m2=8,s2=2.5,n2=22)), r1, printed(r2 <- ez.esd(t=2.1,n1=20,n2=22)), r2, printed(r3 <- ez.esd(t=2.1,n=20,r=.5)), r3, printed(r4 <- ez.esd(m12=1,s12=2,r=.5)), r4, printed(r5 <- ez.esd(m1=10,s1=2,m2=9,s2=2.2,r=.6)), r5),
     boxcox = function() list(printed(r <- on_device(ez.boxcox(mtcars$mpg))), r, printed(r2 <- ez.boxcox(c(-1,mtcars$mpg),plot=FALSE)), signif(r2,3), ez.boxcox(mtcars$hp,plot=FALSE,print2scr=FALSE,method="modified.tukey",precise="raw")),
-    corrmatrix = function() ez.corrmatrix(mtcars[1:4], path=NULL)
+    corrmatrix = function() ez.corrmatrix(mtcars[1:4])
 ))
 
 test_that("setdiff2 is what only the second has", expect_equal(setdiff2(data.frame(a=1:2), data.frame(a=2:4))$a, 3:4))
@@ -100,7 +100,7 @@ test_that("a test that cannot be computed gives NA and says so", {
 })
 
 test_that("ez.table2, Cramer's V and columns as groups", {
-    r = ezR:::fisher.posthoc(table(mtcars$cyl,mtcars$am),compare="col",cramer=TRUE); t = table(mtcars$cyl,mtcars$am)
+    r = Rez:::fisher.posthoc(table(mtcars$cyl,mtcars$am),compare="col",cramer=TRUE); t = table(mtcars$cyl,mtcars$am)
     expect_equal(r$p.Fisher, signif(fisher.test(t)$p.value,3)); expect_equal(r$Cramer.V, signif(sqrt(suppressWarnings(chisq.test(t,correct=FALSE))$statistic[[1]]/32),3))
     d = mtcars; printed(r <- ez.table2(d,cyl,am)); expect_equal(sum(r), 32); expect_equal(names(c(attr(r,"row.vars"),attr(r,"col.vars"))), c("cyl","am"))
 })
@@ -117,4 +117,11 @@ test_that("ez.vv, ez.vi, ez.compare and ez.vx, other input", {
 
 test_that("ez.cohend is the same as ez.esd", {
     printed(a <- ez.cohend(t=2.5,n1=20,n2=20)); printed(b <- ez.esd(t=2.5,n1=20,n2=20)); expect_equal(a, b); expect_error(ez.cohend(), "from nothing")
+})
+
+test_that("ez.r prints which columns have NAs, and leaves the workspace alone", {
+    d = data.frame(a=c(1,2,3,5,4,7), "b 1"=c(2,1,4,3,6,5), same=1, check.names=FALSE); before = ls(globalenv(), all.names=TRUE)
+    out = printed(r <- ez.r(d)); n = rowSums(is.na(r)); expect_gt(sum(n), 0)
+    expect_match(out, sprintf("%s NAs contained", sum(n)), all=FALSE); for (v in names(n)[n>0]) expect_match(out, sprintf("^ *%s +%s$", v, n[[v]]), all=FALSE)
+    expect_equal(ls(globalenv(), all.names=TRUE), before); expect_equal(printed(q <- ez.r(d,print2scr=FALSE)), character()); expect_equal(q, r); expect_equal(printed(ez.r(d[1:2])->q), character())
 })

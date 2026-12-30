@@ -1,4 +1,4 @@
-# Install ezR's dependencies at the versions in the pinned CRAN snapshot (DESCRIPTION: Config/ezR/cran-snapshot).
+# Install Rez's dependencies at the versions in the pinned CRAN snapshot (DESCRIPTION: Config/Rez/cran-snapshot).
 # Only packages whose installed version differs are touched, so a second run changes nothing.
 # Usage: Rscript tools/deps.R [--check]    (--check only reports, exit 1 if anything differs)
 
@@ -7,12 +7,12 @@ root = normalizePath(file.path(dirname(sub("^--file=", "", grep("^--file=", comm
 desc = read.dcf(file.path(root, "DESCRIPTION"))[1,]
 # on Linux the same snapshot comes compiled as "source" packages, for any distribution with glibc 2.28 or later
 linux = Sys.info()[["sysname"]] == "Linux"
-repo = paste0("https://packagemanager.posit.co/cran/", if (linux) "__linux__/manylinux_2_28/", desc[["Config/ezR/cran-snapshot"]])
+repo = paste0("https://packagemanager.posit.co/cran/", if (linux) "__linux__/manylinux_2_28/", desc[["Config/Rez/cran-snapshot"]])
 # the server sends compiled packages only to an R that tells its version and processor
 if (linux) options(HTTPUserAgent=sprintf("R/%s R (%s)", getRversion(), paste(getRversion(), R.version$platform, R.version$arch, R.version$os)))
 options(repos=c(CRAN=repo), timeout=600, install.packages.compile.from.source="never")
-if (as.character(getRversion()) != desc[["Config/ezR/r-version"]])
-    message("note: R ", getRversion(), " is running, ezR is pinned to R ", desc[["Config/ezR/r-version"]])
+if (as.character(getRversion()) != desc[["Config/Rez/r-version"]])
+    message("note: R ", getRversion(), " is running, Rez is pinned to R ", desc[["Config/Rez/r-version"]])
 
 fields = unlist(strsplit(desc[c("Imports","Suggests")], ","))
 direct = trimws(sub("\\(.*", "", fields))
@@ -22,7 +22,7 @@ type = if (.Platform$pkgType == "source") "source" else "binary"
 avail = available.packages(type=type)
 want = setdiff(union(direct, unlist(tools::package_dependencies(direct, avail, recursive=TRUE))), base)
 missing = setdiff(want, rownames(avail))
-if (length(missing)) stop("NOT IN SNAPSHOT ", repo, ", replace it where ezR uses it: ", toString(missing))
+if (length(missing)) stop("NOT IN SNAPSHOT ", repo, ", replace it where Rez uses it: ", toString(missing))
 
 outdated = function() {
     have = installed.packages(noCache=TRUE)[,"Version"]

@@ -2,7 +2,7 @@
 % Please edit documentation in R/guide.R
 \name{ez.guide}
 \alias{ez.guide}
-\title{how to use ezR for an analysis, and search for functions}
+\title{how to use Rez for an analysis, and search for functions}
 \usage{
 ez.guide(topic = NULL)
 }

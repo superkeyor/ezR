@@ -4,7 +4,7 @@
 \alias{ez.corrmatrix}
 \title{correlation table for a publication, with stars, means and standard deviations}
 \usage{
-ez.corrmatrix(df, path = "CorrMatrix.xlsx")
+ez.corrmatrix(df, path = NULL)
 }
 \arguments{
 \item{df}{a data frame}
@@ -12,7 +12,7 @@ ez.corrmatrix(df, path = "CorrMatrix.xlsx")
 \item{path}{Excel file to save the table in. NULL=do not save}
 }
 \value{
-a data frame, invisibly: the correlations below the diagonal, and mean (SD) in the last column
+a data frame, invisibly if it is saved: the correlations below the diagonal, and mean (SD) in the last column
 }
 \description{
 correlation table for a publication, with stars, means and standard deviations
@@ -22,7 +22,7 @@ Pearson correlations, missing values are left out for each pair of columns.
 \cr *** p < .001, ** p < .01, * p < .05
 }
 \examples{
-print(ez.corrmatrix(mtcars[1:4], path=NULL))
+ez.corrmatrix(mtcars[1:4])
 }
 \seealso{
 \code{\link{ez.r}}, \code{\link{ez.corrmap}}

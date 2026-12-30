@@ -2,7 +2,7 @@
 % Please edit documentation in R/os.R
 \name{ez.updateself}
 \alias{ez.updateself}
-\title{update ezR to its newest version}
+\title{update Rez to its newest version}
 \usage{
 ez.updateself(force = FALSE)
 }
@@ -13,13 +13,13 @@ ez.updateself(force = FALSE)
 nothing
 }
 \description{
-update ezR to its newest version
+update Rez to its newest version
 }
 \details{
-What it does depends on how ezR is installed:
-\cr on the computer of the developer (macOS with the source in ~/Dropbox/Apps/RStudio/ezR): publishes the source with publish.sh,
+What it does depends on how Rez is installed:
+\cr on the computer of the developer (macOS with the source in ~/Dropbox/Apps/RStudio/Rez): publishes the source with publish.sh,
 which runs all tests, commits and pushes it. If that works, R is restarted in RStudio, which keeps the variables and the attached packages
-\cr in a library of uvr (eg, ~/uvr/rho): runs the installer of ezR, which also updates R and the packages. On Windows it prints the command to run
+\cr in a library of uvr (eg, ~/uvr/rho): runs the installer of Rez, which also updates R and the packages. On Windows it prints the command to run
 \cr otherwise: installs it from GitHub
 \cr In the last two cases, restart R afterwards.
 }

@@ -49,11 +49,13 @@ In SPSS syntax: 'Time(2) | Measure1(Pre1 Post1) | Measure2(Pre2 Post2) +/- Subje
 \cr The columns that were found are printed. If a measure has no column for a repetition, its values are NA there.
 }
 \examples{
-d = data.frame(id=1:3, BDI_Pre=c(20,25,30), BDI_Post=c(10,15,12), HAM_Pre=c(9,8,7), HAM_Post=c(5,4,6))
+d = data.frame(id=1:3, BDI_Pre=c(20,25,30), BDI_Post=c(10,15,12))
+d$HAM_Pre = c(9,8,7); d$HAM_Post = c(5,4,6)
 ez.2long(d, "id", "session", c("BDI","HAM"))
 ez.2long(d, "id", "session", "BDI", drop=c("HAM_Pre","HAM_Post"))
 # any names
-ez.2long(d, "id", "session", list(depression=c("BDI_Pre","BDI_Post"), anxiety=c("HAM_Pre","HAM_Post")), c("before","after"))
+items = list(depression=c("BDI_Pre","BDI_Post"), anxiety=c("HAM_Pre","HAM_Post"))
+ez.2long(d, "id", "session", items, c("before","after"))
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}

@@ -1,8 +1,8 @@
-# set up this computer for ezR: packages of uvr's R, RStudio, fonts, notifications
+# set up this computer for Rez: packages of uvr's R, RStudio, fonts, notifications
 
 # puts the lines of inst/uvr-site.R into the startup file of an R, in place of the ones of an earlier version
 .setup.site = function(file) {
-    block = readLines(system.file("uvr-site.R", package="ezR"))
+    block = readLines(system.file("uvr-site.R", package="Rez"))
     old = if (file.exists(file)) readLines(file) else character()
     a = match(block[1], old)
     b = match(block[length(block)], old)
@@ -53,9 +53,9 @@
     invisible(NULL)
 }
 
-#' set up fonts, RStudio and notifications for ezR, once per computer
+#' set up fonts, RStudio and notifications for Rez, once per computer
 #' @details
-#' With the R of uvr (installed by ezR's install.sh or install.ps1, which run this function at the end):
+#' With the R of uvr (installed by Rez's install.sh or install.ps1, which run this function at the end):
 #'
 #' 1) R finds the packages of ~/uvr/rho, or of the uvr project in the current folder. This is written to the startup file of
 #' that R (Rprofile.site), not to your own .Rprofile.
@@ -104,7 +104,7 @@ ez.setup = function(){
 
     if (interactive() && is.null(.notify.program()) && .bark.key()=="") {
         cat("Optional: notifications on your iPhone with ez.notify()\n")
-        ez.notify("ezR", "Notifications from R work")
+        ez.notify("Rez", "Notifications from R work")
     }
     return(invisible(NULL))
 }

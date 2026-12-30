@@ -1,17 +1,17 @@
 # Every test-*.R lists behaviour cases: name -> function returning plain data (numbers, strings, data frames, printed text).
 # golden/<name>.txt holds the accepted result of each one. To cover something new, add a case and record it with
-# tools/ezr.sh baseline NAME.
+# tools/rez.sh baseline NAME.
 
 # deprecated functions of other packages fail now, not when a later version removes them
 options(lifecycle_verbosity="error", width=200, debug=FALSE)
 # lattice writes errors of a panel into the plot instead of failing
 lattice::lattice.options(panel.error=NULL)
 
-# results are also written to $EZR_RESULTS if set, that is what gets recorded
+# results are also written to $REZ_RESULTS if set, that is what gets recorded
 test_cases = function(cases) {
     save = function(value, file) dput(value, file, control=c("keepNA","keepInteger","niceNames","showAttributes","digits17"))
     load = function(file) eval(parse(file, encoding="UTF-8", keep.source=FALSE), baseenv())
-    results = Sys.getenv("EZR_RESULTS", tempdir())
+    results = Sys.getenv("REZ_RESULTS", tempdir())
     lapply(names(cases), function(name) testthat::test_that(name, {
         file = file.path(results, paste0(name, ".txt"))
         # Tukey p values are simulated
@@ -19,7 +19,7 @@ test_cases = function(cases) {
         utils::capture.output(value <- suppressWarnings(cases[[name]](), classes="simpleWarning"))
         save(value, file)
         golden = testthat::test_path("golden", paste0(name, ".txt"))
-        if (!file.exists(golden)) testthat::fail(paste("no golden result, record it with: tools/ezr.sh baseline", name))
+        if (!file.exists(golden)) testthat::fail(paste("no golden result, record it with: tools/rez.sh baseline", name))
         # both went through a file, so what a file cannot hold does not count as a difference
         else testthat::expect_equal(load(file), load(golden), tolerance=1e-4)
     }))
@@ -84,9 +84,9 @@ ez.factorlevel_safe = function(x) ez.factordrop(x)
 # ez.savet normalizes the path, which has to exist on some systems
 ez.savet_new = function(x, f) {file.create(f); ez.savet(x, f)}
 
-# runs lines of code with ezR in a new R, as a script or typed into the console. For what would change or end this one.
+# runs lines of code with Rez in a new R, as a script or typed into the console. For what would change or end this one.
 run_r = function(..., script=TRUE, dir=tempfile("run")) {
-    code = c("suppressPackageStartupMessages(library(ezR))", ...)
+    code = c("suppressPackageStartupMessages(library(Rez))", ...)
     dir.create(dir, showWarnings=FALSE); f = file.path(dir, "script.R"); writeLines(code, f)
     bin = function(x) file.path(R.home("bin"), x)
     out = suppressWarnings(if (script) system2(bin("Rscript"), shQuote(f), stdout=TRUE, stderr=TRUE)

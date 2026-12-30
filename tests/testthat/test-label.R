@@ -25,7 +25,7 @@ test_that("value labels are matched by code", {
     for (f in list(ez.2factor(x), ez.2factor(x,ref.lvl=3), ez.factorder(ez.2factor(x),"za"), ez.factorder(x,"as"), ez.2char(ez.2factor(x)), ez.2value(ez.2factor(x))))
         {expect_equal(as.character(ez.2label(f)), right); expect_equal(ez.labelvar(ez.2label(f)), "Education")}
     expect_equal(levels(ez.2label(ez.2factor(x))), names(attr(x,"labels"))); expect_equal(levels(ez.2label(ez.2factor(x,ref.lvl=3)))[1:3], c("college","primary","graduate"))
-    expect_equal(ezR:::.freqtable(ez.2factor(x))$text, c("1[primary]","3[college]","4[graduate]"))
+    expect_equal(Rez:::.freqtable(ez.2factor(x))$text, c("1[primary]","3[college]","4[graduate]"))
     expect_equal(as.vector(ez.2value(ez.2factor(x))), c(1,3,4,3)); expect_equal(attr(ez.2value(ez.2factor(x),start.at=0),"labels"), c(primary=0,college=2,graduate=3))
     # text such as 01 stays as it is
     y = ez.2factor(ez.labelval(c("01","02"), c(one="01",two="02"))); expect_equal(levels(y), c("01","02")); expect_equal(as.character(ez.2label(y)), c("one","two"))

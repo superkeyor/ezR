@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
-# Test ezR with its pinned versions, the newest packages and newer R versions.
+# Test Rez with its pinned versions, the newest packages and newer R versions.
 # GitHub runs it: .github/workflows/monthly.yml, and push.yml with the pinned versions only
 set -euo pipefail
 
 usage() {
     cat <<'HELP'
-monthly.sh - test ezR with its pinned versions, the newest packages and newer R versions.
+monthly.sh - test Rez with its pinned versions, the newest packages and newer R versions.
 
 Usage:
     tools/monthly.sh COMMAND [ARGS]
     versions         what to test, as JSON: "R DATE" of the pins, the pinned R and every newer one with yesterday's packages
     test [R DATE]    run all tests on this computer with R and the CRAN snapshot of DATE (default: the pins);
                      the log goes to tools/results/monthly
+    check [R DATE]   run the check of CRAN on Rez (tools/cran.sh) in the same way (default: the pinned R with
+                     yesterday's packages)
     report FOLDER    what failed, from the logs in FOLDER
     -h, --help       show this help
 
@@ -19,26 +21,29 @@ Notes:
     1. test installs uvr if it is missing, and the R version with uvr. All else is in a temporary folder: the pins in
        DESCRIPTION and the packages of this computer stay as they are.
     2. A newer R that uvr does not have for this system yet is skipped. A package that is missing is a failure.
+    3. check fails with an ERROR or a WARNING. A NOTE is only in the log.
 
 Example:
     tools/monthly.sh test 4.6.2 2026-12-23
 
 See also:
-    tools/ezr.sh upgrade
+    tools/rez.sh upgrade, tools/cran.sh
 HELP
 }
 
 die() { echo "monthly.sh: $*" >&2; exit 1; }
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
-pin() { sed -n "s|^Config/ezR/$1: *||p" DESCRIPTION; }
+pin() { sed -n "s|^Config/Rez/$1: *||p" DESCRIPTION; }
+
+# GNU, else macOS
+yesterday() { date -u -d yesterday +%F 2>/dev/null || date -u -v-1d +%F; }
 
 cmd_versions() {
     local r major list yesterday v out
     r=$(pin r-version)
     major=${r%%.*}
-    # GNU, else macOS
-    yesterday=$(date -u -d yesterday +%F 2>/dev/null || date -u -v-1d +%F)
+    yesterday=$(yesterday)
     list=$(curl -fsSL --retry 3 "https://cran.r-project.org/src/base/R-$major/") || die "cannot read the R versions of CRAN"
     # there is no folder for the next major version until it is released
     list+=$(curl -fsSL "https://cran.r-project.org/src/base/R-$((major+1))/" 2>/dev/null || true)
@@ -63,8 +68,9 @@ install_uvr() {
     fi
 }
 
-run_tests() {
-    local r=$1 date=$2 out rscript folder=$tmp
+# what: test or check
+run() {
+    local what=$1 r=$2 date=$3 out rscript folder=$tmp
     install_uvr || { echo "NOT READY: uvr cannot be installed"; return 1; }
     if ! out=$(uvr r install "$r" 2>&1); then
         echo "$out"
@@ -79,26 +85,39 @@ run_tests() {
         return 1
     fi
     rscript=$HOME/.uvr/r-versions/$r/bin/Rscript
-    mkdir "$tmp/ezR" "$tmp/lib"
-    tar -cf - DESCRIPTION NAMESPACE LICENSE R man inst tests tools/*.R | tar -xf - -C "$tmp/ezR"
-    sed -e "s|^Config/ezR/r-version:.*|Config/ezR/r-version: $r|" -e "s|^Config/ezR/cran-snapshot:.*|Config/ezR/cran-snapshot: $date|" DESCRIPTION > "$tmp/ezR/DESCRIPTION"
+    mkdir "$tmp/Rez" "$tmp/lib"
+    tar -cf - DESCRIPTION NAMESPACE LICENSE R man inst tests tools/*.R tools/cran.sh | tar -xf - -C "$tmp/Rez"
+    sed -e "s|^Config/Rez/r-version:.*|Config/Rez/r-version: $r|" -e "s|^Config/Rez/cran-snapshot:.*|Config/Rez/cran-snapshot: $date|" DESCRIPTION > "$tmp/Rez/DESCRIPTION"
     # R on Windows does not know the paths of bash
     if [[ ${OS:-} == Windows_NT ]]; then folder=$(cygpath -m "$tmp"); fi
     export R_LIBS=$folder/lib R_PROFILE_USER=$folder/none
     # the R for Linux looks for tar in /usr/bin/gtar, which Debian and Ubuntu do not have
     if [[ $OSTYPE == linux* ]]; then export TAR=tar; fi
-    "$rscript" "$folder/ezR/tools/deps.R" || return 1
-    "$rscript" "$folder/ezR/tools/test.R" || return 1
+    "$rscript" "$folder/Rez/tools/deps.R" || return 1
+    if [[ $what == check ]]; then PATH=$(dirname "$rscript"):$PATH bash "$tmp/Rez/tools/cran.sh" --date "$date" || return 1
+    else "$rscript" "$folder/Rez/tools/test.R" || return 1; fi
     echo "RESULT passed"
+}
+
+# what, R and DATE
+logged() {
+    [[ ${2:-} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && ${3:-} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die "$1 needs R and DATE, eg, 4.6.2 2026-12-23"
+    local name="R $2, packages of $3"
+    if [[ $1 == check ]]; then name="CRAN check, $name"; fi
+    mkdir -p tools/results/monthly
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    run "$@" 2>&1 | tee "tools/results/monthly/$name.log"
 }
 
 cmd_test() {
     [[ $# -gt 0 ]] || set -- "$(pin r-version)" "$(pin cran-snapshot)"
-    [[ ${1:-} =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && ${2:-} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die "test needs R and DATE, eg, 4.6.2 2026-12-23"
-    mkdir -p tools/results/monthly
-    tmp=$(mktemp -d)
-    trap 'rm -rf "$tmp"' EXIT
-    run_tests "$1" "$2" 2>&1 | tee "tools/results/monthly/R $1, packages of $2.log"
+    logged test "$@"
+}
+
+cmd_check() {
+    [[ $# -gt 0 ]] || set -- "$(pin r-version)" "$(yesterday)"
+    logged check "$@"
 }
 
 cmd_report() {
@@ -108,13 +127,13 @@ cmd_report() {
         if grep -qE '^RESULT (passed|skipped)' "$log"; then continue; fi
         # GitHub puts the logs of each system into a folder with its name
         printf '### %s: %s\n```\n' "$(basename "$(dirname "$log")")" "$(basename "$log" .log)"
-        grep -E '^(failed:|NOT READY|Error|.*NOT IN SNAPSHOT|.*cases passed|── (Failure|Error))' "$log" | cut -c1-500 | sort -u | head -40 || tail -20 "$log"
+        grep -E '^(failed:|NOT READY|Error|.*NOT IN SNAPSHOT|.*cases passed|── (Failure|Error)|\* checking .*(ERROR|WARNING)$|Status:)' "$log" | cut -c1-500 | sort -u | head -40 || tail -20 "$log"
         printf '```\n'
     done
 }
 
 case "${1:-help}" in
-    versions|test|report) c=$1; shift
+    versions|test|check|report) c=$1; shift
         if [[ ${1:-} == -h || ${1:-} == --help ]]; then usage; exit; fi
         "cmd_$c" "$@" ;;
     help|-h|--help) usage ;;

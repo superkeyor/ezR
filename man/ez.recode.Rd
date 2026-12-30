@@ -42,12 +42,13 @@ column of text. A factor stays a factor: levels that were changed are removed, n
 The variable label is kept. Value labels are removed, because they describe the old values.
 }
 \examples{
-d = data.frame(age=c(15,42,71,NA), sex=c("f","m","m","f"), dose=factor(c("low","mid","high","mid"), c("low","mid","high")))
+d = data.frame(age=c(15,42,71,NA), sex=c("f","m","m","f"))
+d$dose = factor(c("low","mid","high","mid"), c("low","mid","high"))
 ez.recode(d, "age", "lo thru 17=1; 18 thru 64=2; 65 thru hi=3")   # still numeric, NA stays NA
 ez.recode(d, "age", "lo:17='minor'; NA=NA; else='adult'")         # now text
 ez.recode(d, "sex", "'f'='female'; 'm'='male'")
 ez.recode(d, "dose", "'mid':'high'='some'")                       # levels low, some
-ez.recode(d, "sex", "'f'=0; 'm'=1", keep.old=TRUE)                # sex is "0" and "1", sex_old the old column
+ez.recode(d, "sex", "'f'=0; 'm'=1", keep.old=TRUE)    # sex is "0" and "1", sex_old the old column
 }
 \seealso{
 \code{\link[tidyr]{gather}}, \code{\link[tidyr]{spread}}, \code{\link[tidyr]{separate}}, \code{\link[tidyr]{unite}}

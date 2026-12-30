@@ -4,7 +4,7 @@
 \alias{ez.export}
 \title{save the plot on the screen as a pdf file, wrapper of \code{\link{dev.copy2pdf}}}
 \usage{
-ez.export(path = "RPlot.pdf", width = 11, height = 8.5, ...)
+ez.export(path, width = 11, height = 8.5, ...)
 }
 \arguments{
 \item{path}{name of the pdf file}

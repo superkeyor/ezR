@@ -97,7 +97,7 @@ ez.date = function(x,origin="Excel",format="%m/%d/%Y",...) {
 #' ez.time(64080)                                                    # 0.7416667, from SPSS
 #' ez.time(0.7416667, origin="Excel", out.type="time")                  # 17:48:00
 #' ez.time("15:32", out.type="time")                                 # 15:32:00
-#' ez.time("5:20:31 am", format="%I:%M:%S %p", out.type="time")      # 05:20:31. %I is 12 hours, 05 or 5, am or AM are fine
+#' ez.time("5:20:31 am", format="%I:%M:%S %p", out.type="time")      # 05:20:31. %I: 12 hours
 #' @seealso \code{\link{ez.date}}, \code{\link{is.date}}, \code{\link{is.datelike}}, \code{\link{ez.age}}
 #' @export
 ez.time = function(x,origin='SPSS',format="%H:%M",out.type='numeric',...) {

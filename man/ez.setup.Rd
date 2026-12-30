@@ -2,7 +2,7 @@
 % Please edit documentation in R/os-setup.R
 \name{ez.setup}
 \alias{ez.setup}
-\title{set up fonts, RStudio and notifications for ezR, once per computer}
+\title{set up fonts, RStudio and notifications for Rez, once per computer}
 \usage{
 ez.setup()
 }
@@ -10,10 +10,10 @@ ez.setup()
 nothing
 }
 \description{
-set up fonts, RStudio and notifications for ezR, once per computer
+set up fonts, RStudio and notifications for Rez, once per computer
 }
 \details{
-With the R of uvr (installed by ezR's install.sh or install.ps1, which run this function at the end):
+With the R of uvr (installed by Rez's install.sh or install.ps1, which run this function at the end):
 
 1) R finds the packages of ~/uvr/rho, or of the uvr project in the current folder. This is written to the startup file of
 that R (Rprofile.site), not to your own .Rprofile.

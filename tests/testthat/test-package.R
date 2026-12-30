@@ -1,9 +1,8 @@
 # Checks of the code itself. They cover every function, also those without a behaviour case, and name what an
-# upgraded package removed or renamed and where ezR uses it.
+# upgraded package removed or renamed and where Rez uses it.
 
-ns = asNamespace("ezR")
+ns = asNamespace("Rez")
 funs = Filter(is.function, mget(ls(ns, all.names=TRUE), ns))
-personal = "fzR"    # personal package, called within try()
 
 # every pkg::name(args) in a function, and pkg::name in the code it generates as strings
 refs = function(f) {
@@ -27,14 +26,14 @@ refs = function(f) {
     out
 }
 
-test_that("everything ezR calls in other packages exists, is not deprecated and accepts the arguments", {
+test_that("everything Rez calls in other packages exists, is not deprecated and accepts the arguments", {
     problems = character()
     for (n in names(funs)) for (r in refs(funs[[n]])) {
         what = sprintf("%s() uses %s::%s", n, r$pkg, r$name)
-        if (r$pkg %in% personal) next
         if (!requireNamespace(r$pkg, quietly=TRUE)) {problems = c(problems, paste(what, "- package not installed")); next}
         env = asNamespace(r$pkg)
         if (!exists(r$name, env)) {problems = c(problems, paste(what, "- does not exist")); next}
+        if (!is.function(get(r$name, env))) next    # data
         # still there, but only to say that it is deprecated as a whole
         src = paste(deparse(body(get(r$name, env))), collapse=" ")
         if (grepl(sprintf("(deprecate_[a-z]+\\([^)]*\"%s\\(\\)\"|\\.Deprecated\\(|[Dd]efunct\\()", gsub(".", "\\.", r$name, fixed=TRUE)), src))
@@ -46,22 +45,22 @@ test_that("everything ezR calls in other packages exists, is not deprecated and 
     expect_equal(unique(problems), character())
 })
 
-test_that("every package ezR calls is installed with it", {
-    declared = sub("[^A-Za-z0-9.].*", "", trimws(strsplit(utils::packageDescription("ezR")$Imports, ",")[[1]]))
+test_that("every package Rez calls is installed with it", {
+    declared = sub("[^A-Za-z0-9.].*", "", trimws(strsplit(utils::packageDescription("Rez")$Imports, ",")[[1]]))
     called = unique(unlist(lapply(funs, function(f) vapply(refs(f), `[[`, "", "pkg"))))
-    expect_equal(setdiff(called, c(declared, "ezR", personal, rownames(installed.packages(priority="base")))), character())
+    expect_equal(setdiff(called, c(declared, "Rez", rownames(installed.packages(priority="base")))), character())
 })
 
 test_that("no function uses an undefined name", {
     found = character()
-    codetools::checkUsageEnv(ns, all=FALSE, suppressLocal=TRUE, suppressUndefined=utils::globalVariables(package="ezR"),
+    codetools::checkUsageEnv(ns, all=FALSE, suppressLocal=TRUE, suppressUndefined=utils::globalVariables(package="Rez"),
         report=function(x) found <<- c(found, trimws(x)))
     found = grep("no visible", found, value=TRUE)
     expect_equal(found, character())
 })
 
 test_that("no function is a copy of one from another package", {
-    # f = pkg::g stores the code of g when ezR is installed, which breaks once pkg is upgraded: f = function(...) pkg::g(...)
+    # f = pkg::g stores the code of g when Rez is installed, which breaks once pkg is upgraded: f = function(...) pkg::g(...)
     foreign = Filter(function(f) !is.null(environment(f)) && isNamespace(environment(f)) && !identical(environment(f), ns), funs)
     expect_equal(names(foreign), character())
 })
@@ -76,16 +75,16 @@ test_that("every exported function has a test", {
     called = unique(unlist(lapply(files, function(f) {code = parse(f, keep.source=FALSE); c(all.names(code), in_string(code))})))
     # second names (ez.fp = ez.fullpath) hold the same function
     is_tested = function(n) any(vapply(intersect(called, names(funs)), function(t) identical(funs[[t]], funs[[n]]), NA))
-    exported = intersect(getNamespaceExports("ezR"), names(funs))
+    exported = intersect(getNamespaceExports("Rez"), names(funs))
     expect_equal(sort(exported[!vapply(exported, is_tested, NA)]), character())
 })
 
 test_that("the help is complete: every function, every argument, and examples that are R code", {
-    lib = dirname(getNamespaceInfo("ezR","path"))
-    expect_equal(capture.output(print(tools::undoc(package="ezR", lib.loc=lib))), character())
-    expect_equal(capture.output(print(tools::checkDocFiles(package="ezR", lib.loc=lib))), character())
+    lib = dirname(getNamespaceInfo("Rez","path"))
+    expect_equal(capture.output(print(tools::undoc(package="Rez", lib.loc=lib))), character())
+    expect_equal(capture.output(print(tools::checkDocFiles(package="Rez", lib.loc=lib))), character())
     wrong = character()
-    for (page in tools::Rd_db("ezR", lib.loc=lib)) {
+    for (page in tools::Rd_db("Rez", lib.loc=lib)) {
         file = tempfile(); tools::Rd2ex(page, file)
         if (file.exists(file)) tryCatch(parse(file, encoding="UTF-8"), error=function(e) wrong <<- c(wrong, conditionMessage(e)))
     }
@@ -93,8 +92,8 @@ test_that("the help is complete: every function, every argument, and examples th
 })
 
 test_that("the same argument has the same name everywhere", {
-    # not .scatterplot.ablinemethod, which lattice calls
-    args = lapply(funs[grep("^\\.", intersect(getNamespaceExports("ezR"), names(funs)), invert=TRUE, value=TRUE)], function(f) names(formals(f)))
+    # not those with a dot, which the recorded code of plots calls
+    args = lapply(funs[grep("^\\.", intersect(getNamespaceExports("Rez"), names(funs)), invert=TRUE, value=TRUE)], function(f) names(formals(f)))
     used = function(names) sort(unique(unlist(lapply(args, intersect, names))))
     # other names for x, df, col, pattern, replacement, ignore.case, path, package, fun, code, cor.method, digits, xangle, line.width, line.style, print2scr
     expect_equal(used(c("s","v","a","string","column","columns","pat","expression","repstr","ignorecase","icase","file","filename","filepath","func","FUN",
@@ -131,4 +130,17 @@ test_that("all files are written in the same style", {
         }
     }
     expect_equal(problems, character())
+})
+
+test_that("the analysis does not use the tools for this computer, which tools/cran.sh leaves out", {
+    files = list.files("../../R", "\\.R$", full.names=TRUE); if (!length(files)) skip("no source files here")
+    tools = basename(files) %in% c("os.R","os-setup.R")
+    data = lapply(files, function(f) utils::getParseData(parse(f, keep.source=TRUE, encoding="UTF-8")))
+    own = unlist(lapply(files[tools], function(f) vapply(Filter(is.call, as.list(parse(f, encoding="UTF-8"))), function(e) as.character(e[[2]])[1], "")))
+    used = unlist(lapply(which(!tools), function(i) {
+        code = intersect(own, data[[i]]$text[data[[i]]$token %in% c("SYMBOL_FUNCTION_CALL","SYMBOL")])
+        help = regmatches(line <- grep("^#'", readLines(files[i], encoding="UTF-8"), value=TRUE), gregexpr("\\bez\\.[a-z0-9]+", line))
+        found = union(code, intersect(own, unlist(help))); if (length(found)) paste(basename(files[i]), found)
+    }))
+    expect_equal(used, NULL)
 })

@@ -302,12 +302,13 @@ ez.factordrop = function(x, col=NULL, print2scr=FALSE) {
 #' @param keep.old TRUE also keeps the old column, eg, sex as sex_old right after it
 #' @return a new df, the old one does not change
 #' @examples
-#' d = data.frame(age=c(15,42,71,NA), sex=c("f","m","m","f"), dose=factor(c("low","mid","high","mid"), c("low","mid","high")))
+#' d = data.frame(age=c(15,42,71,NA), sex=c("f","m","m","f"))
+#' d$dose = factor(c("low","mid","high","mid"), c("low","mid","high"))
 #' ez.recode(d, "age", "lo thru 17=1; 18 thru 64=2; 65 thru hi=3")   # still numeric, NA stays NA
 #' ez.recode(d, "age", "lo:17='minor'; NA=NA; else='adult'")         # now text
 #' ez.recode(d, "sex", "'f'='female'; 'm'='male'")
 #' ez.recode(d, "dose", "'mid':'high'='some'")                       # levels low, some
-#' ez.recode(d, "sex", "'f'=0; 'm'=1", keep.old=TRUE)                # sex is "0" and "1", sex_old the old column
+#' ez.recode(d, "sex", "'f'=0; 'm'=1", keep.old=TRUE)    # sex is "0" and "1", sex_old the old column
 #' @eval .see.dplyr()
 #' @family data transformation functions
 #' @export

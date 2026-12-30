@@ -17,11 +17,11 @@ library(ggplot2)
 ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_blackapa_nosize()
 }
 \references{
-\url{http://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
+\url{https://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2/} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
 }
 \seealso{
 \code{\link{theme_blackapa}}, \code{\link[ggplot2]{theme}}
 }
 \author{
-Jon Lefcheck (\url{http://jonlefcheck.net}) Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
+Jerry, after theme_black of Jon Lefcheck (\url{https://jonlefcheck.net/})
 }

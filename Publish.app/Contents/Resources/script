@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Test ezR on this computer, commit and push it, and update the ezR installed here. See -h.
+# Test Rez on this computer, commit and push it, and update the Rez installed here. See -h.
 
 usage() {
     cat <<'HELP'
-publish.sh - test ezR on this computer, commit everything as "update", push, and update the ezR installed here.
+publish.sh - test Rez on this computer, commit everything as "update", push, and update the Rez installed here.
 
 Usage:
     bash publish.sh [--no-test]
@@ -16,7 +16,7 @@ Notes:
     3. It stops without doing anything if nothing is uncommitted.
 
 See also:
-    tools/ezr.sh test --all
+    tools/rez.sh test --all
 HELP
 }
 
@@ -51,9 +51,9 @@ then
     exit
 else
 # stop here if the package does not load or a test fails, before anything is published
-tools/ezr.sh document local || exit 1
+tools/rez.sh document local || exit 1
 if [[ -n $test ]]; then
-    tools/ezr.sh test local || { echo "Not published: a test failed, see tools/results/local.log. To publish anyway: bash publish.sh --no-test"; exit 1; }
+    tools/rez.sh test local || { echo "Not published: a test failed, see tools/results/local.log. To publish anyway: bash publish.sh --no-test"; exit 1; }
 fi
 
 # cd ..
@@ -67,11 +67,11 @@ git push origin master || { echo "Committed, but not pushed. Run git push, then 
 # install directly from github
 if [[ -f ~/uvr/rho/uvr.toml ]]; then
     # the versions from here: GitHub can deliver the old DESCRIPTION for some minutes after the push
-    pin() { sed -n "s|^Config/ezR/$1: *||p" DESCRIPTION; }
+    pin() { sed -n "s|^Config/Rez/$1: *||p" DESCRIPTION; }
     bash inst/install.sh --upgrade -r "$(pin r-version)" -d "$(pin cran-snapshot)"
 else
     # upgrade='never': keep the pinned packages
-    Rscript -e "remotes::install_github('superkeyor/ezR@master', INSTALL_opts = c('--no-multiarch', '--with-keep.source'), force = TRUE, upgrade = 'never')"
+    Rscript -e "remotes::install_github('superkeyor/Rez@master', INSTALL_opts = c('--no-multiarch', '--with-keep.source'), force = TRUE, upgrade = 'never')"
 fi
 fi
 

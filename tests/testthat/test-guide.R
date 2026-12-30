@@ -1,4 +1,4 @@
-guide = system.file("guide.md", package="ezR"); text = readLines(guide, encoding="UTF-8")
+guide = system.file("guide.md", package="Rez"); text = readLines(guide, encoding="UTF-8")
 
 test_that("the code in the guide works", {
     fence = grepl("^```", text); inside = cumsum(fence) %% 2 == 1 & !fence
@@ -15,7 +15,7 @@ test_that("the code in the guide works", {
 
 test_that("every function named in the guide exists", {
     named = unique(unlist(regmatches(text, gregexpr("\\bez\\.[A-Za-z0-9.]*[A-Za-z0-9]", text))))
-    expect_gt(length(named), 25); expect_equal(setdiff(named, c(getNamespaceExports("ezR"),"ez.cmd")), character())    # ez.cmd is only a help page
+    expect_gt(length(named), 25); expect_equal(setdiff(named, c(getNamespaceExports("Rez"),"ez.cmd")), character())    # ez.cmd is only a help page
 })
 
 test_that("what the guide says about the tests is so", {

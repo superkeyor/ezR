@@ -2,10 +2,10 @@
 % Please edit documentation in R/plot-gallery.R
 \name{ez.gallery}
 \alias{ez.gallery}
-\title{all kinds of plots of ezR in one image}
+\title{all kinds of plots of Rez in one image}
 \usage{
 ez.gallery(
-  path = "ezR_gallery.png",
+  path = NULL,
   pattern = NULL,
   cols = 6,
   width = 640,
@@ -14,7 +14,7 @@ ez.gallery(
 )
 }
 \arguments{
-\item{path}{path of the png image}
+\item{path}{path of the png image. NULL=a temporary file, which is gone when R quits}
 
 \item{pattern}{only examples with this (regular expression) in their code, eg, "bar", "scatter". NULL=all}
 
@@ -25,7 +25,7 @@ ez.gallery(
 \item{open}{whether to open the image}
 }
 \value{
-the path of the image invisibly
+the path of the image, invisibly
 }
 \description{
 draws an example of every plot function into one png image, each with its code above it
@@ -34,6 +34,9 @@ draws an example of every plot function into one png image, each with its code a
 In the code of the examples, d is \code{MASS::survey} and r is \code{cor(mtcars[1:6])}
 }
 \examples{
-ez.gallery()
-ez.gallery('scatter.png', 'scatter', cols=3)
+\dontrun{
+ez.gallery()                                    # all, only to look at
+ez.gallery('gallery.png')                       # all, in the current folder
+}
+ez.gallery(file.path(tempdir(),'scatter.png'), 'scatter', cols=3)
 }

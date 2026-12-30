@@ -5,7 +5,7 @@
 \alias{ez.logoff}
 \title{write everything that is printed also to a log file, wrapper of \code{\link{sink}}}
 \usage{
-ez.logon(path = "log.txt", mode = "a", timestamp = TRUE)
+ez.logon(path, mode = "a", timestamp = TRUE)
 
 ez.logoff()
 }

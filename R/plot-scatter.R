@@ -159,18 +159,45 @@ lm=FALSE,cor=TRUE,jiggle=FALSE,factor=2,hist.col="light grey",show.points=TRUE,r
     as.character(as.expression(eq))
 }
 
-#' scatter plot internal function
-#' @param form a formula
-#' @param data a data frame
+#' regression line with its 95\% confidence band in a lattice panel, internal function of \code{\link{ez.scatterplot}}
+#' @param x,y the values of the panel
 #' @param model one of c('lm', 'lmrob', 'lmRob', 'rlm')
+#' @param se whether to draw the confidence band
+#' @param col color of the line and the band
+#' @param ... passed to \code{\link[lattice]{panel.lines}}, eg, lwd, lty
 #' @keywords internal
 #' @export
-.scatterplot.ablinemethod = function(form,data,model){
-    # for latticeExtra::panel.smoother(method), it has se, proper line range
-    # better than panel.abline
-    # this function has to be exported, cannot be found within scatterplot function, maybe because
-    # the do.call() in latticeExtra::panel.smoother
-    .fit.lm(form,data,model)
+.scatterplot.line = function(x, y, model='lm', se=TRUE, col='black', ...) {
+    ok = is.finite(x) & is.finite(y)
+    if (!any(ok)) return(invisible(NULL))
+    d = data.frame(x=as.numeric(x)[ok], y=as.numeric(y)[ok])
+    # only as long as the points go, and within the panel
+    limits = range(lattice::current.panel.limits()$xlim)
+    at = seq(max(limits[1],min(d$x)), min(limits[2],max(d$x)), length.out=100)
+    pred = predict(.fit.lm(y~x,d,model), data.frame(x=at), se.fit=se)
+    if (se) {
+        band = qnorm(.975)*pred$se.fit; pred = pred$fit
+        lattice::panel.polygon(c(at,rev(at)), c(pred-band,rev(pred+band)), col=col, alpha=.25, border=NA)
+    }
+    lattice::panel.lines(at, pred, col=col, ...)
+}
+
+# the only panel of the lattice plot p1, with the text strip above it, and then the panels of p2, on the same axes.
+# After c.trellis of the package latticeExtra
+.join.panels = function(p1, p2, strip) {
+    pp = p1
+    panels = list(p1$panel, p2$panel)
+    pp$panel = function(...) panels[[if (lattice::packet.number()==1) 1 else 2]](...)
+    # what p1 and p2 do not share goes to the single panels
+    common = Filter(function(name) identical(p1$panel.args.common[[name]],p2$panel.args.common[[name]]), names(p1$panel.args.common))
+    args = function(p) lapply(p$panel.args, c, p$panel.args.common[setdiff(names(p$panel.args.common),common)])
+    pp$panel.args = c(args(p1), args(p2)); pp$panel.args.common = p1$panel.args.common[common]
+    pp$packet.sizes = c(p1$packet.sizes, p2$packet.sizes)
+    pp$condlevels = list(c(strip, as.character(p2$condlevels[[1]])))
+    pp$index.cond = list(seq_along(pp$condlevels[[1]])); pp$perm.cond = 1
+    pp$strip = p2$strip; pp$layout = c(length(pp$condlevels[[1]]), 1)
+    # finds the limits for all panels
+    update(pp, scales=list(x=list(relation='same'), y=list(relation='same')))
 }
 
 #' scatter plot with regression line, r and p, for groups and covariates (lattice)
@@ -230,7 +257,7 @@ lm=FALSE,cor=TRUE,jiggle=FALSE,factor=2,hist.col="light grey",show.points=TRUE,r
 #' @return a lattice plot, can use update() to change the plot, e.g., pp=update(pp,scales=list(y=list(at=ybreaks)))
 #' @examples
 #' ez.scatterplot(iris, "Sepal.Length~Petal.Length")
-#' ez.scatterplot(iris, "Sepal.Length~Petal.Length+Petal.Width", model="lm")    # Petal.Width is a covariate
+#' ez.scatterplot(iris, "Sepal.Length~Petal.Length+Petal.Width", model="lm")    # with a covariate
 #' ez.scatterplot(iris, "Sepal.Length~Petal.Length||Species", model="lm")
 #' ez.scatterplot(iris, "Sepal.Length~Petal.Length|||Species", model="lm")
 #' @seealso \code{\link{ez.scatterplot2}} with ggplot2, \code{\link{ez.lms}} for the statistics, \code{\link{ez.scatterplots}} for many pairs
@@ -257,10 +284,7 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
     if (v$bars==4){
         p1 = again(cmd=gsub("||||","|",cmd,fixed=TRUE), print2scr=FALSE)
         p2 = again(cmd=gsub("||||","|||",cmd,fixed=TRUE))
-        p1strip = paste0(p2$condlevels[[1]],collapse='+')
-        # c.trellis returns a new trellis object.
-        # http://latticeextra.r-forge.r-project.org/man/c.trellis.html
-        pp = do.call(c, c(stats::setNames(list(p1),p1strip), list(p2,x.same=TRUE,y.same=TRUE,layout=c(dim(p1)+dim(p2),1))))
+        pp = .join.panels(p1, p2, paste0(p2$condlevels[[1]],collapse='+'))
         if (!is.null(layout)) pp$layout = layout
         # fix scale limits and breaks
         if (!is.null(xlimits)){pp=update(pp,scales=list(x=list(limits=xlimits)))}
@@ -298,16 +322,15 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
     }
     if (bars!=3) layout = NULL
 
-    # pieces of the panel. do not add ... to panel.smoother, panel.loess
-    # panel.smoother ignores col.line, but accepts col
+    # pieces of the panel. do not add ... to .scatterplot.line, panel.loess
     residized = if (length(covar)) expr(ez.zresidize(!!(if (bars==3) quote(.) else quote(df)), !!(if (type=='partial') c(y,x) else x), !!covar, model=!!model, scale=!!scale))
     # separate panels are separate models, as in ez.lms(by=)
     if (length(covar)) residized = if (bars==3) expr({
         df = dplyr::group_by(df, !!sym(z)) %>% dplyr::do(!!residized) %>% dplyr::ungroup() %>% data.frame()
     }) else expr({df = !!residized})
-    values = function(data) if (rp) expr(grid::grid.text(parse(text=ezR:::.scatterplot.rnp(!!data, !!y, !!x, model=!!model, type=!!type, !!!(if (lost>0) list(lost=lost)))),
+    values = function(data) if (rp) expr(grid::grid.text(parse(text=Rez::.scatterplot.rnp(!!data, !!y, !!x, model=!!model, type=!!type, !!!(if (lost>0) list(lost=lost)))),
         x=grid::unit(!!rp.x,'npc'), y=grid::unit(!!rp.y,'npc'), gp=grid::gpar(cex=!!(rp.size/bt), fontfamily=RMN), just=c('left','bottom')))
-    smooth = function(col) expr(latticeExtra::panel.smoother(x, y, method=ezR::.scatterplot.ablinemethod, model=!!model, se=!!se, lwd=!!line.width, lty=!!line.style, col=!!col, col.se=!!col))
+    smooth = function(col) expr(Rez::.scatterplot.line(x, y, model=!!model, se=!!se, lwd=!!line.width, lty=!!line.style, col=!!col))
     local = function(col) if (loess) expr(lattice::panel.loess(x, y, col.line=!!col, lwd=!!loess.width, lty=!!loess.style))
     groups = function(...) expr(lattice::panel.superpose(x, y, ..., panel.groups=function(x, y, ..., col) {!!!.compact(list(...))}))
     col = quote(col)
@@ -420,7 +443,7 @@ ez.scatterplot2 = function(df,cmd,rp.size=5,rp.x=0.25,rp.y=0.99,colors=ez.palett
             !!(if (!is.null(ylimits)) expr(scale_y_continuous(limits=!!ylimits))) +
             geom_point(aes(color=!!z, shape=!!z), alpha=!!point.alpha, size=!!point.size, color=!!(if (is.null(z)) point.color), shape=!!(if (is.null(z)) point.shape), position=position_jitter(width=!!point.jitter.x, height=!!point.jitter.y)) +
             # http://stackoverflow.com/a/27959418/2292993
-            !!(if (rp) expr(annotate('label', family=RMN, size=!!rp.size, x=!!at(v$x,xlimits,rp.x), y=!!at(v$y,ylimits,rp.y), label=ezR:::.scatterplot2.rnp(df, !!v$y, !!v$x, !!(if (lines) zz), !!!(if (lost>0) list(lost=lost))), parse=TRUE))) +
+            !!(if (rp) expr(annotate('label', family=RMN, size=!!rp.size, x=!!at(v$x,xlimits,rp.x), y=!!at(v$y,ylimits,rp.y), label=Rez::.scatterplot2.rnp(df, !!v$y, !!v$x, !!(if (lines) zz), !!!(if (lost>0) list(lost=lost))), parse=TRUE))) +
             geom_smooth(aes(color=!!(if (lines) z)), method=lm, se=!!se, color=!!(if (!lines) line.color)) +
             !!(if (rug) expr(geom_rug(aes(color=!!z), sides='tr', position='jitter', linewidth=!!rug.size))) +
             !!(if (ellipse) expr(stat_ellipse(aes(color=!!z), type='norm'))) +
@@ -432,7 +455,12 @@ ez.scatterplot2 = function(df,cmd,rp.size=5,rp.x=0.25,rp.y=0.99,colors=ez.palett
     })
 }
 
-# r, n and p of y~x as a plotmath label. With z: r in each group and p of the interaction
+#' r, n and p of y~x as a plotmath label, for the recorded code of plots. With z: r in each group and p of the interaction
+#' @param df a data frame
+#' @param y,x,z names of columns
+#' @param lost degrees of freedom used by the covariates that x is residualized for
+#' @keywords internal
+#' @export
 .scatterplot2.rnp = function(df, y, x, z=NULL, lost=0) {
     short = function(text) sub("^([-]?)0\\.", "\\1.", text)
     r.text = function(r) short(sprintf(if (abs(r)>=.005) "%.2f" else "%.2e", r))

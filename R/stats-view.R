@@ -56,7 +56,7 @@ ez.describe = function(x){
 #' @param path the Excel file to save. NULL=a temporary file
 #' @param width maximum length of the text with the values and counts of a column. NULL=unlimited
 #' @param incomparables passed to \code{\link{ez.duplicated}}
-#' @param debug TRUE/FALSE, whether to open the temporary file. NULL=getOption('debug') (see \code{\link{ez.debug}}), if this is not set, only in an interactive session.
+#' @param debug TRUE/FALSE, whether to open the temporary file. NULL=getOption('debug'), if this is not set, only in an interactive session.
 #' Ignored with path
 #' @param overview TRUE=all three sheets, FALSE=only the data
 #' @param label only for overview=FALSE: TRUE shows value labels instead of codes, see \code{\link{ez.2label}}
@@ -188,8 +188,8 @@ ez.vv = function(x,printn=Inf,order='as',quote=NULL,print2scr=FALSE){
 #' @examples
 #' ez.vc(c("a","b"))        # "c('a', 'b')"
 #' cols = c("mpg","wt")
-#' ez.eval(sprintf("colMeans(mtcars[%s])", ez.vc(cols)))
-#' @seealso \code{\link{ez.vv}}, \code{\link{ez.esp}}
+#' eval(str2lang(sprintf("colMeans(mtcars[%s])", ez.vc(cols))))
+#' @seealso \code{\link{ez.vv}}
 #' @export
 ez.vc = function(x,...){
     return(sprintf("c(%s)",ez.vv(x,...)))

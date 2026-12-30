@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Test ezR, record its accepted results, and move it to newer dependencies. See -h.
+# Test Rez, record its accepted results, and move it to newer dependencies. See -h.
 set -euo pipefail
 
 usage() {
     cat <<'HELP'
-ezr.sh - test ezR on the pinned R and packages, and upgrade it to newer ones.
+rez.sh - test Rez on the pinned R and packages, and upgrade it to newer ones.
 
 Usage:
-    tools/ezr.sh COMMAND [ARGS]
+    tools/rez.sh COMMAND [ARGS]
     setup [MACHINE...]    install the pinned R where it is missing (default: vmm vmw orb)
-    test                  install the pinned dependencies and ezR, run all tests on vmm (macOS), and on vmw and orb only
+    test                  install the pinned dependencies and Rez, run all tests on vmm (macOS), and on vmw and orb only
                           those that depend on the system (test-os.R). After every change, about 3 minutes
     test --all            all tests on vmm, vmw and orb. Before publishing, about 9 minutes
     test MACHINE...       all tests on these machines; "test local" takes about half a minute, publish.sh runs it
@@ -17,13 +17,13 @@ Usage:
                           only the test files with AREA in their name, eg, stats (default: vmm)
     baseline NAME...      accept the new results of these cases from the last test on vmm (--all for all)
     document [MACHINE]    regenerate NAMESPACE and man/ with the pinned roxygen2 (default: vmm)
-    upgrade [DATE]        move ezR to the packages of DATE (default: yesterday): pin that CRAN snapshot and test with it
+    upgrade [DATE]        move Rez to the packages of DATE (default: yesterday): pin that CRAN snapshot and test with it
     help                  this help
-    version               print the version of ezR
+    version               print the version of Rez
     -h, --help            show this help
 
 Notes:
-    1. The pin is in DESCRIPTION only: Config/ezR/r-version and Config/ezR/cran-snapshot.
+    1. The pin is in DESCRIPTION only: Config/Rez/r-version and Config/Rez/cran-snapshot.
     2. MACHINE is a testkit machine, started if needed (testkit list), or "local" for this computer.
        "local" installs the pinned packages into this computer's own R library, and tests in a temporary folder and library.
     3. A new or reset machine needs only: setup, then test. setup uses the installers of CRAN on macOS (arm64, needs sudo
@@ -31,23 +31,23 @@ Notes:
     4. test leaves the results of each machine in tools/results/MACHINE.
        Look at a difference before accepting it with baseline: git diff shows what was accepted.
     5. The machines are tested one after the other. vmw is the slowest: its R is made for Intel and emulated.
-    6. upgrade tests with --all. It does not change the R version (edit DESCRIPTION, then setup), nor the ezR
+    6. upgrade tests with --all. It does not change the R version (edit DESCRIPTION, then setup), nor the Rez
        installed on this computer (publish.sh). If it fails, fix the code and run test again, or go back with: upgrade OLD_DATE.
 
 Example:
-    tools/ezr.sh upgrade 2027-06-01
-    tools/ezr.sh test
-    tools/ezr.sh test -f stats vmw
-    tools/ezr.sh baseline scatter
+    tools/rez.sh upgrade 2027-06-01
+    tools/rez.sh test
+    tools/rez.sh test -f stats vmw
+    tools/rez.sh baseline scatter
 HELP
 }
 
-die() { echo "ezr.sh: $*" >&2; exit 1; }
+die() { echo "rez.sh: $*" >&2; exit 1; }
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
 results=tools/results
 machines_all=(vmm vmw orb)
-pin() { sed -n "s|^Config/ezR/$1: *||p" DESCRIPTION; }
+pin() { sed -n "s|^Config/Rez/$1: *||p" DESCRIPTION; }
 
 machine_os() {
     testkit list | awk -v m="$1" 'NR==1 {for (i=1; i<=NF; i++) if ($i=="OS") os=i} $1==m {print $os}'
@@ -56,21 +56,21 @@ machine_os() {
 # what a test needs of this folder, as a tar file
 pack() { COPYFILE_DISABLE=1 tar --no-xattrs --exclude .DS_Store --exclude "$results" -cf "$1" DESCRIPTION NAMESPACE LICENSE R man inst tests tools; }
 
-# copy the package to the testkit folder of a machine, as ezR/
+# copy the package to the testkit folder of a machine, as Rez/
 push() {
     local m=$1 tmp
     tmp=$(mktemp -d)
-    pack "$tmp/ezR.tar"
-    testkit put "$m" "$tmp/ezR.tar" >/dev/null
+    pack "$tmp/Rez.tar"
+    testkit put "$m" "$tmp/Rez.tar" >/dev/null
     rm -r "$tmp"
     if [[ $(machine_os "$m") == windows ]]; then
-        testkit run "$m" --plain $'if exist ezR rmdir /s /q ezR\nmkdir ezR\ntar -xf ezR.tar -C ezR'
+        testkit run "$m" --plain $'if exist Rez rmdir /s /q Rez\nmkdir Rez\ntar -xf Rez.tar -C Rez'
     else
-        testkit run "$m" --plain 'rm -rf ezR && mkdir ezR && tar -xf ezR.tar -C ezR'
+        testkit run "$m" --plain 'rm -rf Rez && mkdir Rez && tar -xf Rez.tar -C Rez'
     fi
 }
 
-# run Rscript with these arguments on a machine, in the folder that has ezR/
+# run Rscript with these arguments on a machine, in the folder that has Rez/
 rscript() {
     local m=$1 v; shift
     v=$(pin r-version)
@@ -79,17 +79,17 @@ rscript() {
         testkit run "$m" --plain "@echo off
 set \"RS=\"
 for %%D in (\"%ProgramFiles%\" \"%ProgramFiles(x86)%\") do if exist \"%%~D\\R\\R-$v\\bin\\Rscript.exe\" set \"RS=%%~D\\R\\R-$v\\bin\\Rscript.exe\"
-if not defined RS echo R $v is not installed, run: tools/ezr.sh setup $m& exit /b 1
+if not defined RS echo R $v is not installed, run: tools/rez.sh setup $m& exit /b 1
 \"%RS%\" $*"
     else
         # on Linux setup puts R in the testkit folder. That R looks for tar in /usr/bin/gtar, which Debian does not have
         testkit run "$m" --plain "export PATH=\$PWD/R-$v/bin:/usr/local/bin:\$PATH LANG=en_US.UTF-8 TAR=tar
-command -v Rscript >/dev/null || { echo 'R $v is not installed, run: tools/ezr.sh setup $m'; exit 1; }
+command -v Rscript >/dev/null || { echo 'R $v is not installed, run: tools/rez.sh setup $m'; exit 1; }
 Rscript $*"
     fi
 }
 
-# Rscript of this computer, without the user's .Rprofile: it can load the installed ezR, which would be tested instead of this one
+# Rscript of this computer, without the user's .Rprofile: it can load the installed Rez, which would be tested instead of this one
 rscript_local() { R_PROFILE_USER="$root/$results/none" Rscript "$@"; }
 
 test_on() {
@@ -97,18 +97,18 @@ test_on() {
     if [[ $m == local ]]; then
         # in a copy, as on the other machines: tests may leave files, eg, Rplots.pdf
         tmp=$(mktemp -d)
-        mkdir "$tmp/ezR"
-        pack "$tmp/ezR.tar"
-        tar -xf "$tmp/ezR.tar" -C "$tmp/ezR"
-        rscript_local "$tmp/ezR/tools/deps.R" && EZR_RESULTS="$root/$results/local" rscript_local "$tmp/ezR/tools/test.R" $filter || status=1
+        mkdir "$tmp/Rez"
+        pack "$tmp/Rez.tar"
+        tar -xf "$tmp/Rez.tar" -C "$tmp/Rez"
+        rscript_local "$tmp/Rez/tools/deps.R" && REZ_RESULTS="$root/$results/local" rscript_local "$tmp/Rez/tools/test.R" $filter || status=1
         rm -r "$tmp"
         return $status
     fi
     push "$m"
-    rscript "$m" ezR/tools/deps.R || return 1
-    rscript "$m" ezR/tools/test.R $filter || status=1
+    rscript "$m" Rez/tools/deps.R || return 1
+    rscript "$m" Rez/tools/test.R $filter || status=1
     rm -rf "${results:?}/$m"
-    testkit get "$m" ezR-results "$results/$m" >/dev/null || status=1
+    testkit get "$m" Rez-results "$results/$m" >/dev/null || status=1
     return $status
 }
 
@@ -204,7 +204,7 @@ cmd_test() {
 cmd_baseline() {
     [[ $# -gt 0 ]] || die "name the cases to accept, or --all"
     local n from=$results/vmm to=tests/testthat/golden
-    [[ -d $from ]] || die "no results, run first: tools/ezr.sh test vmm"
+    [[ -d $from ]] || die "no results, run first: tools/rez.sh test vmm"
     mkdir -p "$to"
     if [[ $1 == --all ]]; then
         cp "$from"/*.txt "$to/"
@@ -224,13 +224,13 @@ cmd_document() {
     fi
     start "$m"
     push "$m"
-    rscript "$m" ezR/tools/deps.R
-    rscript "$m" -e "\"roxygen2::roxygenise('ezR')\""
+    rscript "$m" Rez/tools/deps.R
+    rscript "$m" -e "\"roxygen2::roxygenise('Rez')\""
     tmp=$(mktemp -d)
-    testkit get "$m" ezR "$tmp/ezR" >/dev/null
-    [[ -s $tmp/ezR/NAMESPACE ]] || die "no NAMESPACE came back from $m"
-    rsync -rc --delete "$tmp/ezR/man/" man/
-    cp "$tmp/ezR/NAMESPACE" "$tmp/ezR/DESCRIPTION" .
+    testkit get "$m" Rez "$tmp/Rez" >/dev/null
+    [[ -s $tmp/Rez/NAMESPACE ]] || die "no NAMESPACE came back from $m"
+    rsync -rc --delete "$tmp/Rez/man/" man/
+    cp "$tmp/Rez/NAMESPACE" "$tmp/Rez/DESCRIPTION" .
     rm -r "$tmp"
 }
 
@@ -240,11 +240,11 @@ cmd_upgrade() {
     date=${1:-$(Rscript --vanilla -e 'cat(format(Sys.Date()-1))')}
     [[ $date =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die "not a date (YYYY-MM-DD): $date"
     curl -fsIL -o /dev/null "https://packagemanager.posit.co/cran/$date/src/contrib/PACKAGES.gz" || die "no snapshot for $date"
-    sed "s|^Config/ezR/cran-snapshot:.*|Config/ezR/cran-snapshot: $date|" DESCRIPTION >DESCRIPTION.new
+    sed "s|^Config/Rez/cran-snapshot:.*|Config/Rez/cran-snapshot: $date|" DESCRIPTION >DESCRIPTION.new
     mv DESCRIPTION.new DESCRIPTION
     echo "snapshot: $old -> $date"
     # as a command of its own, because set -e does not work in a function before ||
-    tools/ezr.sh test --all || die "fix the code and run: tools/ezr.sh test --all, or go back: tools/ezr.sh upgrade $old"
+    tools/rez.sh test --all || die "fix the code and run: tools/rez.sh test --all, or go back: tools/rez.sh upgrade $old"
 }
 
 case "${1:-help}" in

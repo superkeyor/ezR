@@ -18,7 +18,7 @@ test_cases(list(
     scatter = function() list(lat(ez.scatterplot(mtcars,"mpg~wt",print2scr=FALSE)), lat(ez.scatterplot(mtcars,"mpg~wt+hp",print2scr=FALSE,loess=TRUE,type="partial",title="T",xlimits=c(-3,3)))),
     scatter_group = function() lapply(c("mpg~wt|am","mpg~wt||am","mpg~wt|||am","mpg~wt||||am","mpg~wt+hp||am"), function(cmd) lat(ez.scatterplot(cars2(),cmd,print2scr=FALSE))),
     scatter_robust = function() lapply(c("lmrob","rlm"), function(m) lat(ez.scatterplot(mtcars,"mpg~wt",model=m,print2scr=FALSE))),
-    rnp = function() lapply(c("lm","rlm","lmrob"), function(m) ezR:::.scatterplot.rnp(mtcars,"mpg","wt",m,"spartial")),
+    rnp = function() lapply(c("lm","rlm","lmrob"), function(m) Rez:::.scatterplot.rnp(mtcars,"mpg","wt",m,"spartial")),
     scatter2 = function() lapply(c("mpg~wt","mpg~wt|am","mpg~wt||am","mpg~wt+hp+qsec","mpg~wt+hp||am"), function(cmd) gg(ez.scatterplot2(cars2(),cmd))),
     countplot1 = function() lapply(c("stack","fill"), function(pos) gg(ez.countplot(cars2(),"cyl",position=pos))),
     countplot = function() lapply(c("cyl|am","cyl|am,vs"), function(cmd) lapply(c("stack","fill"), function(pos) gg(ez.countplot(cars2(),cmd,position=pos)))),
@@ -50,7 +50,7 @@ test_that("the help pages are those of the function", {
 })
 
 test_that("the line of a scatter plot is that of the chosen model", {
-    fit = function(m) unname(coef(.scatterplot.ablinemethod(mpg~wt, mtcars, m)))
+    fit = function(m) unname(coef(.fit.lm(mpg~wt, mtcars, m)))
     expect_equal(fit("lm"), unname(coef(lm(mpg~wt, mtcars)))); expect_equal(fit("rlm"), unname(coef(MASS::rlm(mpg~wt, mtcars, maxit=500))))
     for (m in c("lmrob","lmRob")) expect_equal(fit(m), fit("lm"), tolerance=.15)
 })
@@ -66,7 +66,7 @@ test_that("the code in gghistory draws the same plot again", {
     cars = cars2()
     plots = list(ez.barplot(cars,"mpg~cyl",print2scr=FALSE), ez.lineplot(cars,"mpg~cyl|am"), ez.countplot(cars,"cyl|am",position="stack"), ez.piechart(cars,"cyl"), ez.hist(cars,"mpg|am",bins=9), ez.scatterplot2(cars,"mpg~wt|am"), ez.violinplot(cars,"mpg~cyl"))
     plots = c(plots, list(ez.barplot(cars,"mpg~cyl",reorder=TRUE,colors=c("red","blue","green"),print2scr=FALSE), ez.hist(cars$mpg,bins=9), ez.hist(cars,"mpg",density=TRUE,adjust=2), ez.radarplot(iris,"Species"), ez.heatmap(data.frame(id=c("a","b"),p=1:2),"id"), ez.xyplot(sleep,"extra~group/ID")))
-    # as for a user: only the data, ezR and ggplot2, nothing from inside the functions
+    # as for a user: only the data, Rez and ggplot2, nothing from inside the functions
     user = list2env(mget(getNamespaceExports("ggplot2"), asNamespace("ggplot2"), inherits=TRUE), parent=globalenv()); user$cars = cars
     for (p in plots) {
         expect_length(p$gghistory, 1); env = new.env(parent=user); on_device(suppressMessages(suppressWarnings(eval(parse(text=p$gghistory), env))))
@@ -90,7 +90,20 @@ test_that("spaces in a cmd do not matter", {
 })
 
 test_that("regression lines of ez.scatterplot have a confidence band in their color", {
-    for (cmd in c("mpg~wt","mpg~wt|am","mpg~wt||am","mpg~wt+hp")) expect_match(on_device(ez.scatterplot(cars2(),cmd,model="lm",print2scr=FALSE))$gghistory, 'col = "#BE1B22", col.se = "#BE1B22"', fixed=TRUE)
+    for (cmd in c("mpg~wt","mpg~wt|am","mpg~wt||am","mpg~wt+hp")) expect_match(on_device(ez.scatterplot(cars2(),cmd,model="lm",print2scr=FALSE))$gghistory, 'se = TRUE, lwd = 3, lty = 1, col = "#BE1B22"', fixed=TRUE)
+    # the band is that of predict, and ends with the points
+    drawn = list(); local_mocked_bindings(panel.polygon=function(x, y, ...) drawn$band <<- list(x,y), panel.lines=function(x, y, ...) drawn$line <<- list(x,y),
+        current.panel.limits=function(...) list(xlim=c(0,9),ylim=c(0,40)), .package="lattice")
+    .scatterplot.line(c(mtcars$wt,NA,1), c(mtcars$mpg,1,Inf))
+    at = seq(min(mtcars$wt),max(mtcars$wt),length.out=100); expected = predict(lm(mpg~wt,mtcars), data.frame(wt=at), se.fit=TRUE)
+    expect_equal(drawn$line, list(at,expected$fit)); expect_equal(drawn$band[[2]][1:100], expected$fit-qnorm(.975)*expected$se.fit)
+    drawn = list(); .scatterplot.line(mtcars$wt, mtcars$mpg, se=FALSE); expect_named(drawn, "line")
+    expect_null(.scatterplot.line(NA_real_, 1))
+})
+
+test_that("mpg~wt||||am has a panel for all and one for each group, on the same axes", {
+    p = on_device(ez.scatterplot(mtcars,"mpg~wt||||am",print2scr=FALSE))
+    expect_equal(p$condlevels[[1]], c("0+1","0","1")); expect_equal(dim(p), 3); expect_equal(unname(p$packet.sizes), c(32,19,13)); expect_length(p$x.limits, 2)
 })
 
 test_that("options of the plots", {
@@ -151,7 +164,7 @@ test_that("ez.countplot of several variables shows the values of all of them", {
 
 test_that("options that had no effect or failed", {
     m = cbind(id=letters[1:3], as.data.frame(cor(mtcars[1:3]))); size = function(p) c(p$theme$axis.text.x$size, p$theme$axis.text.y$size)
-    expect_equal(size(ez.heatmap(m,"id",xsize=2,ysize=.5)), c(32,8)); expect_equal(size(ez.heatmap(m,"id")), c(16,16)); expect_equal(ezR:::.heatmap.text(c(0,.001,-.5,NA)), c("0","<.01","-.5",""))
+    expect_equal(size(ez.heatmap(m,"id",xsize=2,ysize=.5)), c(32,8)); expect_equal(size(ez.heatmap(m,"id")), c(16,16)); expect_equal(Rez:::.heatmap.text(c(0,.001,-.5,NA)), c("0","<.01","-.5",""))
     r = on_device(ez.corrmap(mtcars[1:4],type="full",diag=TRUE)); expect_equal(unname(diag(r$r)), rep(1,4))
     # default type and diag: all pairs of the two sets
     r = on_device(ez.corrmap(mtcars,"mpg",c("wt","hp"))); expect_equal(as.vector(r$r), as.vector(cor(mtcars$mpg,mtcars[c("wt","hp")])))

@@ -1,18 +1,31 @@
-Package: ezR
+Package: Rez
 Type: Package
-Title: ez Zhu's miscellaneous functions
+Title: Read, Recode, Test and Plot Data
 Version: 2026.12.26
-Date: 2016-01-22
-Author: Jerry Zhu <jerryzhujian9@gmail.com>
-Maintainer: Jerry Zhu <jerryzhujian9@gmail.com>
+Authors@R: c(
+    person("Jerry", "Zhu", email = "jerryzhujian9@gmail.com", role = c("aut", "cre")),
+    person("Felix", "Andrews", role = c("ctb", "cph"), comment = "line and joined panels of ez.scatterplot, after the package latticeExtra"),
+    person("Jason P.", "Becker", role = c("ctb", "cph"), comment = "ez.age, from the package eeptools"),
+    person("Aleksandar", "Blagotić", role = c("ctb", "cph"), comment = "is.empty, from the package rapportools"),
+    person("Cynthia", "Brewer", role = c("ctb", "cph"), comment = "colors of ColorBrewer in ez.palette"),
+    person("Gergely", "Daróczi", role = c("ctb", "cph"), comment = "is.empty, from the package rapportools"),
+    person("Tim", "Keitt", role = c("ctb", "cph"), comment = "color ramps in ez.palette, after the package colorRamps"),
+    person("Jon", "Lefcheck", role = "ctb", comment = "theme_blackapa, after theme_black"),
+    person("Dominique", "Makowski", role = c("ctb", "cph"), comment = "ez.dprime, from the package psycho"),
+    person("Salvatore", "Mangiafico", role = c("ctb", "cph"), comment = "pairwise tests of ez.fishers, from the package rcompanion"),
+    person("Karthik", "Ram", role = c("ctb", "cph"), comment = "colors in ez.palette, from the package wesanderson"),
+    person("William", "Revelle", role = c("ctb", "cph"), comment = "ez.scatterplots, from pairs.panels of the package psych"),
+    person("Tyler", "Rinker", role = "ctb", comment = "theme_apa, after the package plotflow"),
+    person("Christoph", "Schmidt", role = c("ctb", "cph"), comment = "ez.savem"),
+    person("Andri", "Signorell", role = c("ctb", "cph"), comment = "col2grey, from the package DescTools"),
+    person("kdauria", role = c("ctb", "cph"), comment = "text of the regression in ez.scatterplot, https://gist.github.com/kdauria/524eade46135f6348140"))
 Description: Convenience functions to import, export and wrangle data, run and
-    report common statistics, and plot, partly modelled after SPSS and MATLAB.
+    report common statistics, and plot, partly modelled after 'SPSS' and 'MATLAB'.
 License: AGPL-3
-LazyData: TRUE
 Encoding: UTF-8
-URL: https://github.com/superkeyor/ezR
-Config/ezR/r-version: 4.6.1
-Config/ezR/cran-snapshot: 2026-12-22
+URL: https://github.com/superkeyor/Rez
+Config/Rez/r-version: 4.6.1
+Config/Rez/cran-snapshot: 2026-12-22
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Depends:
@@ -21,12 +34,10 @@ Imports:
     arrow,
     car,
     chron,
-    colorRamps,
     corrplot,
     crayon,
     curl,
-    data.table,
-    DescTools,
+    datasets,
     dplyr (>= 1.1.0),
     effects,
     extrafont,
@@ -43,13 +54,11 @@ Imports:
     Hmisc,
     jsonlite,
     lattice,
-    latticeExtra,
     magrittr,
     MASS,
     multcomp,
     openxlsx,
     png,
-    psych,
     R.matlab,
     RColorBrewer,
     remotes,
@@ -59,16 +68,15 @@ Imports:
     robustbase,
     rstudioapi,
     scales,
-    sfsmisc,
     stats,
     stringr,
-    tibble,
     tidyr (>= 1.3.0),
     tools,
     utils,
     XML
 Suggests:
     codetools,
+    hms,
     lifecycle,
     roxygen2,
     testthat

@@ -1,5 +1,5 @@
 # The analyses against direct calls of R's own functions, so that these tests know the right answer
-# instead of an earlier result of ezR.
+# instead of an earlier result of Rez.
 
 quiet = function(expr) {on_device(utils::capture.output(r <- suppressMessages(suppressWarnings(expr)))); r}
 same = function(got, want) testthat::expect_equal(unname(got), unname(want), tolerance=1e-6)

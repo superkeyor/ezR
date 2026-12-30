@@ -51,5 +51,5 @@ Each variable is divided by its largest value first (\code{\link{ez.rescale01}})
 ez.radarplot(iris, "Species")
 }
 \references{
-\href{http://www.cmap.polytechnique.fr/~lepennec/R/Radar/RadarAndParallelPlots.html}{Erwan Le Pennec - CMAP}
+Erwan Le Pennec, CMAP, Radar and parallel plots
 }

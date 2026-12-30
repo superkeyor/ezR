@@ -50,7 +50,7 @@ test_that("ez.type, ez.edit and ez.resavex pass the file on", {
     old = options(pager=function(files, ...) seen <<- c(seen, readLines(files)), editor=function(file, ...) seen <<- c(seen, basename(file)))
     on.exit(options(old), add=TRUE)
     ez.type(f); ez.edit(f); expect_equal(seen, c("text", basename(f)))
-    calls = record("ez.run", "ezR"); ez.resavex(f)
+    calls = record("ez.run", "Rez"); ez.resavex(f)
     expect_match(calls$list[[1]][[2]], basename(f), fixed=TRUE); expect_match(calls$list[[1]][[2]], "^\\s*osascript")
 })
 
@@ -126,4 +126,13 @@ test_that("labels of an SPSS file are right for every way to read it", {
     # text that is numbers
     haven::write_sav(data.frame(v=haven::labelled(c("1","2","10"),c(one="1",two="2",ten="10"))), f)
     d = ez.reads(f); expect_equal(as.character(ez.2label(d)$v), c("one","two","ten")); ez.saves(d,f); expect_equal(as.character(ez.2label(ez.reads(f))$v), c("one","two","ten"))
+})
+
+test_that("nothing is saved in the current folder unless the file is named", {
+    folder = tempfile(); dir.create(folder); old = setwd(folder); on.exit({setwd(old); unlink(folder,recursive=TRUE)})
+    for (save in list(ez.savet, ez.savex)) expect_error(save(iris), "path")
+    expect_error(ez.savexlist(list(iris)), "path"); expect_error(ez.export(), "path"); expect_error(ez.logon(), "path")
+    expect_visible(ez.corrmatrix(mtcars[1:3])); expect_invisible(ez.corrmatrix(mtcars[1:3], tempfile(fileext=".xlsx")))
+    printed(ez.gallery(pattern="pie", width=300, height=200, open=FALSE))
+    expect_equal(list.files(), character())
 })

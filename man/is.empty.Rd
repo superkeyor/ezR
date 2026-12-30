@@ -23,7 +23,7 @@ check which values are empty: NULL, NA, NaN, FALSE, or text without characters
 Works on each element of a vector or list. An object of length 0 is empty as well. The number 0 is not empty.
 }
 \note{
-modified from is.empty of the package rapportools, where 0 is empty. If that package is loaded after ezR, its version is used: write ezR::is.empty. See https://cran.r-project.org/web/packages/rapportools/index.html
+modified from is.empty of the package rapportools, where 0 is empty. If that package is loaded after Rez, its version is used: write Rez::is.empty. See https://cran.r-project.org/web/packages/rapportools/index.html
 }
 \examples{
 is.empty(NULL)                  # TRUE

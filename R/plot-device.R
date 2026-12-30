@@ -5,7 +5,7 @@
 ggmultiplot = function(...) multiplot(...)
 
 #' several plots in one figure
-#' @description For plots of ggplot2 and lattice, so for all plots that ezR functions return, but not for plots of plot() (see \code{\link{ez.subplot}}).
+#' @description For plots of ggplot2 and lattice, so for all plots that Rez functions return, but not for plots of plot() (see \code{\link{ez.subplot}}).
 #' ggmultiplot is the same function.
 #' @param ... the plots, or for ggmultiplot also any of the arguments below
 #' @param plotlist the plots as a list, instead of or in addition to those in ...
@@ -72,7 +72,9 @@ multiplot = function(..., plotlist=NULL, cols=NULL, layout=NULL, title='', title
 #' }
 #' @seealso \code{\link{ez.pdfon}} to save without showing the plot, \code{\link[extrafont]{embed_fonts}}
 #' @export
-ez.export = function(path = "RPlot.pdf", width = 11, height = 8.5, ...) {
+ez.export = function(path, width = 11, height = 8.5, ...) {
+    # without a name, dev.copy2pdf would save as Rplot.pdf
+    force(path)
     dev.copy2pdf(file=path, width = width, height = height, ...)
     # embedding needs Ghostscript. The file is fine without, on computers that have the fonts
     embedded = tryCatch({extrafont::embed_fonts(path); TRUE}, error=function(e) FALSE, warning=function(w) FALSE)

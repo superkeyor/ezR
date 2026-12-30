@@ -70,7 +70,7 @@ work with columns: show, select, order, rename or delete them
  \code{\link{ez.compute}(d, b=a*2)} \tab adds a column or changes its values\cr
  \code{\link{ez.colvalues}(d, "id")} \tab cleans the values: upper case, no zeros at the start\cr
 }
-All functions of ezR with an argument for columns understand the same selections, because they use ez.colsel.
+All functions of Rez with an argument for columns understand the same selections, because they use ez.colsel.
 }
 \note{
 In ez.colrn the old name comes first, unlike in \code{\link[dplyr]{rename}}. ez.colrm ignores names that do not exist, the others stop.
@@ -87,7 +87,7 @@ ez.colsel(iris, 'matches("^Sepal\\\\\\\\.L")')
 
 names(ez.colorder(iris, "Species first; Petal.Width before Sepal.Length"))
 names(ez.colorder(iris, "az"))
-names(ez.colorder(iris, "za", col=1:2))    # Petal.Length Petal.Width Species Sepal.Width Sepal.Length
+names(ez.colorder(iris, "za", col=1:2))    # Sepal.Width before Sepal.Length
 
 names(ez.colrn(mtcars, c(wt="weight", cyl="cylinders")))
 names(ez.colrn(data.frame(a=1, b=2), c("x","y")))

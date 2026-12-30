@@ -11,7 +11,7 @@ ez.repo(repo = NULL)
 \cr 'default': standard CRAN, https://cloud.r-project.org
 \cr 'latest': https://packagemanager.posit.co/cran/latest
 \cr a date like '2024-01-15': CRAN as it was on this day, https://packagemanager.posit.co/cran/2024-01-15
-\cr 'pinned': the date with which this version of ezR was tested}
+\cr 'pinned': the date with which this version of Rez was tested}
 }
 \value{
 nothing

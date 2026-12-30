@@ -24,5 +24,5 @@ ggcook()
 }
 }
 \author{
-\href{https://github.com/trinker/plotflow}{trinker/plotflow}
+Jerry, after gghelp and ggcook of \href{https://github.com/trinker/plotflow}{trinker/plotflow}
 }

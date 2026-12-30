@@ -51,20 +51,24 @@
     'show.line()'
 )
 
-#' all kinds of plots of ezR in one image
+#' all kinds of plots of Rez in one image
 #' @description draws an example of every plot function into one png image, each with its code above it
-#' @param path path of the png image
+#' @param path path of the png image. NULL=a temporary file, which is gone when R quits
 #' @param pattern only examples with this (regular expression) in their code, eg, "bar", "scatter". NULL=all
 #' @param cols number of columns
 #' @param width,height size of each plot in pixels
 #' @param open whether to open the image
-#' @return the path of the image invisibly
+#' @return the path of the image, invisibly
 #' @note In the code of the examples, d is \code{MASS::survey} and r is \code{cor(mtcars[1:6])}
 #' @examples
-#' ez.gallery()
-#' ez.gallery('scatter.png', 'scatter', cols=3)
+#' \dontrun{
+#' ez.gallery()                                    # all, only to look at
+#' ez.gallery('gallery.png')                       # all, in the current folder
+#' }
+#' ez.gallery(file.path(tempdir(),'scatter.png'), 'scatter', cols=3)
 #' @export
-ez.gallery = function(path='ezR_gallery.png', pattern=NULL, cols=6, width=640, height=480, open=interactive()) {
+ez.gallery = function(path=NULL, pattern=NULL, cols=6, width=640, height=480, open=interactive()) {
+    if (is.null(path)) path = tempfile('gallery', fileext='.png')
     if (tolower(tools::file_ext(path))!='png') stop('path must be a png image')
     codes = if (is.null(pattern)) .gallery else grep(pattern, .gallery, value=TRUE)
     if (length(codes)==0) stop(sprintf('no example with: %s', pattern))
@@ -79,7 +83,7 @@ ez.gallery = function(path='ezR_gallery.png', pattern=NULL, cols=6, width=640, h
     tiles = lapply(seq_along(codes), function(i) {
         prefix = sprintf('plot%03d_',i)
         png(file.path(folder,paste0(prefix,'%02d.png')), width=width, height=height); dev = dev.cur()
-        env = list2env(list(d=survey, r=cor(mtcars[1:6])), parent=environment(ez.gallery))
+        env = list2env(list(d=survey, r=cor(datasets::mtcars[1:6])), parent=environment(ez.gallery))
         problem = tryCatch({
             utils::capture.output(suppressMessages(suppressWarnings({
                 result = withVisible(eval(str2lang(codes[i]), env))

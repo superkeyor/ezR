@@ -63,7 +63,7 @@ ez.readt = function(path, ..., skip.rows=NULL, tolower=FALSE, makenames=TRUE, bl
 #' }
 #' @seealso \code{\link{ez.readt}}, \code{\link{ez.savex}} for Excel
 #' @export
-ez.savet = function(data, path="RData.csv", row.names=FALSE, col.names=TRUE, na = "", ...){
+ez.savet = function(data, path, row.names=FALSE, col.names=TRUE, na = "", ...){
     .check.save(data, path, "a data frame, matrix, list or vector", is.list(data) || is.atomic(data) && !is.null(data))
     path=ez.fullpath(path)
     # hack to remove row.names, http://stackoverflow.com/questions/12117629/
@@ -121,7 +121,7 @@ ez.readp = function(path, ...) arrow::read_parquet(path, ...)
 #' read several parquet files with the same columns into one data frame
 #' @param paths a vector or list of paths
 #' @param ... passed to \code{\link[arrow]{read_parquet}}
-#' @return a data frame with the rows of all files, joined by \code{\link[data.table]{rbindlist}}
+#' @return a data frame with the rows of all files, joined by \code{\link[dplyr]{bind_rows}}
 #' @examples
 #' \dontrun{
 #' d = ez.readplist(ez.ls("*.parquet"))
@@ -130,7 +130,7 @@ ez.readp = function(path, ...) arrow::read_parquet(path, ...)
 #' @export
 ez.readplist = function(paths,...){
     data = lapply(paths,arrow::read_parquet,...)
-    data = data.frame(data.table::rbindlist(data))
+    data = data.frame(dplyr::bind_rows(data))
     return(data)
 }
 
@@ -467,7 +467,7 @@ ez.writes = ez.saves
 #' }
 #' @seealso \code{\link{ez.savexlist}} for several sheets, \code{\link{ez.readx}}
 #' @export
-ez.savex = function(data, path="RData.xlsx", sheet="Sheet1", filter=TRUE, row.names=FALSE, col.names=TRUE, ...){
+ez.savex = function(data, path, sheet="Sheet1", filter=TRUE, row.names=FALSE, col.names=TRUE, ...){
     .check.save(data, path, "a data frame, matrix, list or vector", is.list(data) || is.atomic(data) && !is.null(data))
     path=ez.fullpath(path)
     data = data.frame(data)
@@ -498,7 +498,7 @@ ez.writex = ez.savex
 #' }
 #' @seealso \code{\link{ez.savex}} for one sheet, \code{\link{ez.readxlist}}
 #' @export
-ez.savexlist = function(data, path='RData.xlsx', filter=TRUE, row.names = TRUE, col.names = TRUE, ...) {
+ez.savexlist = function(data, path, filter=TRUE, row.names = TRUE, col.names = TRUE, ...) {
     # a data frame is a list too, and each column would become a sheet
     .check.save(data, path, "a list of data frames", is.list(data) && !is.data.frame(data))
     path=ez.fullpath(path)
@@ -594,7 +594,7 @@ ez.type = function(path){
 
 #' open a text file in the editor of R or RStudio, wrapper of \code{\link{file.edit}}
 #' @param path path of the file
-#' @seealso \code{\link{ez.type}} to only look at it, \code{\link{sedit}} for Sublime Text, \code{\link{ez.open}} for the default program
+#' @seealso \code{\link{ez.type}} to only look at it, \code{\link{ez.open}} for the default program
 #' @export
 ez.edit = function(path){
     path=ez.fullpath(path)
@@ -616,7 +616,7 @@ ez.edit = function(path){
 #' }
 #' @seealso \code{\link{ez.print}}, which writes one text to a file
 #' @export
-ez.logon = function(path='log.txt',mode='a',timestamp=TRUE){
+ez.logon = function(path,mode='a',timestamp=TRUE){
     .log.stop()
     sink(path,append=mode=='a',split=TRUE)
     .log$level = sink.number(); .log$timestamp = timestamp

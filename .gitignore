@@ -221,5 +221,5 @@ src/*.o
 # ====================================
 # This project
 # ====================================
-# output of the last test (tools/ezr.sh)
+# output of the last test (tools/rez.sh)
 tools/results/

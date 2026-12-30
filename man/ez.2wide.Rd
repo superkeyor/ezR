@@ -30,7 +30,8 @@ turn repeated measures from rows into columns (wide format)
 \code{\link{ez.2long}} with the same arguments does the reverse. In SPSS syntax: 'SUBJID * Time [School] - Measure2'
 }
 \examples{
-d = data.frame(id=c(1,1,2,2), session=c("Pre","Post","Pre","Post"), BDI=c(20,10,25,15), HAM=c(9,5,8,4))
+d = data.frame(id=c(1,1,2,2), session=c("Pre","Post","Pre","Post"))
+d$BDI = c(20,10,25,15); d$HAM = c(9,5,8,4)
 ez.2wide(d, "id", "session", c("BDI","HAM"))    # id, BDI_Pre, HAM_Pre, BDI_Post, HAM_Post
 }
 \seealso{

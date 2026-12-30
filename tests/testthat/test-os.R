@@ -16,8 +16,8 @@ test_that("paths, folders and system information", {
     d = normalizePath(tempfile("d"), mustWork=FALSE); dir.create(d); d = normalizePath(d); old = ez.cwd(); on.exit({ez.cd(old); unlink(d, recursive=TRUE)})
     ez.cd(d); expect_equal(normalizePath(ez.pwd()), d); expect_equal(normalizePath(getwd()), d)
     writeLines("x", "a.txt"); expect_true(ez.exists("a.txt")); expect_false(ez.exists("b.txt"))
-    Sys.setenv(EZR_TEST=d); on.exit(Sys.unsetenv("EZR_TEST"), add=TRUE)
-    expect_equal(ez.fullpath("$EZR_TEST/a.txt"), file.path(d,"a.txt") |> normalizePath()); expect_equal(ez.fp("%EZR_TEST%/*.txt"), file.path(d,"a.txt") |> normalizePath())
+    Sys.setenv(REZ_TEST=d); on.exit(Sys.unsetenv("REZ_TEST"), add=TRUE)
+    expect_equal(ez.fullpath("$REZ_TEST/a.txt"), file.path(d,"a.txt") |> normalizePath()); expect_equal(ez.fp("%REZ_TEST%/*.txt"), file.path(d,"a.txt") |> normalizePath())
     # Windows needs a special right for links
     if (ez.getos()!="Windows") {ez.lns("a.txt","link.txt"); expect_equal(readLines("link.txt"), "x")}
     expect_equal(ez.getos(), c(Darwin="Darwin",Windows="Windows",Linux="Linux")[[Sys.info()[["sysname"]]]])
@@ -41,7 +41,7 @@ test_that("exit, ez.clear, ez.unload and ez.pause", {
     expect_equal(run_r("cat('before\\n'); exit(); cat('after\\n')"), "before")
     expect_equal(tail(run_r("a = 1; b = 2; ez.clear(var='a'); cat(ls(),'\\n'); ez.clear('vars'); cat(length(ls()),'\\n')"), 2), c("b","0"))
     expect_equal(tail(run_r("library(tools); ez.unload('tools'); cat('\\n', 'package:tools' %in% search(), '\\n')"), 1), "FALSE")
-    f = tempfile(fileext=".R"); on.exit(unlink(f)); writeLines("suppressPackageStartupMessages(library(ezR)); ez.pause(); cat('\\ngoes on\\n')", f)
+    f = tempfile(fileext=".R"); on.exit(unlink(f)); writeLines("suppressPackageStartupMessages(library(Rez)); ez.pause(); cat('\\ngoes on\\n')", f)
     expect_match(system2(file.path(R.home("bin"),"Rscript"), shQuote(f), input="", stdout=TRUE), "goes on", all=FALSE)
 })
 
@@ -61,18 +61,18 @@ test_that("ez.install, ez.require and ez.remove, with a small package in a folde
 
 test_that("ez.github and ez.updateself install from GitHub", {
     calls = record("install_github", "remotes"); ez.github("a/b", force=TRUE); expect_equal(calls$list, list(list("install_github","a/b",force=TRUE)))
-    # force: also where the source of ezR is on this computer, which would publish it
+    # force: also where the source of Rez is on this computer, which would publish it
     # the test runs on the user's computer too: in the library of uvr it would really upgrade
-    out = run_r("stopifnot(is.null(ezR:::.uvr.project()))", "testthat::with_mocked_bindings(ez.updateself(force=TRUE), install_github=function(repo, ...) cat('RES', repo, '\\n'), .package='remotes')")
-    expect_match(out, "RES superkeyor/ezR", all=FALSE); expect_match(out, "Please restart", all=FALSE)
+    out = run_r("stopifnot(is.null(Rez:::.uvr.project()))", "testthat::with_mocked_bindings(ez.updateself(force=TRUE), install_github=function(repo, ...) cat('RES', repo, '\\n'), .package='remotes')")
+    expect_match(out, "RES superkeyor/Rez", all=FALSE); expect_match(out, "Please restart", all=FALSE)
 })
 
 test_that("in a library of uvr, packages are installed and removed by uvr", {
     d = tempfile("uvr"); lib = file.path(d,".uvr","library"); dir.create(lib, recursive=TRUE); old = .libPaths(); on.exit({.libPaths(old); unlink(d, recursive=TRUE)})
-    .libPaths(c(lib, old)); expect_null(ezR:::.uvr.project())
+    .libPaths(c(lib, old)); expect_null(Rez:::.uvr.project())
     toml = c('[project]','name = "t"','','[dependencies]','aa = "*"','"b.b" = { git = "u/bb" }','','[dev-dependencies]','cc = "*"','','[resolution]','exclude-newer = "2026-01-01"')
     writeLines(toml, file.path(d,"uvr.toml")); writeLines(sprintf('name = "%s"', c("aa","b.b","cc","dep")), file.path(d,"uvr.lock"))
-    expect_equal(normalizePath(ezR:::.uvr.project()), normalizePath(d)); expect_equal(names(ezR:::.uvr.asked(d)), c("aa","b.b","cc"))
+    expect_equal(normalizePath(Rez:::.uvr.project()), normalizePath(d)); expect_equal(names(Rez:::.uvr.asked(d)), c("aa","b.b","cc"))
     ran = list(); other = list(); fake = function(name) function(...) {other[[length(other)+1]] <<- c(list(name), list(...)); invisible(NULL)}
     local_mocked_bindings(.uvr=function(project, args) {
         ran[[length(ran)+1]] <<- args
@@ -118,33 +118,33 @@ test_that("ez.notify sends the message, and only warns when that fails", {
     answer = 400; expect_warning(expect_false(ez.notify("done")), "Bark answered 400 no device [KEY]", fixed=TRUE)
     answer = 0; expect_warning(expect_false(ez.notify("done")), "no network")
     Sys.unsetenv("BARK_KEY"); expect_warning(expect_false(ez.notify("done")), "no Bark key")
-    options(ez.bark.command="echo fromcommand"); expect_equal(ezR:::.bark.key(), "fromcommand"); options(ez.bark.command="nosuchprogram_x"); expect_equal(ezR:::.bark.key(), "")
+    options(ez.bark.command="echo fromcommand"); expect_equal(Rez:::.bark.key(), "fromcommand"); options(ez.bark.command="nosuchprogram_x"); expect_equal(Rez:::.bark.key(), "")
 })
 
 test_that("ez.notify uses the program notify, if it is that of the author", {
     if (ez.getos()=="Windows") skip("no program notify on Windows")
     d = tempfile("bin"); dir.create(d); f = file.path(d,"notify"); out = file.path(d,"out"); was = Sys.getenv("PATH"); on.exit({Sys.setenv(PATH=was); unlink(d,recursive=TRUE)}); Sys.setenv(PATH=paste0(d,":",was))
     program = function(help, status) {writeLines(c("#!/bin/sh",sprintf("[ \"$1\" = --help ] && { echo '%s'; exit 0; }",help),sprintf("printf '%%s|' \"$@\" > '%s'",out),sprintf("[ \"$3\" = - ] && cat >> '%s'",out),sprintf("[ %d = 0 ] || echo 'no key' >&2",status),sprintf("exit %d",status)), f); Sys.chmod(f,"755")}
-    program("a push (Bark)", 0); expect_equal(ezR:::.notify.program(), f, ignore_attr=TRUE); sent = function() paste(readLines(out,encoding="UTF-8",warn=FALSE),collapse=" ")
+    program("a push (Bark)", 0); expect_equal(Rez:::.notify.program(), f, ignore_attr=TRUE); sent = function() paste(readLines(out,encoding="UTF-8",warn=FALSE),collapse=" ")
     expect_true(ez.notify("it's $HOME \"done\"")); expect_equal(sent(), "--|it's $HOME \"done\"|"); expect_true(ez.notify("-t","b\u00fc `x`")); expect_equal(sent(), "--|-t|-|b\u00fc `x`")
     program("a push (Bark)", 1); expect_warning(expect_false(ez.notify("done")), "not sent: no key")
-    program("another program", 0); expect_null(ezR:::.notify.program())
+    program("another program", 0); expect_null(Rez:::.notify.program())
 })
 
 test_that("ez.updateself restarts R only after publishing worked", {
     # publishes only on macOS
-    if (ez.getos()!="Windows") {f = tempfile(fileext=".sh"); on.exit(unlink(f)); writeLines("exit 1",f); expect_error(ezR:::.publish(f), "not published"); writeLines("exit 0",f); expect_no_error(ezR:::.publish(f))}
+    if (ez.getos()!="Windows") {f = tempfile(fileext=".sh"); on.exit(unlink(f)); writeLines("exit 1",f); expect_error(Rez:::.publish(f), "not published"); writeLines("exit 0",f); expect_no_error(Rez:::.publish(f))}
     calls = record("restartSession","rstudioapi"); there = TRUE; local_mocked_bindings(isAvailable=function(...) there, .package="rstudioapi")
-    project = NULL; local_mocked_bindings(.uvr.project=function() project); ezR:::.restart.r(); expect_equal(calls$list, list(list("restartSession")))
+    project = NULL; local_mocked_bindings(.uvr.project=function() project); Rez:::.restart.r(); expect_equal(calls$list, list(list("restartSession")))
     project = tempfile(); dir.create(project); toml = function(v) writeLines(c('name = "rho"',sprintf('r_version = "%s"',v)), file.path(project,"uvr.toml"))
-    toml(getRversion()); ezR:::.restart.r(); expect_length(calls$list, 2); toml("99.1.0"); expect_match(printed(ezR:::.restart.r()), "R 99.1.0 is installed now"); expect_length(calls$list, 2); unlink(project, recursive=TRUE)
-    project = NULL; there = FALSE; expect_match(printed(ezR:::.restart.r()), "Please restart R")
+    toml(getRversion()); Rez:::.restart.r(); expect_length(calls$list, 2); toml("99.1.0"); expect_match(printed(Rez:::.restart.r()), "R 99.1.0 is installed now"); expect_length(calls$list, 2); unlink(project, recursive=TRUE)
+    project = NULL; there = FALSE; expect_match(printed(Rez:::.restart.r()), "Please restart R")
 })
 
 test_that("ez.notify saves the key next to the other settings", {
     env = Sys.getenv("R_ENVIRON_USER"); on.exit(Sys.setenv(R_ENVIRON_USER=env))
     was = Sys.getenv("BARK_KEY", NA); f = tempfile(); on.exit({unlink(f); if (is.na(was)) Sys.unsetenv("BARK_KEY") else Sys.setenv(BARK_KEY=was)}, add=TRUE)
-    Sys.setenv(R_ENVIRON_USER=f); writeLines(c("A=1","BARK_KEY=old","B=2"), f); printed(ezR:::.save.bark.key("new"))
+    Sys.setenv(R_ENVIRON_USER=f); writeLines(c("A=1","BARK_KEY=old","B=2"), f); printed(Rez:::.save.bark.key("new"))
     expect_equal(readLines(f), c("A=1","B=2","BARK_KEY=new")); expect_equal(Sys.getenv("BARK_KEY"), "new")
 })
 
@@ -163,7 +163,7 @@ test_that("ez.setup imports the fonts once", {
 test_that("ez.setup offers to install Times New Roman on Debian", {
     ran = character(); there = FALSE; known = "  Candidate: 3.8.1"; works = TRUE
     run = function(command, intern=FALSE) {if (intern) return(known); ran <<- c(ran, command); there <<- works}
-    setup = function(answer, terminal=TRUE) {ran <<- character(); printed(ezR:::.setup.times(function() there, function(...) answer, run, terminal))}
+    setup = function(answer, terminal=TRUE) {ran <<- character(); printed(Rez:::.setup.times(function() there, function(...) answer, run, terminal))}
     for (answer in c("", "n")) {out = setup(answer); expect_match(out, "pdf files use Times", all=FALSE); expect_match(out, "apt-get install ttf-mscorefonts-installer", all=FALSE); expect_length(ran, 0)}
     expect_match(setup("y", terminal=FALSE), "in a terminal", all=FALSE); expect_length(ran, 0)
     known = "  Candidate: (none)"; expect_match(setup("y"), "contrib", all=FALSE); expect_length(ran, 0)
@@ -178,23 +178,23 @@ test_that("plots find Times New Roman, also when no fonts were imported", {
     # not readLines, which on Windows stops at a byte 1A
     bytes = readBin(f, "raw", file.size(f)); expect_true(grepl("/BaseFont /Times", rawToChar(bytes[bytes!=0]), useBytes=TRUE))
     # a font that is registered already stays
-    was = pdfFonts()[[RMN]]; expect_silent(ezR:::.onLoad()); expect_identical(pdfFonts()[[RMN]], was)
+    was = pdfFonts()[[RMN]]; expect_silent(Rez:::.onLoad()); expect_identical(pdfFonts()[[RMN]], was)
 })
 
 test_that("ez.setup changes only its own lines in the startup file of R", {
     f = tempfile(); on.exit(unlink(f)); mine = c("# mine", "x = 1")
-    expect_true(ezR:::.setup.site(f)); block = readLines(f); expect_silent(parse(f)); expect_false(ezR:::.setup.site(f)); expect_equal(readLines(f), block)
+    expect_true(Rez:::.setup.site(f)); block = readLines(f); expect_silent(parse(f)); expect_false(Rez:::.setup.site(f)); expect_equal(readLines(f), block)
     writeLines(c(mine[1], block[1], "old line", block[length(block)], mine[2]), f)
-    expect_true(ezR:::.setup.site(f)); expect_equal(readLines(f), c(mine, block))
+    expect_true(Rez:::.setup.site(f)); expect_equal(readLines(f), c(mine, block))
 })
 
 test_that("ez.setup chooses R in RStudio and keeps its other settings", {
     d = tempfile(); on.exit(unlink(d, recursive=TRUE)); f = file.path(d,"RStudio","config.json"); read = function() jsonlite::fromJSON(f, simplifyVector=FALSE)
     was = Sys.getenv("RSTUDIO_WHICH_R", NA); Sys.unsetenv("RSTUDIO_WHICH_R"); on.exit(if (!is.na(was)) Sys.setenv(RSTUDIO_WHICH_R=was), add=TRUE)
-    expect_true(ezR:::.setup.rstudio(f, "/r/bin/R", "Darwin")); expect_equal(read()$platform$macos$rExecutablePath, "/r/bin/R"); expect_false(ezR:::.setup.rstudio(f, "/r/bin/R", "Darwin"))
+    expect_true(Rez:::.setup.rstudio(f, "/r/bin/R", "Darwin")); expect_equal(read()$platform$macos$rExecutablePath, "/r/bin/R"); expect_false(Rez:::.setup.rstudio(f, "/r/bin/R", "Darwin"))
     for (x in c("", "{}", '{"view":{"zoomLevel":1.25,"list":["a"],"none":{},"null":null},"platform":{"windows":{"rBinDir":"C:\\\\R"}}}')) {
         writeLines(x, f); if (x=="") file.create(f)
-        ezR:::.setup.rstudio(f, "C:\\uvr\\R.exe", "Windows"); w = read()$platform$windows
+        Rez:::.setup.rstudio(f, "C:\\uvr\\R.exe", "Windows"); w = read()$platform$windows
         expect_equal(w$rExecutablePath, "C:\\uvr\\R.exe"); expect_false(w$useDefault64BitR); expect_equal(w$rstudioWhichRWhenChosen, "")
     }
     expect_equal(w$rBinDir, "C:\\R"); expect_equal(read()$view, list(zoomLevel=1.25, list=list("a"), none=structure(list(), names=character()), null=NULL)[1:4])
@@ -203,7 +203,7 @@ test_that("ez.setup chooses R in RStudio and keeps its other settings", {
 
 test_that("files are opened with the right program", {
     f = tempfile(fileext=".txt"); writeLines("x", f); on.exit(unlink(f))
-    calls = record(c("ez.run",".shell.exec"), "ezR")
+    calls = record(c("ez.run",".shell.exec"), "Rez")
     ez.open(f); sedit(f); profile(); rprofile()
     cmds = vapply(calls$list, `[[`, "", 2); expect_length(cmds, 4)
     expect_match(cmds[1], basename(f), fixed=TRUE); expect_match(cmds[2], "[Ss]ubl.*"); expect_match(cmds[2], basename(f), fixed=TRUE); expect_match(cmds[4], ".Rprofile", fixed=TRUE)
@@ -216,7 +216,7 @@ test_that("ez.warn reports R's default as off", {
 })
 
 test_that("profile with a model is the function of stats", {
-    calls = record("ez.run", "ezR"); m = nls(mpg~a+b*wt, mtcars, start=list(a=40,b=-5))
+    calls = record("ez.run", "Rez"); m = nls(mpg~a+b*wt, mtcars, start=list(a=40,b=-5))
     expect_equal(profile(m, alphamax=.05), stats::profile(m, alphamax=.05)); expect_equal(profile(fitted=m), stats::profile(m)); expect_length(calls$list, 0)
 })
 
@@ -254,7 +254,7 @@ test_that("ez.cp and ez.mv with files that exist", {
     in_folder({expect_error(ez.cp("a.txt","a.txt"), "same file"); expect_equal(readLines("a.txt"), "a"); dir.create("old/a"); expect_error(ez.cp("a","old"), "exists already")})
     in_folder({writeLines("h","a/.hidden"); dir.create("a/sub"); ez.cp("a","new"); expect_equal(list.files("new",all.files=TRUE,no..=TRUE), list.files("a",all.files=TRUE,no..=TRUE))})
     # to another disk, where renaming fails
-    in_folder({ezR:::.copy("a","copy"); expect_true(file.exists("copy/f.txt")); expect_error(ezR:::.pairs("a.txt",NA,TRUE))})
+    in_folder({Rez:::.copy("a","copy"); expect_true(file.exists("copy/f.txt")); expect_error(Rez:::.pairs("a.txt",NA,TRUE))})
 })
 
 test_that("ez.rn, ez.mkdir, ez.rm and ez.exists", {
@@ -266,7 +266,7 @@ test_that("ez.rn, ez.mkdir, ez.rm and ez.exists", {
     in_folder({writeLines("1","x[1].txt"); writeLines("2","x1.txt"); ez.rm("x[1].txt"); expect_equal(ez.exists(c("x[1].txt","x1.txt","*.txt","*.zip","")), c(FALSE,TRUE,TRUE,FALSE,FALSE))
         ez.rm(c("no.txt","","a","*.txt")); expect_equal(list.files(), "old")})
     # a variable that is not set must not leave "/*"
-    expect_equal(ezR:::.expand("$EZR_NOT_SET/*"), "$EZR_NOT_SET/*"); expect_equal(ezR:::.absolute(c("/a/./b/../c/","/")), c("/a/c","/"))
+    expect_equal(Rez:::.expand("$REZ_NOT_SET/*"), "$REZ_NOT_SET/*"); expect_equal(Rez:::.absolute(c("/a/./b/../c/","/")), c("/a/c","/"))
 })
 
 test_that("links are removed and moved, not their targets", {
@@ -279,22 +279,22 @@ test_that("links are removed and moved, not their targets", {
 
 test_that("ez.ls, ez.lsd and ez.fls", {
     in_folder({
-        writeLines("", ".hid"); writeLines("", "c(1)+.csv"); full = function(...) file.path(ezR:::.absolute("."), ...)
+        writeLines("", ".hid"); writeLines("", "c(1)+.csv"); full = function(...) file.path(Rez:::.absolute("."), ...)
         expect_equal(ez.ls(), full(c("a.txt","b.txt","c(1)+.csv"))); expect_equal(ez.ls("*.txt",full=FALSE), c("a.txt","b.txt")); expect_equal(ez.ls("c(1)+.*",full=FALSE), "c(1)+.csv")
         expect_equal(ez.ls("[!a].t?t",full=FALSE), "b.txt"); expect_equal(ez.ls("*.txt","old"), full("old","a.txt")); expect_equal(ez.ls("old/*.txt"), full("old","a.txt")); expect_equal(ez.ls("old"), full("old","a.txt"))
         expect_equal(ez.ls(regex="^B|csv$",full=FALSE), "c(1)+.csv"); expect_equal(ez.ls(".*",full=FALSE), ".hid"); expect_length(ez.ls(hidden=TRUE), 4); expect_length(ez.ls("*.zip"), 0)
         expect_equal(ez.lsd(), c("a","old")); expect_equal(ez.lsd("o*",full=TRUE), full("old")); expect_equal(ez.fls("a.txt"), full(c("a.txt","old/a.txt")))
         expect_error(ez.ls("old","\\.txt$"), "regex=")
     })
-    in_folder({expect_equal(ez.sp(c("x/r.tar.gz",".bashrc","v1.2/a"))[2:3], list(file=c("r.tar",".bashrc","a"), ext=c(".gz","",""))); expect_equal(ez.pr("a/f.txt"), ezR:::.absolute("a")); expect_equal(ez.jp("a","/b/"), "a/b/")})
+    in_folder({expect_equal(ez.sp(c("x/r.tar.gz",".bashrc","v1.2/a"))[2:3], list(file=c("r.tar",".bashrc","a"), ext=c(".gz","",""))); expect_equal(ez.pr("a/f.txt"), Rez:::.absolute("a")); expect_equal(ez.jp("a","/b/"), "a/b/")})
 })
 
 test_that("ez.cf goes to the folder of the file manager", {
     in_folder({
-        dir.create("it's"); shown = ezR:::.absolute("it's"); local_mocked_bindings(.front.folder=function() shown)
+        dir.create("it's"); shown = Rez:::.absolute("it's"); local_mocked_bindings(.front.folder=function() shown)
         expect_match(printed(ez.cf()), "Start working in"); expect_equal(basename(getwd()), "it's"); shown = ""; expect_error(ez.cf(), "No folder is open")
     })
-    expect_false(grepl('"', ezR:::.xplorer2, fixed=TRUE))
+    expect_false(grepl('"', Rez:::.xplorer2, fixed=TRUE))
 })
 
 test_that("settings report and change", {

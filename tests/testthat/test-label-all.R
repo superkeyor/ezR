@@ -125,8 +125,8 @@ test_that("what the help of ez.labelvar says about other packages and base R", {
 
 test_that("every function that takes data is in one of the lists", {
     # not about the values of a data set
-    other = c("ez.flipflop","ez.strrev","show.color","ez.typeof","not","%!in%",".scatterplot.rnp")
-    ns = asNamespace("ezR"); funs = Filter(is.function, mget(getNamespaceExports("ezR"), ns))
+    other = c("ez.flipflop","ez.strrev","show.color","ez.typeof","not","%!in%",".scatterplot.line",".scatterplot.rnp",".scatterplot2.rnp",".count.pct")
+    ns = asNamespace("Rez"); funs = Filter(is.function, mget(getNamespaceExports("Rez"), ns))
     takes = names(funs)[vapply(funs, function(f) isTRUE(names(formals(args(f)))[1] %in% c("df",".data","data","x")), TRUE)]
     called = unlist(lapply(list(keep,renew,lose,same), function(calls) lapply(calls, all.names)))
     tested = c(called, other, "ez.labelvar", "ez.vi", "ez.describe", "ez.vx", "ez.scatterplots")

@@ -12,7 +12,7 @@ ez.readplist(paths, ...)
 \item{...}{passed to \code{\link[arrow]{read_parquet}}}
 }
 \value{
-a data frame with the rows of all files, joined by \code{\link[data.table]{rbindlist}}
+a data frame with the rows of all files, joined by \code{\link[dplyr]{bind_rows}}
 }
 \description{
 read several parquet files with the same columns into one data frame

@@ -50,7 +50,6 @@ ez.typeof = class
 
 #' wait for some seconds, same as \code{\link{Sys.sleep}}
 #' @param ... passed to \code{\link{Sys.sleep}}
-#' @seealso \code{\link{ez.pause}}
 #' @export
 ez.sleep = function(...) Sys.sleep(...)
 
@@ -60,7 +59,7 @@ ez.sleep = function(...) Sys.sleep(...)
 #' @param trim whether text that has only spaces is empty
 #' @param ... passed to \code{\link{sapply}}
 #' @return TRUE or FALSE for each element
-#' @note modified from is.empty of the package rapportools, where 0 is empty. If that package is loaded after ezR, its version is used: write ezR::is.empty. See https://cran.r-project.org/web/packages/rapportools/index.html
+#' @note modified from is.empty of the package rapportools, where 0 is empty. If that package is loaded after Rez, its version is used: write Rez::is.empty. See https://cran.r-project.org/web/packages/rapportools/index.html
 #' @examples
 #' is.empty(NULL)                  # TRUE
 #' is.empty(NA)                    # TRUE
@@ -120,8 +119,8 @@ is.empty = function(x, trim = TRUE, ...) {
 #' @param na.strings text that counts as missing, case sensitive
 #' @return TRUE or FALSE for each element
 #' @examples
-#' is.numericlike(c("-3", "1.36e4", "4L", "a", "N/A", NA))                      # TRUE TRUE TRUE FALSE TRUE TRUE
-#' is.numericlike(c("-3", "1.36e4", "4L", "a", "N/A", NA), na.as.true=FALSE)    # TRUE TRUE TRUE FALSE FALSE FALSE
+#' is.numericlike(c("-3", "1.36e4", "4L", "a", "N/A", NA))    # all TRUE, but not "a"
+#' is.numericlike(c("-3", "a", "N/A", NA), na.as.true=FALSE)       # TRUE FALSE FALSE FALSE
 #' @export
 is.numericlike = function(x,na.as.true=TRUE,na.strings=c('','.','NA','na','N/A','n/a','NaN','nan')){
     x = trimws(x,'both')

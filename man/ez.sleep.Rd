@@ -12,6 +12,3 @@ ez.sleep(...)
 \description{
 wait for some seconds, same as \code{\link{Sys.sleep}}
 }
-\seealso{
-\code{\link{ez.pause}}
-}

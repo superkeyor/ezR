@@ -159,7 +159,7 @@ scatter plot with regression line, r and p, for groups and covariates (lattice)
 }
 \examples{
 ez.scatterplot(iris, "Sepal.Length~Petal.Length")
-ez.scatterplot(iris, "Sepal.Length~Petal.Length+Petal.Width", model="lm")    # Petal.Width is a covariate
+ez.scatterplot(iris, "Sepal.Length~Petal.Length+Petal.Width", model="lm")    # with a covariate
 ez.scatterplot(iris, "Sepal.Length~Petal.Length||Species", model="lm")
 ez.scatterplot(iris, "Sepal.Length~Petal.Length|||Species", model="lm")
 }

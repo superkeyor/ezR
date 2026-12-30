@@ -29,7 +29,7 @@ ez.vx(
 
 \item{incomparables}{passed to \code{\link{ez.duplicated}}}
 
-\item{debug}{TRUE/FALSE, whether to open the temporary file. NULL=getOption('debug') (see \code{\link{ez.debug}}), if this is not set, only in an interactive session.
+\item{debug}{TRUE/FALSE, whether to open the temporary file. NULL=getOption('debug'), if this is not set, only in an interactive session.
 Ignored with path}
 
 \item{overview}{TRUE=all three sheets, FALSE=only the data}

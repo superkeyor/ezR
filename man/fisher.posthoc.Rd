@@ -30,13 +30,13 @@ fisher.posthoc(
 
 \item{method}{how p is corrected for the number of pairs, see \code{\link{p.adjust.methods}}}
 
-\item{correct}{correction for the G-test, passed to \code{DescTools::GTest}}
+\item{correct}{correction for the G-test: "none", "williams", or "yates" (only for two rows and two columns)}
 
 \item{cramer}{whether to add the effect size Cramer's V}
 
 \item{digits}{number of significant digits in the result}
 
-\item{...}{passed to all of the tests: \code{\link[stats]{fisher.test}}, \code{DescTools::GTest}, \code{\link[stats]{chisq.test}}}
+\item{...}{passed to both \code{\link[stats]{fisher.test}} and \code{\link[stats]{chisq.test}}}
 }
 \value{
 a data frame with a row for each pair: p, and p.adj, the corrected p, of each test
@@ -52,7 +52,7 @@ fisher.posthoc(counts)                                                    # pair
 fisher.posthoc(counts, compare="column", gtest=FALSE, cramer=TRUE)        # pairs of smoking groups
 }
 \references{
-\url{http://rcompanion.org/handbook/H_04.html}
+\url{https://rcompanion.org/handbook/H_04.html}
 }
 \seealso{
 \code{\link{ez.fishers}}, which does this by itself

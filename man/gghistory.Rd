@@ -2,18 +2,18 @@
 % Please edit documentation in R/plot.R
 \name{gghistory}
 \alias{gghistory}
-\title{show the ggplot2 or lattice code of a plot of ezR, to copy and adapt it, and draw the plot}
+\title{show the ggplot2 or lattice code of a plot of Rez, to copy and adapt it, and draw the plot}
 \usage{
 gghistory(pp)
 }
 \arguments{
-\item{pp}{a plot made by ezR}
+\item{pp}{a plot made by Rez}
 }
 \value{
 the code as text, invisibly. The same as pp$gghistory
 }
 \description{
-show the ggplot2 or lattice code of a plot of ezR, to copy and adapt it, and draw the plot
+show the ggplot2 or lattice code of a plot of Rez, to copy and adapt it, and draw the plot
 }
 \examples{
 \dontrun{

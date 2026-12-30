@@ -22,8 +22,8 @@ a vector of colors. Without name, the names of the palettes
 colors of a palette, or a picture of all palettes
 }
 \details{
-Palettes: Zhu (default in the plots of ezR), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
-Paired, Dark2, Accent), and those of \href{http://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes} (Royal1, Zissou1, etc).
+Palettes: Zhu (default in the plots of Rez), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
+Paired, Dark2, Accent), and those of \href{https://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes} (Royal1, Zissou1, etc).
 }
 \examples{
 ez.palette("Zhu", 3)
@@ -34,7 +34,7 @@ ez.palette('ggplot2', nn=10)
 image(volcano, col=ez.palette("Zissou1", 21, type="continuous"))
 image(volcano, col=ez.palette('matlab1', nn=100))
 
-# in a plot of ezR
+# in a plot of Rez
 ez.barplot(iris, "Sepal.Length~Species", colors=ez.palette("GrandBudapest1"))
 # in a plot of ggplot2: + scale_color_manual(values=ez.palette("GrandBudapest1", 3))
 }

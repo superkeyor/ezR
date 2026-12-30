@@ -34,7 +34,7 @@ ez.ls("*.csv")                   # in the current folder
 ez.ls("*.csv", "~/Downloads")    # in another folder, the same as ez.ls("~/Downloads/*.csv")
 ez.ls("~/Downloads")             # all files in it
 ez.ls(regex="^Class_.*xlsx$")    # names that match a regular expression
-ez.ls("~/Downloads", regex="csv$")   # in another folder, the same as ez.ls(regex="csv$", folder="~/Downloads")
+ez.ls("~/Downloads", regex="csv$")   # in another folder
 }
 }
 \seealso{

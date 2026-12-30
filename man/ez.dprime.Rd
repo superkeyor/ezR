@@ -57,5 +57,5 @@ indices <- ez.dprime(hit=df$hit,
     adjusted=FALSE)
 }
 \author{
-Jerry modified from \href{https://dominiquemakowski.github.io/}{Dominique Makowski}. See Pallier (2002) for the algorithms, Stanislaw & Todorov (1999) for a good tutorial.
+Jerry modified from \href{https://dominiquemakowski.com/}{Dominique Makowski}. See Pallier (2002) for the algorithms, Stanislaw & Todorov (1999) for a good tutorial.
 }

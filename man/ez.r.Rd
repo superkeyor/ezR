@@ -13,7 +13,7 @@ ez.r(x, col = NULL, cor.method = "pearson", print2scr = TRUE)
 
 \item{cor.method}{"pearson" or "spearman"}
 
-\item{print2scr}{print the message about NAs in the result}
+\item{print2scr}{print the message and the table about NAs in the result}
 }
 \value{
 a matrix of r values
@@ -24,7 +24,7 @@ correlation matrix (r values only)
 \details{
 Uses \code{\link[Hmisc]{rcorr}}, which leaves out missing values for each pair of columns (pairwise deletion).
 \cr r is NA for a pair with fewer than 2 values, or if a column hardly varies. A message then tells how many,
-and the variable CorrNACounts in the workspace has the number for each column.
+with a table of the number for each column.
 \cr Factors and text are used by their values, or by the order of their levels.
 }
 \examples{

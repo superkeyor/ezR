@@ -34,7 +34,7 @@ multiplot(
 nothing (NULL)
 }
 \description{
-For plots of ggplot2 and lattice, so for all plots that ezR functions return, but not for plots of plot() (see \code{\link{ez.subplot}}).
+For plots of ggplot2 and lattice, so for all plots that Rez functions return, but not for plots of plot() (see \code{\link{ez.subplot}}).
 ggmultiplot is the same function.
 }
 \examples{

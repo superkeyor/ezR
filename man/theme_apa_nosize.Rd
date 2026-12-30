@@ -13,7 +13,7 @@ theme_apa_nosize(plot.box = FALSE)
 APA style for ggplot2 as \code{\link{theme_apa}}, but without a change of the font sizes
 }
 \note{
-Before \code{\link{ez.setup}} imported the fonts of the computer, a pdf file has Times, which looks almost the same
+Before the fonts of the computer are imported (\code{\link[extrafont]{font_import}}), a pdf file has Times, which looks almost the same
 }
 \examples{
 library(ggplot2)
@@ -24,5 +24,5 @@ p + theme_apa_nosize()
 \code{\link{theme_apa}}, \code{\link[ggplot2]{theme}}
 }
 \author{
-Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
+Jerry, after theme_apa of \href{https://github.com/trinker/plotflow}{trinker/plotflow}
 }

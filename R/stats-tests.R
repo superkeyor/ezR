@@ -379,7 +379,9 @@ ez.lms = function(df,y,x=NULL,covar=NULL,by=NULL,report=TRUE,model=c('lm', 'lmro
             stdbeta = sm$coefficients[2,1]
             if (model=='rlm') {
                 # https://stats.stackexchange.com/a/205615/100493
-                p = sfsmisc::f.robftest(m,var=2)$p.value  # var Either their names or their indices
+                # robust F test (Wald) of the predictor
+                robust = summary(m, method="XtWX")
+                p = pf(coef(m)[[2]]^2/(robust$cov.unscaled[2,2]*robust$stddev^2), 1, robust$df[2], lower.tail=FALSE)
                 dof = sm$df[2]
             } else {
                 p = sm$coefficients[2,4]
@@ -559,6 +561,19 @@ ez.fishers = function(df,y,x=NULL,report=TRUE,view=FALSE,plot=FALSE,pmethods=c('
         each=function(result) ez.dropna(result,'p',print2scr=FALSE))
 }
 
+# p of the G-test (likelihood ratio) of independence for a table of counts
+.gtest.p = function(d, correct='none') {
+    n = sum(d); expected = outer(rowSums(d), colSums(d))/n; df = prod(dim(d)-1)
+    if (correct=='yates') {
+        if (any(dim(d)!=2)) stop("Yates' correction needs two rows and two columns")
+        # each count half a count closer to the expected one
+        d = d - .5*sign(det(d))*matrix(c(1,-1,-1,1),2)
+    }
+    G = 2*sum(ifelse(d==0, 0, d*log(d/expected)))
+    if (correct=='williams') G = G/(1 + (n*sum(1/rowSums(d))-1)*(n*sum(1/colSums(d))-1)/(6*n*df))
+    pchisq(G, df, lower.tail=FALSE)
+}
+
 #' posthoc tests for a table of counts: compare each pair of rows or columns
 #' @description Fisher's exact test, G-test and chi-square test for each pair, with corrected p values, for a table in which
 #' at least one variable has more than two levels.
@@ -568,10 +583,10 @@ ez.fishers = function(df,y,x=NULL,report=TRUE,view=FALSE,plot=FALSE,pmethods=c('
 #' @param gtest whether to do the G-test
 #' @param chisq whether to do the chi-square test
 #' @param method how p is corrected for the number of pairs, see \code{\link{p.adjust.methods}}
-#' @param correct correction for the G-test, passed to \code{DescTools::GTest}
+#' @param correct correction for the G-test: "none", "williams", or "yates" (only for two rows and two columns)
 #' @param cramer whether to add the effect size Cramer's V
 #' @param digits number of significant digits in the result
-#' @param ... passed to all of the tests: \code{\link[stats]{fisher.test}}, \code{DescTools::GTest}, \code{\link[stats]{chisq.test}}
+#' @param ... passed to both \code{\link[stats]{fisher.test}} and \code{\link[stats]{chisq.test}}
 #' @return a data frame with a row for each pair: p, and p.adj, the corrected p, of each test
 #' @examples
 #' counts = table(MASS::survey$Exer, MASS::survey$Smoke)
@@ -579,7 +594,7 @@ ez.fishers = function(df,y,x=NULL,report=TRUE,view=FALSE,plot=FALSE,pmethods=c('
 #' fisher.posthoc(counts)                                                    # pairs of exercise groups
 #' fisher.posthoc(counts, compare="column", gtest=FALSE, cramer=TRUE)        # pairs of smoking groups
 #' @seealso \code{\link{ez.fishers}}, which does this by itself
-#' @references \url{http://rcompanion.org/handbook/H_04.html}
+#' @references \url{https://rcompanion.org/handbook/H_04.html}
 #' @author Salvatore Mangiafico, \email{mangiafico@@njaes.rutgers.edu} (pairwiseNominalIndependence in the package rcompanion)
 #' @concept Chi-square G-test Fisher contingency table nominal
 #' @export
@@ -587,6 +602,7 @@ fisher.posthoc = function(x, compare="row",
              fisher=TRUE, gtest=TRUE, chisq=TRUE,
              method="fdr", correct="none", cramer=FALSE, digits=3, ...)
 {
+    .choice(correct, c('none','williams','yates'))
     x = as.matrix(x)
     if (compare %in% c("column","col")) x = t(x)
     pairs = utils::combn(nrow(x), 2, simplify=FALSE)
@@ -594,7 +610,7 @@ fisher.posthoc = function(x, compare="row",
     each = function(f) sapply(pairs, function(pair) signif(f(unname(x[pair,])), digits=digits))
     tests = list(
         Fisher = if (fisher) function(d) fisher.test(d, ...)$p.value,
-        Gtest = if (gtest) function(d) DescTools::GTest(d, correct=correct, ...)$p.value,
+        Gtest = if (gtest) function(d) .gtest.p(d, correct),
         Chisq = if (chisq) function(d) suppressWarnings(chisq.test(d, ...))$p.value)
 
     Z = data.frame(Comparison=sapply(pairs, function(pair) paste(rownames(x)[pair], collapse=" : ")), stringsAsFactors=FALSE)
@@ -603,6 +619,6 @@ fisher.posthoc = function(x, compare="row",
         Z[[paste0("p.",name)]] = p
         Z[[paste0("p.adj.",name)]] = signif(p.adjust(p, method=method), digits=digits)
     }
-    if (cramer) Z$Cramer.V = each(DescTools::CramerV)
+    if (cramer) Z$Cramer.V = each(function(d) sqrt(suppressWarnings(chisq.test(d, correct=FALSE)$statistic)[[1]] / (sum(d)*(min(dim(d))-1))))
     return(Z)
 }

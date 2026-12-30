@@ -246,6 +246,5 @@ ez.print = function(x, path = '', append = TRUE, sep='', fill = FALSE, labels = 
 #' @seealso \code{\link{ez.print}}
 #' @export
 ez.pprint = function(text,color='green') {
-    paint = getExportedValue("crayon", color)
-    cat(paint(paste0(text, "\n")), sep="")
+    cat(crayon::style(paste0(text, "\n"), color), sep="")
 }

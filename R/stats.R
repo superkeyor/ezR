@@ -148,12 +148,12 @@ ez.sd = function(...) stats::sd(...)
 #' correlation matrix (r values only)
 #' @details Uses \code{\link[Hmisc]{rcorr}}, which leaves out missing values for each pair of columns (pairwise deletion).
 #' \cr r is NA for a pair with fewer than 2 values, or if a column hardly varies. A message then tells how many,
-#' and the variable CorrNACounts in the workspace has the number for each column.
+#' with a table of the number for each column.
 #' \cr Factors and text are used by their values, or by the order of their levels.
 #' @param x a data frame or matrix
 #' @param col the columns if x is a data frame, evaluated by \code{\link{ez.colsel}}. NULL=all columns
 #' @param cor.method "pearson" or "spearman"
-#' @param print2scr print the message about NAs in the result
+#' @param print2scr print the message and the table about NAs in the result
 #' @return a matrix of r values
 #' @examples
 #' ez.r(mtcars, c("mpg","wt","hp"))
@@ -179,12 +179,10 @@ ez.r = function(x,col=NULL,cor.method="pearson",print2scr=TRUE) {
     # rcorr uses pairwise deletion; however, you may still get warnings/errors/NAs for calcuating r, p
     # because too few samples, or too small variance (close to 0) after deletion
     result = Hmisc::rcorr(.cor.matrix(x),type=cor.method)$r
-    CorrNACounts = data.frame(result) %>% ez.count(value=NA,dim=1) %>% tibble::rownames_to_column(var='variable') %>% dplyr::arrange(dplyr::desc(count))
-    NAs = sum(CorrNACounts$count)
-
-    if (NAs > 0) {
-        if (print2scr) {ez.pprint(sprintf('Attention: %s NAs contained in the correlation matrix (see CorrNACounts in workspace).', NAs), color='red')}
-        assign("CorrNACounts", CorrNACounts, envir = .GlobalEnv)
+    counts = sort(rowSums(is.na(result)), decreasing=TRUE)
+    if (print2scr && sum(counts)>0) {
+        ez.pprint(sprintf('Attention: %s NAs contained in the correlation matrix. NAs of each column:', sum(counts)), color='red')
+        print(data.frame(variable=names(counts), count=counts)[counts>0,], row.names=FALSE)
     }
     return(result)
 }
@@ -431,7 +429,7 @@ dprime = function(hit, fa, miss, cr, adjusted=TRUE) {
 #'     miss=df$miss,
 #'     cr=df$cr,
 #'     adjusted=FALSE)
-#' @author Jerry modified from \href{https://dominiquemakowski.github.io/}{Dominique Makowski}. See Pallier (2002) for the algorithms, Stanislaw & Todorov (1999) for a good tutorial.
+#' @author Jerry modified from \href{https://dominiquemakowski.com/}{Dominique Makowski}. See Pallier (2002) for the algorithms, Stanislaw & Todorov (1999) for a good tutorial.
 #' @export
 ez.dprime = function(hit, fa, miss, cr, adjusted=TRUE){
     if (length(hit)>1){
@@ -581,12 +579,12 @@ ez.citen = function(path,out.file=NULL,index=NULL){
 #' \cr *** p < .001, ** p < .01, * p < .05
 #' @param df a data frame
 #' @param path Excel file to save the table in. NULL=do not save
-#' @return a data frame, invisibly: the correlations below the diagonal, and mean (SD) in the last column
+#' @return a data frame, invisibly if it is saved: the correlations below the diagonal, and mean (SD) in the last column
 #' @examples
-#' print(ez.corrmatrix(mtcars[1:4], path=NULL))
+#' ez.corrmatrix(mtcars[1:4])
 #' @seealso \code{\link{ez.r}}, \code{\link{ez.corrmap}}
 #' @export
-ez.corrmatrix = function(df,path='CorrMatrix.xlsx'){
+ez.corrmatrix = function(df,path=NULL){
     # https://stackoverflow.com/a/56902023/2292993
     corstarsl = function(d){
         x = .cor.matrix(d)
@@ -621,7 +619,8 @@ ez.corrmatrix = function(df,path='CorrMatrix.xlsx'){
         return(ez.sprintf("{m} ({s})"))
     }
     out['Mean (SD)'] = apply(.cor.matrix(df),2,meansd)
-    if (!is.null(path)) ez.savex(out,path,row.names=TRUE)
+    if (is.null(path)) return(out)
+    ez.savex(out,path,row.names=TRUE)
     return(invisible(out))
 }
 

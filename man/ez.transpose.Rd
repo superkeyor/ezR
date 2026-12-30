@@ -2,18 +2,27 @@
 % Please edit documentation in R/frame.R
 \name{ez.transpose}
 \alias{ez.transpose}
-\title{swap the rows and columns of a data frame, same as \code{\link[data.table]{transpose}}}
+\title{swap the rows and columns of a data frame}
 \usage{
-ez.transpose(x, ...)
+ez.transpose(x, keep.names = NULL, make.names = NULL)
 }
 \arguments{
-\item{x}{a data frame or a list}
+\item{x}{a data frame, or a list of vectors, where shorter ones are filled with NA}
 
-\item{...}{passed to \code{\link[data.table]{transpose}}, eg, keep.names="name" to keep the column names as a column}
+\item{keep.names}{name of a new first column with the old column names. NULL=leave them out}
+
+\item{make.names}{name or number of the column that has the new column names. NULL=V1, V2, V3 etc}
+}
+\value{
+a data frame, or for a list a list
 }
 \description{
-swap the rows and columns of a data frame, same as \code{\link[data.table]{transpose}}
+swap the rows and columns of a data frame
+}
+\details{
+If the columns are of different types, all become text, as in a matrix.
 }
 \examples{
 ez.transpose(data.frame(a=1:2, b=3:4), keep.names="name")
+ez.transpose(data.frame(item=c("x","y"), a=1:2, b=3:4), make.names="item")
 }

@@ -117,7 +117,7 @@ ez.warn = function(on=NULL,print2scr=TRUE) {
 #' \cr 'default': standard CRAN, https://cloud.r-project.org
 #' \cr 'latest': https://packagemanager.posit.co/cran/latest
 #' \cr a date like '2024-01-15': CRAN as it was on this day, https://packagemanager.posit.co/cran/2024-01-15
-#' \cr 'pinned': the date with which this version of ezR was tested
+#' \cr 'pinned': the date with which this version of Rez was tested
 #' @return nothing
 #' @examples
 #' ez.repo()
@@ -132,7 +132,7 @@ ez.repo = function(repo=NULL){
         return(invisible(NULL))
     }
 
-    if (repo=='pinned') repo = utils::packageDescription('ezR')[['Config/ezR/cran-snapshot']]
+    if (repo=='pinned') repo = utils::packageDescription('Rez')[['Config/Rez/cran-snapshot']]
     if (repo=='default') {
         options(repos = c(CRAN = 'https://cloud.r-project.org'))
     } else {
@@ -342,7 +342,7 @@ ez.esp = function(code,env = parent.frame()){
 
 # runs publish.sh, an error if it fails
 .publish = function(script) {
-    if (system(paste('bash', script))!=0) stop('ezR was not published or not installed, see above. R is not restarted', call.=FALSE)
+    if (system(paste('bash', script))!=0) stop('Rez was not published or not installed, see above. R is not restarted', call.=FALSE)
 }
 
 # restarts R in RStudio, which keeps the variables and the attached packages
@@ -354,11 +354,11 @@ ez.esp = function(code,env = parent.frame()){
     else cat('Please restart R to make the change take effect!\n')
 }
 
-#' update ezR to its newest version
-#' @details What it does depends on how ezR is installed:
-#' \cr on the computer of the developer (macOS with the source in ~/Dropbox/Apps/RStudio/ezR): publishes the source with publish.sh,
+#' update Rez to its newest version
+#' @details What it does depends on how Rez is installed:
+#' \cr on the computer of the developer (macOS with the source in ~/Dropbox/Apps/RStudio/Rez): publishes the source with publish.sh,
 #' which runs all tests, commits and pushes it. If that works, R is restarted in RStudio, which keeps the variables and the attached packages
-#' \cr in a library of uvr (eg, ~/uvr/rho): runs the installer of ezR, which also updates R and the packages. On Windows it prints the command to run
+#' \cr in a library of uvr (eg, ~/uvr/rho): runs the installer of Rez, which also updates R and the packages. On Windows it prints the command to run
 #' \cr otherwise: installs it from GitHub
 #' \cr In the last two cases, restart R afterwards.
 #' @param force skip the first way, and install from GitHub even if nothing is new
@@ -366,18 +366,18 @@ ez.esp = function(code,env = parent.frame()){
 #' @export
 ez.updateself = function(force=FALSE) {
     # file.exists works for folder as well
-    if (ez.getos()=='Darwin' & file.exists('~/Dropbox/Apps/RStudio/ezR') & !force) {
-        # system('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/ezR')
+    if (ez.getos()=='Darwin' & file.exists('~/Dropbox/Apps/RStudio/Rez') & !force) {
+        # system('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/Rez')
         # system('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/bzR')
         # system('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/mzR')
-        .publish('~/Dropbox/Apps/RStudio/ezR/publish.sh')
+        .publish('~/Dropbox/Apps/RStudio/Rez/publish.sh')
         # system('bash ~/Dropbox/Apps/RStudio/bzR/publish.sh')
         # system('bash ~/Dropbox/Apps/RStudio/mzR/publish.sh')
-        try(fzR::fz.reload(),silent=TRUE)
+        try(do.call(getExportedValue('fzR','fz.reload'),list()),silent=TRUE)
         .restart.r()
     } else if (!is.null(.uvr.project())) {
         # uvr records what is installed, so it has to do it; on Windows, packages in use cannot be replaced
-        script = system.file(if (ez.getos()=='Windows') 'install.ps1' else 'install.sh', package='ezR')
+        script = system.file(if (ez.getos()=='Windows') 'install.ps1' else 'install.sh', package='Rez')
         if (ez.getos()=='Windows') {
             cat('Quit R and run in a terminal:\n')
             cat(sprintf('powershell -ExecutionPolicy Bypass -File "%s" -Upgrade\n', script))
@@ -386,12 +386,12 @@ ez.updateself = function(force=FALSE) {
             cat('Please restart RStudio to make the change take effect!\n')
         }
     } else {
-        detach('package:ezR',unload=TRUE)
-        ez.github('superkeyor/ezR',force=force,upgrade='never')
-        # library(ezR)  # not working, has to restart
+        detach('package:Rez',unload=TRUE)
+        ez.github('superkeyor/Rez',force=force,upgrade='never')
+        # library(Rez)  # not working, has to restart
         # ez.github('superkeyor/bzR',force=force)
         # ez.github('superkeyor/mzR',force=force)
-        try(fzR::fz.reload(),silent=TRUE)
+        try(do.call(getExportedValue('fzR','fz.reload'),list()),silent=TRUE)
         cat('Please restart RStudio to make the change take effect!\n')
     }
 
@@ -400,18 +400,18 @@ ez.updateself = function(force=FALSE) {
     # tryCatch({
     #     # seems that some errors thrown by system() cannot be caught in this way
     #     # https://stackoverflow.com/questions/25991973/suppress-system-error-with-trycatch-in-r
-    #     system2('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/ezR', stdout=TRUE, stderr=TRUE)
+    #     system2('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/Rez', stdout=TRUE, stderr=TRUE)
     #     system2('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/bzR', stdout=TRUE, stderr=TRUE)
     #     system2('R --vanilla CMD INSTALL --no-multiarch --with-keep.source ~/Dropbox/Apps/RStudio/mzR', stdout=TRUE, stderr=TRUE)
     #     cat('Please restart RStudio to make the change take effect!\n')
     #     system2('killall RStudio; open -a RStudio', stdout=TRUE, stderr=TRUE)
     # }, warning = function(w) {
-    #     ez.github('superkeyor/ezR')
+    #     ez.github('superkeyor/Rez')
     #     ez.github('superkeyor/bzR')
     #     ez.github('superkeyor/mzR')
     #     cat('Please restart RStudio to make the change take effect!\n')
     # }, error = function(e) {
-    #     ez.github('superkeyor/ezR')
+    #     ez.github('superkeyor/Rez')
     #     ez.github('superkeyor/bzR')
     #     ez.github('superkeyor/mzR')
     #     cat('Please restart RStudio to make the change take effect!\n')
@@ -562,9 +562,10 @@ ez.install = function(package, ..., dependencies=TRUE, repo=NULL){
 #' }
 #' @export
 ez.require = function(package, ..., lib.loc=NULL, repo=NULL){
+    options = list(..., lib.loc=lib.loc, character.only=TRUE)
     missing.pkgs = package[!vapply(package, function(p) nzchar(system.file(package=p, lib.loc=lib.loc)), logical(1))]
     if (length(missing.pkgs)) ez.install(missing.pkgs, repo=repo)
-    res = vapply(package, function(p) require(p, lib.loc=lib.loc, character.only=TRUE, ...), logical(1))
+    res = vapply(package, function(p) do.call(require, c(list(p),options)), logical(1))
     invisible(res)
 }
 
@@ -684,14 +685,6 @@ ez.session = function(...) sessionInfo(...)
 #' @export
 ez.path = function(...) search(...)
 
-#' run a command in the shell, wrapper of \code{\link{system}}
-#' @param cmd the command, one text
-#' @param ... passed to \code{\link{system}}, eg, intern=TRUE to return what it prints
-#' @examples
-#' ez.run("echo hello")
-#' @export
-ez.run = function(cmd, ...) system(cmd, ...)
-
 # the Bark key: the environment variable BARK_KEY, else what the command in the option ez.bark.command prints
 .bark.key = function() {
     key = Sys.getenv("BARK_KEY")
@@ -774,17 +767,6 @@ ez.notify = function(title, body=NULL) {
     if (!is.null(problem)) warning("notification not sent: ", problem, call.=FALSE)
     else if (ask) .save.bark.key(key)
     invisible(is.null(problem))
-}
-
-#' name of the operating system
-#' @return 'Darwin' (macOS), 'Linux' or 'Windows'
-#' @examples
-#' if (ez.getos()=='Darwin') cat('this is a Mac')
-#' @export
-ez.getos = function(){
-    # https://stackoverflow.com/a/40212214/2292993
-    # consistent with python: Darwin, Linux, Windows
-    Sys.info()[['sysname']]
 }
 
 #' wait until the user presses Enter

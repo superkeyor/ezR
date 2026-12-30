@@ -2,7 +2,7 @@
 
 # The plot functions are written as normal ggplot2/lattice code inside .plot({...}), which draws the plot and keeps the
 # same code in pp$gghistory for the user to copy. In that code
-#   !!value   puts in a value or a piece of code (an option of the user), as the code itself only sees df and ezR
+#   !!value   puts in a value or a piece of code (an option of the user), as the code itself only sees df and Rez
 #   NULL      leaves out: an argument, a layer or a line that is NULL is not used and not recorded
 # The last line is the plot. name: how the caller named the data, from substitute(df)
 .plot = function(name, df, code) {
@@ -88,7 +88,12 @@
 # p value as shown in plots, with 3 digits where 2 would hide on which side of .05 it is
 .p.text = function(p) if (is.na(p)) 'NA' else sprintf(if (p<.001) '%.2e' else if (p<.01 || (p>=.045 && p<.055)) '%.3f' else '%.2f', p)
 
-# counts of each combination of vars, with percentage within the groups and the positions/texts of their labels
+#' counts of each combination of vars, with percentage within the groups and the positions/texts of their labels, for the recorded code of plots
+#' @param df a data frame
+#' @param vars names of the columns to count
+#' @param within names of the columns in which the percentages add up to 100
+#' @keywords internal
+#' @export
 .count.pct = function(df, vars, within=NULL) {
     df %>% dplyr::count(!!!rlang::syms(vars)) %>% dplyr::group_by(!!!rlang::syms(within)) %>%
         dplyr::mutate(pct=n/sum(n),pct.pos=cumsum(n)-0.5*n,n.pos=cumsum(pct)-0.5*pct,

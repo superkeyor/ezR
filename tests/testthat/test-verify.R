@@ -1,4 +1,4 @@
-# Statistical results against calculations that do not use ezR, on random data with unequal groups and missing values
+# Statistical results against calculations that do not use Rez, on random data with unequal groups and missing values
 quiet = function(code) {capture.output(r <- suppressMessages(code)); r}
 random_data = function(seed) {
     set.seed(seed); n = 70
@@ -30,9 +30,9 @@ test_that("the p value in a scatter plot counts the covariates", {
     d = random_data(4); r = quiet(ez.lms(d,"y","x",covar=c("age","site"),model="lm")); z = quiet(ez.zresidize(ez.dropna(d,c("x","y","age","site")),"x",c("age","site")))
     for (type in c("spartial","partial")) {
         e = if (type=="partial") quiet(ez.zresidize(z,"y",c("age","site"))) else z
-        expect_match(ezR:::.scatterplot.rnp(e,"y","x","lm",type,lost=4), ezR:::.p.text(r[[paste0("p.",type)]]), fixed=TRUE)
+        expect_match(Rez:::.scatterplot.rnp(e,"y","x","lm",type,lost=4), Rez:::.p.text(r[[paste0("p.",type)]]), fixed=TRUE)
     }
-    expect_match(ezR:::.scatterplot2.rnp(z,"y","x",lost=4), sub("^0","",ezR:::.p.text(r$p.spartial)), fixed=TRUE)
+    expect_match(Rez:::.scatterplot2.rnp(z,"y","x",lost=4), sub("^0","",Rez:::.p.text(r$p.spartial)), fixed=TRUE)
     expect_match(ez.scatterplot(d,"y~x+age+site",print2scr=FALSE)$gghistory, "lost = 4", fixed=TRUE); expect_match(ez.scatterplot2(d,"y~x+age+site")$gghistory, "lost = 4", fixed=TRUE)
     expect_no_error(drawn(ez.scatterplot(d,"y~x+age||g",print2scr=FALSE))); p = ez.scatterplot(d,"y~x+age|||g",print2scr=FALSE); expect_no_error(drawn(p))
     e = na.omit(d[c("y","x","age","g")]); e = e[e$g=="b",]; expect_equal(sort(p$panel.args[[2]]$x), sort(as.vector(resid(lm(x~age,e)))), tolerance=1e-8)
@@ -132,12 +132,12 @@ test_that("ez.boxcox with zeros or negative values: Yeo-Johnson by its formula, 
     yj = function(y, l) ifelse(y>=0, if (abs(l)<1e-9) log(pmax(y,0)+1) else ((pmax(y,0)+1)^l-1)/l, if (abs(l-2)<1e-9) -log(1-pmin(y,0)) else -((1-pmin(y,0))^(2-l)-1)/(2-l))
     loglik = function(l, y) {z = yj(y,l); -length(y)/2*log(mean((z-mean(z))^2))+(l-1)*sum(sign(y)*log(abs(y)+1))}
     set.seed(5); for (y in list(c(0,0,0,rexp(60)), rt(60,4)*3+1, rexp(60)*5-1, rpois(60,2), rnorm(60))) {
-        b = ezR:::.boxcox(y); best = optimize(loglik, c(-10,10), y=y, maximum=TRUE, tol=1e-8); p = function(l) pchisq(2*(best$objective-loglik(l,y)),1,lower.tail=FALSE)
+        b = Rez:::.boxcox(y); best = optimize(loglik, c(-10,10), y=y, maximum=TRUE, tol=1e-8); p = function(l) pchisq(2*(best$objective-loglik(l,y)),1,lower.tail=FALSE)
         expect_equal(b$lambda.raw, best$maximum, tolerance=1e-3); expect_equal(b$p.lambda, p(b$lambda), tolerance=1e-3); expect_equal(b$needed, p(1)<.05); expect_equal(as.vector(b$power(b$lambda)), yj(y,b$lambda))
     }
     expect_equal(as.vector(b$power(1)), y)
     # it was 96% with bcnPower
-    expect_lt(mean(replicate(100, ezR:::.boxcox(rnorm(50))$needed)), .15)
+    expect_lt(mean(replicate(100, Rez:::.boxcox(rnorm(50))$needed)), .15)
     y = c(-2,0,3,NA,50,1,2,8); expect_match(printed(r <- ez.boxcox(y,plot=FALSE,method="modified.tukey")), "Yeo-Johnson transformations", all=FALSE); expect_equal(order(r), order(y)); expect_equal(is.na(r), is.na(y), ignore_attr=TRUE)
 })
 
@@ -207,7 +207,7 @@ test_that("means and standard errors in plots", {
     for (f in list(ez.barplot,ez.lineplot)) {e = ggplot2::layer_data(f(cars2(),"mpg~cyl|am,vs"),1); expect_false(any(is.na(e$fill)&is.na(e$colour))); expect_gt(length(unique(paste(e$fill,e$colour))), 3)}
     # ancova with numbers as groups has adjusted means of the groups, not a regression line
     d$num = as.numeric(d$g); a = suppressMessages(ez.barplot(d,"y~num+age",print2scr=FALSE)); b = suppressMessages(ez.barplot(d,"y~g+age",print2scr=FALSE)); expect_equal(a$data$avgAverage, b$data$avgAverage); expect_equal(a$data$se, b$data$se)
-    n = ezR:::.count.pct(cars2(),c("cyl","am"),"cyl"); t = prop.table(table(mtcars$cyl,mtcars$am),1); expect_equal(n$pct, as.vector(t(t))[as.vector(t(t))>0])
+    n = Rez:::.count.pct(cars2(),c("cyl","am"),"cyl"); t = prop.table(table(mtcars$cyl,mtcars$am),1); expect_equal(n$pct, as.vector(t(t))[as.vector(t(t))>0])
 })
 
 test_that("codes and labels stay together", {
@@ -270,4 +270,23 @@ test_that("numbers stored as a factor or text keep their values", {
     }
     # words still count from 0, eg, the share of yes
     expect_match(ez.corrmatrix(data.frame(a=likert,b=rep(c("no","yes"),6)),path=NULL)["b","Mean (SD)"], "0.50", fixed=TRUE)
+})
+
+test_that("formulas in place of other packages: G-test, correlations of two sets, robust F test, colors of matlab", {
+    # the G-test is the likelihood ratio test of a loglinear model without interaction
+    t = matrix(c(12,5,3,9,7,14),2); d = as.data.frame(as.table(t)); m = suppressWarnings(glm(Freq~Var1+Var2,poisson,d)); expect_equal(Rez:::.gtest.p(t), pchisq(deviance(m),2,lower.tail=FALSE))
+    # Sokal & Rohlf: q of Williams for 2 x 2, and half a count closer to the expected ones
+    t = matrix(c(12,5,3,9),2); G = qchisq(Rez:::.gtest.p(t),1,lower.tail=FALSE); n = sum(t); q = 1+(n*sum(1/rowSums(t))-1)*(n*sum(1/colSums(t))-1)/(6*n)
+    expect_equal(qchisq(Rez:::.gtest.p(t,"williams"),1,lower.tail=FALSE), G/q); expect_equal(Rez:::.gtest.p(t,"yates"), Rez:::.gtest.p(t+matrix(c(-.5,.5,.5,-.5),2)))
+    expect_error(Rez:::.gtest.p(matrix(1:6,2),"yates"), "two rows"); expect_error(fisher.posthoc(t,correct=1), '"williams"')
+    d = airquality; for (cm in c("pearson","spearman")) {
+        r = on_device(suppressWarnings(ez.corrmap(d,c("Ozone","Wind"),c("Solar.R","Temp"),cor.method=cm,sig.level=1)))
+        one = if (cm=="pearson") cor.test(d$Ozone,d$Solar.R) else {ok = complete.cases(d$Ozone,d$Solar.R); cor.test(rank(d$Ozone[ok]),rank(d$Solar.R[ok]))}
+        expect_equal(c(r$r["Ozone","Solar.R"],r$p["Ozone","Solar.R"]), c(one$estimate[[1]],one$p.value))
+    }
+    z = as.data.frame(scale(mtcars[c("mpg","wt")])); m = suppressWarnings(MASS::rlm(mpg~wt,z,maxit=500)); s = summary(m, method="XtWX")$coefficients["wt","t value"]
+    expect_equal(quiet(ez.lms(mtcars,"mpg","wt",model="rlm",report=FALSE))$p, pf(s^2,1,30,lower.tail=FALSE))
+    # from colorRamps 2.3.4
+    expect_equal(ez.palette("matlab1",nn=5), c("#0000FF", "#0080FF", "#FFFFFF", "#FF8000", "#FF0000")); expect_equal(ez.palette("matlab2",nn=5), c("#0000FF", "#00FFFF", "#80FF80", "#FFFF00", "#FF0000"))
+    expect_equal(ez.transpose(data.frame(n=c("x","y"),a=1:2),make.names="n",keep.names="k"), data.frame(k="a",x=1L,y=2L))
 })

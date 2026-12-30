@@ -30,6 +30,6 @@ Numbers are, eg:
 \cr scientific notation: "1.36e4", "1.36E-4"
 }
 \examples{
-is.numericlike(c("-3", "1.36e4", "4L", "a", "N/A", NA))                      # TRUE TRUE TRUE FALSE TRUE TRUE
-is.numericlike(c("-3", "1.36e4", "4L", "a", "N/A", NA), na.as.true=FALSE)    # TRUE TRUE TRUE FALSE FALSE FALSE
+is.numericlike(c("-3", "1.36e4", "4L", "a", "N/A", NA))    # all TRUE, but not "a"
+is.numericlike(c("-3", "a", "N/A", NA), na.as.true=FALSE)       # TRUE FALSE FALSE FALSE
 }

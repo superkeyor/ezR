@@ -1,6 +1,6 @@
 # themes, fonts, colors, shapes
 
-#' name of the font Times New Roman, which the plots of ezR use
+#' name of the font Times New Roman, which the plots of Rez use
 #' @examples
 #' RMN
 #' @export
@@ -9,7 +9,7 @@ RMN = "Times New Roman"
 # R finds a font for a pdf file, and on Windows for any plot, only if it is registered in each session.
 # First the fonts that ez.setup imported: extrafont does not replace a font that is registered already.
 .onLoad = function(libname, pkgname) {
-    # a problem with the imported fonts must not keep ezR from loading
+    # a problem with the imported fonts must not keep Rez from loading
     try(suppressMessages(extrafont::loadfonts(quiet=TRUE)), silent=TRUE)
     # Times is part of R and of every pdf reader, and looks almost the same
     if (!RMN %in% names(pdfFonts())) do.call(pdfFonts, stats::setNames(list(pdfFonts()$Times), RMN))
@@ -118,8 +118,8 @@ show.color = function(x,name,label=TRUE){
 }
 
 #' colors of a palette, or a picture of all palettes
-#' @details Palettes: Zhu (default in the plots of ezR), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
-#' Paired, Dark2, Accent), and those of \href{http://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes} (Royal1, Zissou1, etc).
+#' @details Palettes: Zhu (default in the plots of Rez), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
+#' Paired, Dark2, Accent), and those of \href{https://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes} (Royal1, Zissou1, etc).
 #' @param name name of the palette. Leave it out to draw all palettes with their names
 #' @param n number of colors, all if left out. Most palettes have 4 to 12
 #' @param type "discrete" takes the first n colors, "continuous" mixes new ones between them, for more colors than there are in the palette
@@ -134,12 +134,24 @@ show.color = function(x,name,label=TRUE){
 #' image(volcano, col=ez.palette("Zissou1", 21, type="continuous"))
 #' image(volcano, col=ez.palette('matlab1', nn=100))
 #'
-#' # in a plot of ezR
+#' # in a plot of Rez
 #' ez.barplot(iris, "Sepal.Length~Species", colors=ez.palette("GrandBudapest1"))
 #' # in a plot of ggplot2: + scale_color_manual(values=ez.palette("GrandBudapest1", 3))
 #' @seealso \code{\link{show.color}}
 #' @export
 ez.palette = function(name, n, type = c("discrete", "continuous"), nn=10){
+    # red, green and blue rise and fall along the colors: c(middle, width of the top, width of the base). The same colors as in the package colorRamps
+    matlab = function(n, red, green, blue) {
+        at = function(part) round((n-1)*part)+1
+        ramp = function(middle, top, base) {
+            from = max(1,at(middle-top/2)); to = min(n,at(middle+top/2)); y = numeric(n); y[from:to] = 1
+            # a side of the ramp, which may start before the first or end after the last color
+            side = function(start, end, values) {i = start:end; seen = i>=1 & i<=n; y[i[seen]] <<- seq(values[1],values[2],length.out=length(i))[seen]}
+            side(at(middle-base/2), from, 0:1); side(to, at(middle+base/2), 1:0)
+            y
+        }
+        rgb(do.call(ramp,as.list(red)), do.call(ramp,as.list(green)), do.call(ramp,as.list(blue)))
+    }
     # codes modified from https://github.com/karthik/wesanderson/blob/master/R/colors.R
     palettes = list(
         BottleRocket1 = c("#A42820", "#5F5647", "#9B110E", "#3F5151", "#4E2A1E", "#550307", "#0C1707"),
@@ -160,8 +172,8 @@ ez.palette = function(name, n, type = c("discrete", "continuous"), nn=10){
         GrandBudapest2 = c("#E6A0C4", "#C6CDF7", "#D8A499", "#7294D4"),
         IsleofDogs1 = c("#9986A5", "#79402E", "#CCBA72", "#0F0D0E", "#D9D0D3", "#8D8680"),
         IsleofDogs2 = c("#EAD3BF", "#AA9486", "#B6854D", "#39312F", "#1C1718"),
-        matlab1 = colorRamps::matlab.like(nn),
-        matlab2 = colorRamps::matlab.like2(nn),
+        matlab1 = matlab(nn, c(.75,.25,1), c(.5,.25,1), c(.25,.25,1)),
+        matlab2 = matlab(nn, c(.8,.2,1), c(.5,.4,.8), c(.2,.2,1)),
         # default ggplot color
         ggplot2 = hcl(h=seq(15,375,length=nn+1),l=65,c=100)[1:nn],
         # from RColorBrewer
@@ -275,7 +287,7 @@ col2gray = col2grey
 #' gghelp("theme")
 #' ggcook()
 #' }
-#' @author \href{https://github.com/trinker/plotflow}{trinker/plotflow}
+#' @author Jerry, after gghelp and ggcook of \href{https://github.com/trinker/plotflow}{trinker/plotflow}
 #' @export
 gghelp = function(fun) {
     if(missing(fun)) fun = "" else fun = paste0(fun, ".html")
@@ -323,18 +335,18 @@ ggcook = function() {
 }
 
 #' APA style for ggplot2: no background or grid, Times New Roman, and larger text
-#' @details The plots of ezR have it by default (theme.apa=TRUE). The size of the legend does not change.
+#' @details The plots of Rez have it by default (theme.apa=TRUE). The size of the legend does not change.
 #' @param plot.box TRUE draws a box around the plot, FALSE only the x and y axis
 #' @param title.size font size of the title
 #' @param lab.size font size of the axis titles
 #' @param text.size font size of the axis texts
-#' @note Before \code{\link{ez.setup}} imported the fonts of the computer, a pdf file has Times, which looks almost the same
+#' @note Before the fonts of the computer are imported (\code{\link[extrafont]{font_import}}), a pdf file has Times, which looks almost the same
 #' @examples
 #' library(ggplot2)
 #' p = ggplot(mtcars, aes(factor(cyl))) + geom_bar()
 #' p + theme_apa()
 #' @seealso \code{\link{theme_apa_nosize}}, \code{\link{theme_blackapa}}, \code{\link[ggplot2]{theme}}
-#' @author Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
+#' @author Jerry, after theme_apa of \href{https://github.com/trinker/plotflow}{trinker/plotflow}
 #' @export
 theme_apa = function(plot.box = FALSE, title.size = 20, lab.size = 18, text.size = 16){
     .theme_ink('black', plot.box, title.size, lab.size, text.size)
@@ -342,13 +354,13 @@ theme_apa = function(plot.box = FALSE, title.size = 20, lab.size = 18, text.size
 
 #' APA style for ggplot2 as \code{\link{theme_apa}}, but without a change of the font sizes
 #' @param plot.box TRUE draws a box around the plot, FALSE only the x and y axis
-#' @note Before \code{\link{ez.setup}} imported the fonts of the computer, a pdf file has Times, which looks almost the same
+#' @note Before the fonts of the computer are imported (\code{\link[extrafont]{font_import}}), a pdf file has Times, which looks almost the same
 #' @examples
 #' library(ggplot2)
 #' p = ggplot(mtcars, aes(factor(cyl))) + geom_bar()
 #' p + theme_apa_nosize()
 #' @seealso \code{\link{theme_apa}}, \code{\link[ggplot2]{theme}}
-#' @author Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
+#' @author Jerry, after theme_apa of \href{https://github.com/trinker/plotflow}{trinker/plotflow}
 #' @export
 theme_apa_nosize = function(plot.box = FALSE){
     .theme_ink('black', plot.box, lab.face=NULL)
@@ -364,8 +376,8 @@ theme_apa_nosize = function(plot.box = FALSE){
 #' ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_blackapa()
 #' ggplot(mtcars, aes(wt, mpg)) + geom_point(color="lightblue") + theme_blackapa()
 #' @seealso \code{\link{theme_blackapa_nosize}}, \code{\link{theme_apa}}, \code{\link[ggplot2]{theme}}
-#' @references \url{http://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
-#' @author Jon Lefcheck (\url{http://jonlefcheck.net}) Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
+#' @references \url{https://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2/} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
+#' @author Jerry, after theme_black of Jon Lefcheck (\url{https://jonlefcheck.net/})
 #' @export
 theme_blackapa = function(plot.box = TRUE, lab.size = 18, text.size = 16) {
     .theme_blackapa(plot.box, lab.size+2, lab.size, text.size)
@@ -377,8 +389,8 @@ theme_blackapa = function(plot.box = TRUE, lab.size = 18, text.size = 16) {
 #' library(ggplot2)
 #' ggplot(mtcars, aes(factor(cyl))) + geom_bar(fill="white") + theme_blackapa_nosize()
 #' @seealso \code{\link{theme_blackapa}}, \code{\link[ggplot2]{theme}}
-#' @references \url{http://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
-#' @author Jon Lefcheck (\url{http://jonlefcheck.net}) Jerry modified from \href{https://github.com/trinker/plotflow}{trinker/plotflow}
+#' @references \url{https://jonlefcheck.net/2013/03/11/black-theme-for-ggplot2-2/} \url{https://gist.github.com/jslefche/eff85ef06b4705e6efbc}
+#' @author Jerry, after theme_black of Jon Lefcheck (\url{https://jonlefcheck.net/})
 #' @export
 theme_blackapa_nosize = function(plot.box = TRUE) {
     .theme_blackapa(plot.box)
