@@ -101,7 +101,7 @@ ggpass = function(pp){
 #' ez.barplot(mtcars, "mpg~cyl|am", zlab="Transmission", ylimits=c(0,35))
 #' @seealso \code{\link{ez.lineplot}}, \code{\link{ez.violinplot}}, \code{\link{ez.anovas1b}}, \code{\link{ez.palette}}, \code{\link{ez.gallery}}
 #' @export
-ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,bar.width=0.7,error.size=0.7,error.gap=0.7,error.width=0.3,error.direction='both',ylimits=NULL,ybreaks=NULL,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,print2scr=TRUE,
+ez.barplot = function(df,cmd,color='color',colors=ez.palette("Default"),bar.gap=0.7,bar.width=0.7,error.size=0.7,error.gap=0.7,error.width=0.3,error.direction='both',ylimits=NULL,ybreaks=NULL,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,print2scr=TRUE,
     point=FALSE,point.jitter=0.15,point.size=1.5,point.alpha=1,point.color='grey55',theme.apa=TRUE,
     reorder=FALSE,reorder.direction='az',
     signif=TRUE,p.style='star',pe=TRUE,showns=FALSE,comparisons=NULL,annotations=NULL,map_signif_level=FALSE,y_position=NULL,xmin=NULL,xmax=NULL,margin_top=0.1,step_increase=0.5,extend_line=0,tip_length=0.15,size=0.5,textsize=3.88,family="",vjust2=0.4,parse=FALSE,manual=FALSE,orientation=NA,na.rm=TRUE,...) {
@@ -214,7 +214,7 @@ ez.barplot = function(df,cmd,color='color',colors=ez.palette("Zhu"),bar.gap=0.7,
 #' ez.lineplot(mtcars, "mpg~cyl|am", zlab="Transmission")
 #' @seealso \code{\link{ez.barplot}}, \code{\link{ez.xyplot}}
 #' @export
-ez.lineplot = function(df,cmd,colors=ez.palette("Zhu"),line.width=0.7,error.size=0.7,error.gap=0,error.width=0.3,error.direction='both',ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,theme.apa=TRUE) {
+ez.lineplot = function(df,cmd,colors=ez.palette("Default"),line.width=0.7,error.size=0.7,error.gap=0,error.width=0.3,error.direction='both',ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,theme.apa=TRUE) {
     v = .cmd(cmd, c("y~x","y~x|z","y~x|z,a"), df)
     vars = v$vars; y = sym(v$y); x = sym(v$x)
     z = if (!is.null(v$z)) sym(v$z)
@@ -578,7 +578,7 @@ ez.wherena = function(df,id=NULL,color="red",xangle=270,basesize=9,xsize=1,ysize
 #' ez.countplot(MASS::survey, 'Smoke', position='stack')
 #' @seealso \code{\link{ez.piechart}}, \code{\link{ez.hist}}, \code{\link{ez.fishers}}
 #' @export
-ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("Zhu"),alpha=1,title.size=20,n.size=5.5,n.angle=0,n.type=NULL,width=0.7,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),facet='cols',theme.apa=TRUE) {
+ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("Default"),alpha=1,title.size=20,n.size=5.5,n.angle=0,n.type=NULL,width=0.7,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),facet='cols',theme.apa=TRUE) {
     if (position=='both') {
         args = .args(ez.countplot, environment())
         plots = lapply(c('stack','fill'), function(position) .again(ez.countplot, args, position=position))
@@ -662,7 +662,7 @@ ez.countplot = function(df,cmd,position='both',color='color',colors=ez.palette("
 #' ez.piechart(MASS::survey, 'Exer')
 #' @seealso \code{\link{ez.countplot}}
 #' @export
-ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palette("Zhu"),alpha=1,n.size=5.5,n.type='pct.n',n.angle=0,ylab='',xlab='',zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),theme.apa=TRUE) {
+ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palette("Default"),alpha=1,n.size=5.5,n.type='pct.n',n.angle=0,ylab='',xlab='',zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),theme.apa=TRUE) {
     x = .cmd(cmd, "x", df)$x
     text = sym(paste0(.choice(n.type, c('n','pct','n.pct','pct.n')),'.str'))
 
@@ -713,7 +713,7 @@ ez.piechart = function(df,cmd,start=0,direction=1,color='color',colors=ez.palett
 #' ez.hist(iris$Sepal.Length, bins=20)
 #' @seealso \code{\link{ez.violinplot}}, \code{\link{ez.countplot}}, \code{\link{ez.vi}}
 #' @export
-ez.hist = function(x,cmd,bins=60,density=FALSE,xline=NULL,color='color',colors=ez.palette("Zhu"),alpha=0.5,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,facet='cols',theme.apa=TRUE,...) {
+ez.hist = function(x,cmd,bins=60,density=FALSE,xline=NULL,color='color',colors=ez.palette("Default"),alpha=0.5,ylab=NULL,xlab=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),xangle=0,vjust=NULL,hjust=NULL,facet='cols',theme.apa=TRUE,...) {
     data = substitute(x)
     if (is.data.frame(x)) {
         df = x

@@ -69,7 +69,7 @@ show.line = function(){
 #' @param name title to show in the middle (optional)
 #' @param label whether to show the code of each color
 #' @examples
-#' show.color(ez.palette('Zhu'), 'Zhu')
+#' show.color(ez.palette('Set1'), 'Set1')
 #' show.color("#89DAF7")
 #' @seealso \code{\link{ez.palette}}, \code{\link{show.shape}}, \code{\link{show.line}}
 #' @export
@@ -118,7 +118,7 @@ show.color = function(x,name,label=TRUE){
 }
 
 #' colors of a palette, or a picture of all palettes
-#' @details Palettes: Zhu (default in the plots of Rez), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
+#' @details Palettes: Default (used in the plots of Rez), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
 #' Paired, Dark2, Accent), and those of \href{https://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes} (Royal1, Zissou1, etc).
 #' @param name name of the palette. Leave it out to draw all palettes with their names
 #' @param n number of colors, all if left out. Most palettes have 4 to 12
@@ -126,7 +126,7 @@ show.color = function(x,name,label=TRUE){
 #' @param nn number of colors for matlab1, matlab2 and ggplot2, which have any number of colors. Leave out n and type for these
 #' @return a vector of colors. Without name, the names of the palettes
 #' @examples
-#' ez.palette("Zhu", 3)
+#' ez.palette("Set1", 3)
 #' show.color(ez.palette("Cavalcanti1", 3))
 #' ez.palette('ggplot2', nn=10)
 #'
@@ -189,7 +189,7 @@ ez.palette = function(name, n, type = c("discrete", "continuous"), nn=10){
         Accent = c('#7FC97F', '#BEAED4', '#FDC086', '#FFFF99', '#386CB0', '#F0027F', '#BF5B17', '#666666'),
         Set1Remix = c("#984EA3","#377EB8","#4DAF4A","#FF7F00","#E41A1C","#FFFF33","#A65628","#F781BF"),
         # Jerry remixed from Set 3
-        Zhu = c("#B3DE69","#80B1D3","#BC80BD","#FB8072","#FDB462",'#FFED6F', '#CCEBC5', '#D9D9D9', '#FCCDE5', '#BEBADA', '#FFFFB3', '#8DD3C7'),
+        Default = c("#B3DE69","#80B1D3","#BC80BD","#FB8072","#FDB462",'#FFED6F', '#CCEBC5', '#D9D9D9', '#FCCDE5', '#BEBADA', '#FFFFB3', '#8DD3C7'),
         # well, I tested with col2grey(), not so true. Not sure about actual bw printer
         Printer = c("#FDAE61","#2B83BA","#D7191C","#ABDDA4","#FFFFBF"),
         Colorblind = c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00","#CC79A7","#000000")

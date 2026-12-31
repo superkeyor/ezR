@@ -15,7 +15,7 @@ ez.scatterplots(
   digits = 2,
   cor.method = "pearson",
   point.shape = 16,
-  colors = ez.palette("Zhu"),
+  colors = ez.palette("Default"),
   lm = FALSE,
   cor = TRUE,
   jiggle = FALSE,

@@ -10,7 +10,7 @@ ez.scatterplot2(
   rp.size = 5,
   rp.x = 0.25,
   rp.y = 0.99,
-  colors = ez.palette("Zhu"),
+  colors = ez.palette("Default"),
   shapes = c(16, 17, 15, 3, 7, 8, 0:2, 4:6, 9:14),
   line.color = "#BE1B22",
   point.color = "#0086B8",

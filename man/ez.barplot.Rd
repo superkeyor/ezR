@@ -8,7 +8,7 @@ ez.barplot(
   df,
   cmd,
   color = "color",
-  colors = ez.palette("Zhu"),
+  colors = ez.palette("Default"),
   bar.gap = 0.7,
   bar.width = 0.7,
   error.size = 0.7,

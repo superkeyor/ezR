@@ -17,7 +17,7 @@ show.color(x, name, label = TRUE)
 draw colors with their codes, or tips on colors and all palettes of \code{\link{ez.palette}}
 }
 \examples{
-show.color(ez.palette('Zhu'), 'Zhu')
+show.color(ez.palette('Set1'), 'Set1')
 show.color("#89DAF7")
 }
 \seealso{

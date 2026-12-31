@@ -34,7 +34,7 @@ ez.scatterplot(
   point.color = "#0086B8",
   point.shape = 16,
   point.alpha = 0.9,
-  colors = ez.palette("Zhu"),
+  colors = ez.palette("Default"),
   shapes = c(16, 17, 15, 3, 7, 8, 0:2, 4:6, 9:14),
   ylab = NULL,
   xlab = NULL,

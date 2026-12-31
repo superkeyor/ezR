@@ -11,7 +11,7 @@ ez.hist(
   density = FALSE,
   xline = NULL,
   color = "color",
-  colors = ez.palette("Zhu"),
+  colors = ez.palette("Default"),
   alpha = 0.5,
   ylab = NULL,
   xlab = NULL,

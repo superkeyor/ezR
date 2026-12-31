@@ -9,7 +9,7 @@ ez.countplot(
   cmd,
   position = "both",
   color = "color",
-  colors = ez.palette("Zhu"),
+  colors = ez.palette("Default"),
   alpha = 1,
   title.size = 20,
   n.size = 5.5,

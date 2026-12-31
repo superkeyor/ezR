@@ -10,7 +10,7 @@ ez.piechart(
   start = 0,
   direction = 1,
   color = "color",
-  colors = ez.palette("Zhu"),
+  colors = ez.palette("Default"),
   alpha = 1,
   n.size = 5.5,
   n.type = "pct.n",

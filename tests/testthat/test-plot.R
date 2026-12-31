@@ -1,5 +1,5 @@
 test_cases(list(
-    palette = function() on_device(list(ez.palette("Zhu",3), ez.palette("Set1",12,"continuous"), length(ez.palette()), ez.palette("matlab1"), color.reverse("red"), col2grey("red"))),
+    palette = function() on_device(list(ez.palette("Default",3), ez.palette("Set1",12,"continuous"), length(ez.palette()), ez.palette("matlab1"), color.reverse("red"), col2grey("red"))),
     show = function() on_device({show.shape(); show.line(); show.color(c("red","blue"),"n"); ez.embed(plot(1:3), "topright"); TRUE}),
     bar1 = function() gg(ez.barplot(cars2(),"mpg~cyl",print2scr=FALSE)),
     bar_point = function() gg(ez.barplot(cars2(),"mpg~cyl",print2scr=FALSE,point=TRUE,signif=FALSE,reorder=TRUE,ylimits=c(0,40),color="bw",ylab="Miles",xlab="Cyl")),

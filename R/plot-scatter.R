@@ -34,7 +34,7 @@
 #' ez.scatterplots(mtcars[1:4], lm=TRUE, ci=TRUE)
 #' @seealso \code{\link{ez.corrmap}}, \code{\link{ez.scatterplot}} for one pair
 #' @export
-ez.scatterplots = function(x,group=NULL,histogram=TRUE,smooth=TRUE,scale=TRUE,density=TRUE,ellipses=FALSE,digits=2,cor.method="pearson",point.shape=16,colors=ez.palette("Zhu"),
+ez.scatterplots = function(x,group=NULL,histogram=TRUE,smooth=TRUE,scale=TRUE,density=TRUE,ellipses=FALSE,digits=2,cor.method="pearson",point.shape=16,colors=ez.palette("Default"),
 lm=FALSE,cor=TRUE,jiggle=FALSE,factor=2,hist.col="light grey",show.points=TRUE,rug=TRUE,breaks="Sturges",cex.cor=2,smoother=FALSE,stars=TRUE,ci=FALSE,alpha=.05,...) {
     # modified from psych::pairs.panels https://cran.r-project.org/src/contrib/psych_1.8.12.tar.gz
     # removed wt parameter
@@ -267,7 +267,7 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
     line.color='#BE1B22',line.style=1,
     loess.color='dark grey',loess.width=3,loess.style=2,
     point.color='#0086B8',point.shape=16,point.alpha=0.90,
-    colors=ez.palette("Zhu"),shapes=c(16,17,15,3,7,8,0:2,4:6,9:14),
+    colors=ez.palette("Default"),shapes=c(16,17,15,3,7,8,0:2,4:6,9:14),
     ylab=NULL,xlab=NULL,xbreaks=NULL,ybreaks=NULL,xlimits=NULL,ylimits=NULL,
     title=NULL,
     zlab=NULL,legend.box=FALSE,legend.position='top',legend.direction="horizontal",hack=FALSE,print2scr=TRUE,...){
@@ -402,7 +402,7 @@ ez.scatterplot = function(df,cmd,lmline=TRUE,loess=FALSE,model=c('lm', 'lmrob', 
 #' ggmultiplot(plotlist=plots, cols=3)
 #' @seealso \code{\link{ez.scatterplot}} with lattice and robust models, \code{\link{ez.lms}}, \code{\link{ez.scatterplots}} for many pairs
 #' @export
-ez.scatterplot2 = function(df,cmd,rp.size=5,rp.x=0.25,rp.y=0.99,colors=ez.palette("Zhu"),shapes=c(16,17,15,3,7,8,0:2,4:6,9:14),line.color='#BE1B22',point.color='#0086B8',point.shape=16,point.alpha=0.95,point.size=3,point.jitter.x=0,point.jitter.y=0,rug.size=0.25,title=NULL,ylab=NULL,xlab=NULL,xlimits=NULL,ylimits=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),rp=TRUE,se=TRUE,rug=FALSE,ellipse=FALSE,theme.apa=TRUE){
+ez.scatterplot2 = function(df,cmd,rp.size=5,rp.x=0.25,rp.y=0.99,colors=ez.palette("Default"),shapes=c(16,17,15,3,7,8,0:2,4:6,9:14),line.color='#BE1B22',point.color='#0086B8',point.shape=16,point.alpha=0.95,point.size=3,point.jitter.x=0,point.jitter.y=0,rug.size=0.25,title=NULL,ylab=NULL,xlab=NULL,xlimits=NULL,ylimits=NULL,zlab=NULL,legend.position='top',legend.direction="horizontal",legend.box=TRUE,legend.size=c(0,10),rp=TRUE,se=TRUE,rug=FALSE,ellipse=FALSE,theme.apa=TRUE){
     v = .cmd(cmd, .cmd.regression(3), df)
     if (v$bars==3) {
         # a plot for each level of z

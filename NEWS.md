@@ -7,6 +7,7 @@
 - The authors of code that Rez has adapted are named in `DESCRIPTION`.
 - Every cmd has one form, `y ~ x + covariates | groups, groups / person`, eg, `"mpg~cyl|am,gear"` or `"extra~group/ID"`. Spaces are ignored. `?ez.cmd` explains it. The old forms `y|x`, `y|x z`, `y|x,g` and `x1/x2` stop with an error.
 - `ez.r` prints the table of missing correlations in the console, and no longer writes `CorrNACounts` into the workspace.
+- The default palette is now called `Default`: `ez.palette("Default")`. The colors are the same.
 - Arguments that choose between ways take words, not numbers.
 - Plots find Times New Roman on Windows and in pdf files. `ez.setup` offers to install it on Debian and Ubuntu.
 - Fewer packages to install: `colorRamps`, `data.table`, `DescTools`, `latticeExtra`, `psych`, `sfsmisc` and `tibble` are no longer needed. The results are the same. `ez.transpose` takes only `keep.names` and `make.names`.

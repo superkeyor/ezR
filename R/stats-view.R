@@ -314,7 +314,7 @@ ez.vi = function(x,printn=35,plot=TRUE,...) {
 #' ez.violinplot(iris, "Sepal.Length~Species")
 #' @seealso \code{\link{ez.barplot}}, \code{\link{ez.hist}}
 #' @export
-ez.violinplot = function(df,cmd,violin=TRUE,colors=ez.palette('Zhu'),n.size=4.5,m.size=4.5,alpha=0.7,facet='cols',theme.apa=TRUE){
+ez.violinplot = function(df,cmd,violin=TRUE,colors=ez.palette('Default'),n.size=4.5,m.size=4.5,alpha=0.7,facet='cols',theme.apa=TRUE){
     v = .cmd(cmd, c("y","y~x","y~x|z","y~x|z,a"), df)
     vars = v$vars; y = sym(v$y)
     x = if (!is.null(v$x)) sym(v$x)

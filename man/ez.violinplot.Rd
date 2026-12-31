@@ -8,7 +8,7 @@ ez.violinplot(
   df,
   cmd,
   violin = TRUE,
-  colors = ez.palette("Zhu"),
+  colors = ez.palette("Default"),
   n.size = 4.5,
   m.size = 4.5,
   alpha = 0.7,

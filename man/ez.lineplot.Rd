@@ -7,7 +7,7 @@
 ez.lineplot(
   df,
   cmd,
-  colors = ez.palette("Zhu"),
+  colors = ez.palette("Default"),
   line.width = 0.7,
   error.size = 0.7,
   error.gap = 0,

@@ -22,11 +22,11 @@ a vector of colors. Without name, the names of the palettes
 colors of a palette, or a picture of all palettes
 }
 \details{
-Palettes: Zhu (default in the plots of Rez), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
+Palettes: Default (used in the plots of Rez), Colorblind, Printer, matlab1, matlab2, ggplot2, those of RColorBrewer (Set1, Set2, Set3, Pastel1, Pastel2,
 Paired, Dark2, Accent), and those of \href{https://wesandersonpalettes.tumblr.com/}{Wes Anderson Palettes} (Royal1, Zissou1, etc).
 }
 \examples{
-ez.palette("Zhu", 3)
+ez.palette("Set1", 3)
 show.color(ez.palette("Cavalcanti1", 3))
 ez.palette('ggplot2', nn=10)
 

@@ -46,7 +46,7 @@
     'ez.logistics(mtcars,"am",c("wt","hp","qsec"),plot=TRUE)',
     'ez.fishers(d,c("Sex","W.Hnd","Fold"),"Exer",plot=TRUE)',
     'ez.palette()',
-    'show.color(ez.palette("Zhu"),"Zhu")',
+    'show.color(ez.palette("Default"),"Default")',
     'show.shape()',
     'show.line()'
 )
