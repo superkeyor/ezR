@@ -1,7 +1,7 @@
 Package: Rez
 Type: Package
 Title: R Made Easy: Read, Recode, Test and Plot Data
-Version: 2026.12.26
+Version: 2026.12.30
 Authors@R: c(
     person("Jerry", "Zhu", email = "jerryzhujian9@gmail.com", role = c("aut", "cre")),
     person("Felix", "Andrews", role = c("ctb", "cph"), comment = "line and joined panels of ez.scatterplot, after the package latticeExtra"),

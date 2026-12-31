@@ -22,7 +22,7 @@ R package: convenience functions to read, recode, test and plot data.
 3. `tools/rez.sh test -f <area>`: one area on one machine.
 4. After changing `#'` comments or exports: `tools/rez.sh document`.
 5. At the end `tools/rez.sh test`: everything on macOS, and `test-os.R` on Windows and Linux, about 3 minutes. Put tests that depend on the system into `test-os.R`. After a large change `tools/rez.sh test --all`: everything on all three, about 9 minutes (a reset machine first needs `tools/rez.sh setup`). The last lines list the failed cases, the details are in `tools/results/MACHINE.log`.
-6. Add a line to `NEWS.md` for what a user will notice.
+6. Add a line to `NEWS.md` for what a user will notice, under `# Rez (development version)`: add this title at the top if it is missing. `publish.sh` replaces it with the version, which is the date.
 7. Review every difference before `tools/rez.sh baseline NAME...`; accept only what is intended.
 
 `tools/rez.sh test local` runs all tests on this computer, in half a minute and without its `.Rprofile`. Do not run Rez here in another way: the installed one is loaded first and may be older.

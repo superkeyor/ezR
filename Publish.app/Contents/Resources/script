@@ -3,7 +3,8 @@
 
 usage() {
     cat <<'HELP'
-publish.sh - test Rez on this computer, commit everything as "update", push, and update the Rez installed here.
+publish.sh - set the version to today, test Rez on this computer, commit everything as "update", push, and update the Rez
+installed here.
 With --cran also submit it to CRAN.
 
 Usage:
@@ -17,6 +18,8 @@ Notes:
     2. After the push, GitHub runs all tests on macOS, Windows and Linux, and mails if one fails.
     3. It stops without doing anything if nothing is uncommitted. With --cran it goes on to CRAN.
     4. Without --cran nothing goes to CRAN. When to submit: tools/cran.sh -h
+    5. The version is the date, eg, 2026.12.30, and stays the same when you publish again on that day. In NEWS.md it replaces
+       the title "Rez (development version)".
 
 See also:
     tools/rez.sh test --all
@@ -58,6 +61,11 @@ then
     # the last commit may not be on GitHub yet
     git push origin master || exit 1
 else
+# the version is the day of publishing, also as the title of the new changes in NEWS.md
+version=$(date +%Y.%-m.%-d)
+sed "s/^Version:.*/Version: $version/" DESCRIPTION >DESCRIPTION.new && mv DESCRIPTION.new DESCRIPTION || exit 1
+sed "s/^# Rez (development version)$/# Rez $version/" NEWS.md >NEWS.md.new && mv NEWS.md.new NEWS.md || exit 1
+
 # stop here if the package does not load or a test fails, before anything is published
 tools/rez.sh document local || exit 1
 if [[ -n $test ]]; then

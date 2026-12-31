@@ -145,22 +145,23 @@ CRAN does not allow what some functions do, eg, changing the settings of the com
 
 Both have the same name, so one replaces the other in a library: `install.packages("Rez")` or `update.packages()` can replace the full Rez with the one of CRAN. An install from GitHub, as above, brings the full one back.
 
-To submit: `bash publish.sh --cran` in a terminal. It publishes to GitHub as below, runs all tests on the test machines and CRAN's check, shows what CRAN has now, asks, and uploads. Then click the link that CRAN sends by email. For an update, first raise `Version` in DESCRIPTION. An archived package goes the same way, with a message that says what was fixed.
+To submit: `bash publish.sh --cran` in a terminal. It publishes to GitHub as below, runs all tests on the test machines and CRAN's check, shows what CRAN has now, asks, and uploads. Then click the link that CRAN sends by email. An update needs a higher `Version` in DESCRIPTION than CRAN has: publishing sets it to the date. If there is nothing left to publish, raise it yourself. An archived package goes the same way, with a message that says what was fixed.
 
 Submit when CRAN asks for a fix or there is something new, at most every 1-2 months. CRAN always installs the newest packages, so the monthly test shows early what will break. CRAN archives a package when its check fails and nobody fixes it in time.
 
 ## Publish
 Run `bash publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It
-1. regenerates the documentation,
-2. runs all tests on this computer. If one fails, it stops: nothing is committed, pushed or installed,
-3. commits everything in this folder as "update" and pushes, which starts the test on GitHub,
-4. updates the Rez installed on this computer.
+1. sets `Version` in DESCRIPTION to the date, and puts it in NEWS.md in place of "development version",
+2. regenerates the documentation,
+3. runs all tests on this computer. If one fails, it stops: nothing is committed, pushed or installed,
+4. commits everything in this folder as "update" and pushes, which starts the test on GitHub,
+5. updates the Rez installed on this computer.
 
-It never submits to CRAN without `--cran`. For an urgent fix, `bash publish.sh --no-test` skips step 2. After a large change, or one that depends on the system, run `tools/rez.sh test --all` first: Windows and Linux are otherwise tested only after the push.
+It never submits to CRAN without `--cran`. For an urgent fix, `bash publish.sh --no-test` skips step 3. After a large change, or one that depends on the system, run `tools/rez.sh test --all` first: Windows and Linux are otherwise tested only after the push.
 
 It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
 
-If nothing is uncommitted, `publish.sh` stops without doing anything. After a commit by hand: `git push`, then update as below.
+If nothing is uncommitted, `publish.sh` stops without doing anything. After a commit by hand, which does not change the version: `git push`, then update as below.
 
 ### Update an installed Rez
 The version number does not have to change: the newest commit counts.

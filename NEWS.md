@@ -1,4 +1,4 @@
-# Rez (development version)
+# Rez 2026.12.30
 
 - The package ezR is now called Rez: `library(Rez)`, `Rez::ez.barplot`. The functions keep their names. The version on GitHub has everything, the one for CRAN (`tools/cran.sh`) leaves out the tools that change the computer, eg, `ez.setup` and `ez.install`.
 - `ez.gallery(NULL)` makes a temporary image. In the version for CRAN, nothing is saved in the current folder unless you name the file: `ez.savet`, `ez.savex`, `ez.savexlist`, `ez.export` and `ez.logon` need `path`, `ez.corrmatrix(df)` only returns the table, and `ez.gallery()` makes a temporary image.
