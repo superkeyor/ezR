@@ -1,10 +1,26 @@
 # Rez
 R made easy: convenience functions to read, recode, test and plot data
 
-There are two versions with the same name and the same functions for data. The one here on GitHub is the full Rez. The one for CRAN leaves out the tools that change the computer, eg, `ez.setup`, `ez.install`, `ez.updateself`.
+```r
+library(Rez)
+ez.vi(iris)                                      # overview: columns, types, missing values
+r = ez.anovas1b(iris, "Sepal.Length~Species")    # anova with posthoc tests, printed in APA style
+ez.barplot(iris, "Sepal.Length~Species")         # means with standard errors
+```
+
+There are two versions with the same name and the same functions for data:
+
+| | CRAN | GitHub (full) |
+|---|---|---|
+| For | most users | several computers with the same R and packages, development |
+| Install | `install.packages("Rez")`, once it is there | see [Install](#install) |
+| Read, recode, test, plot, save | yes | yes |
+| Tools that change the computer, eg, `ez.setup`, `ez.install`, `ez.updateself` | no | yes |
+| Default names of files | no, eg, `ez.savex(df)` needs a path | yes |
+| Update | `update.packages()` | `ez.updateself()` |
 
 ## Install
-**From CRAN** (once it is there): `install.packages("Rez")`. The rest of this section is about the full Rez.
+This is about the full Rez.
 
 Rez is developed and tested with one R version and one dated CRAN snapshot, both named in [DESCRIPTION](DESCRIPTION) (`Config/Rez/r-version`, `Config/Rez/cran-snapshot`). Use the same ones to get the tested behaviour. There are two ways, which can be used side by side.
 
@@ -36,13 +52,15 @@ In R, `ez.repo("pinned")` sets the same snapshot. On Windows on ARM, set the env
 With uvr, use `ez.install("x")`, `ez.github("user/repo")` and `ez.remove("x")` in R, or `uvr add x` in the folder of the project: uvr then records them. `install.packages("x")` also works, but uvr does not know the package, so it is missing when the library is made again, and another version of a package that uvr manages is put back by the next `uvr sync` or `uvr add`.
 
 ## Use
-The [guide](inst/guide.md) shows a typical analysis, how to work with labels of SPSS data, how the functions work and their limits. In R:
+The [guide](inst/guide.md) shows a typical analysis, how to work with labels of SPSS data, how the functions work and their limits.
 
-```r
-ez.guide()              # the guide
-ez.guide('outlier')     # all functions about a topic
-ez.guide('ez.lms')      # the full help of a function
-```
+| You want | In R |
+|---|---|
+| the guide | `ez.guide()`, or `vignette("Rez")` with the version of CRAN |
+| the functions about a topic | `ez.guide("outlier")` |
+| the help of a function | `?ez.lms`, or `ez.guide("ez.lms")` as plain text |
+| a list of all functions | `help(package = "Rez")` |
+| every kind of plot, with its code | `ez.gallery()` |
 
 To change the package, by hand or with an AI agent, see [AGENTS.md](AGENTS.md).
 
@@ -121,11 +139,13 @@ The test changes nothing in `master`, so there is nothing to pull. It keeps a li
 GitHub sends the mail to the account that created the schedule, last changed its `cron` line, or [turned the workflow on again](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) after it was off. If you ever turn it off, turn it on again from your own account, not with a bot.
 
 ## The version for CRAN
-CRAN does not allow what some functions do, eg, changing the settings of the computer. So `tools/cran.sh` makes a second Rez without `R/os.R` and `R/os-setup.R`, new each time in `tools/results/cran`, and runs CRAN's check on it. Never edit it there.
+CRAN does not allow what some functions do, eg, changing the settings of the computer. So `tools/cran.sh` makes a second Rez without `R/os.R` and `R/os-setup.R`, and without the default names of files (`path="RData.xlsx"` becomes `path`), new each time in `tools/results/cran`, and runs CRAN's check on it. Never edit it there.
 
 Both have the same name, so one replaces the other in a library: `install.packages("Rez")` or `update.packages()` can replace the full Rez with the one of CRAN. An install from GitHub, as above, brings the full one back.
 
-To submit: `tools/rez.sh test --all`, then `tools/cran.sh --online`, then upload the file that it names at <https://cran.r-project.org/submit.html>.
+To submit: `bash publish.sh --cran` in a terminal. It publishes to GitHub as below, runs all tests on the test machines and CRAN's check, shows what CRAN has now, asks, and uploads. Then click the link that CRAN sends by email. For an update, first raise `Version` in DESCRIPTION. An archived package goes the same way, with a message that says what was fixed.
+
+Submit when CRAN asks for a fix or there is something new, at most every 1-2 months. CRAN always installs the newest packages, so the monthly test shows early what will break. CRAN archives a package when its check fails and nobody fixes it in time.
 
 ## Publish
 Run `bash publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It
@@ -134,7 +154,7 @@ Run `bash publish.sh` (or `Publish.app`, or `ez.updateself()` in RStudio). It
 3. commits everything in this folder as "update" and pushes, which starts the test on GitHub,
 4. updates the Rez installed on this computer.
 
-For an urgent fix, `bash publish.sh --no-test` skips step 2. After a large change, or one that depends on the system, run `tools/rez.sh test --all` first: Windows and Linux are otherwise tested only after the push.
+It never submits to CRAN without `--cran`. For an urgent fix, `bash publish.sh --no-test` skips step 2. After a large change, or one that depends on the system, run `tools/rez.sh test --all` first: Windows and Linux are otherwise tested only after the push.
 
 It needs the pinned R and packages on this computer: `~/uvr/rho` with `roxygen2` and `testthat` added, or `Rscript tools/deps.R`.
 

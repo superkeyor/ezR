@@ -63,7 +63,7 @@ ez.readt = function(path, ..., skip.rows=NULL, tolower=FALSE, makenames=TRUE, bl
 #' }
 #' @seealso \code{\link{ez.readt}}, \code{\link{ez.savex}} for Excel
 #' @export
-ez.savet = function(data, path, row.names=FALSE, col.names=TRUE, na = "", ...){
+ez.savet = function(data, path="RData.csv", row.names=FALSE, col.names=TRUE, na = "", ...){
     .check.save(data, path, "a data frame, matrix, list or vector", is.list(data) || is.atomic(data) && !is.null(data))
     path=ez.fullpath(path)
     # hack to remove row.names, http://stackoverflow.com/questions/12117629/
@@ -467,7 +467,7 @@ ez.writes = ez.saves
 #' }
 #' @seealso \code{\link{ez.savexlist}} for several sheets, \code{\link{ez.readx}}
 #' @export
-ez.savex = function(data, path, sheet="Sheet1", filter=TRUE, row.names=FALSE, col.names=TRUE, ...){
+ez.savex = function(data, path="RData.xlsx", sheet="Sheet1", filter=TRUE, row.names=FALSE, col.names=TRUE, ...){
     .check.save(data, path, "a data frame, matrix, list or vector", is.list(data) || is.atomic(data) && !is.null(data))
     path=ez.fullpath(path)
     data = data.frame(data)
@@ -498,7 +498,7 @@ ez.writex = ez.savex
 #' }
 #' @seealso \code{\link{ez.savex}} for one sheet, \code{\link{ez.readxlist}}
 #' @export
-ez.savexlist = function(data, path, filter=TRUE, row.names = TRUE, col.names = TRUE, ...) {
+ez.savexlist = function(data, path="RData.xlsx", filter=TRUE, row.names = TRUE, col.names = TRUE, ...) {
     # a data frame is a list too, and each column would become a sheet
     .check.save(data, path, "a list of data frames", is.list(data) && !is.data.frame(data))
     path=ez.fullpath(path)
@@ -616,7 +616,7 @@ ez.edit = function(path){
 #' }
 #' @seealso \code{\link{ez.print}}, which writes one text to a file
 #' @export
-ez.logon = function(path,mode='a',timestamp=TRUE){
+ez.logon = function(path="log.txt",mode='a',timestamp=TRUE){
     .log.stop()
     sink(path,append=mode=='a',split=TRUE)
     .log$level = sink.number(); .log$timestamp = timestamp

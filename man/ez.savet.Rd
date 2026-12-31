@@ -5,9 +5,23 @@
 \alias{ez.writet}
 \title{save data as a csv file or other text file, without row names, wrapper of \code{\link{write.csv}}}
 \usage{
-ez.savet(data, path, row.names = FALSE, col.names = TRUE, na = "", ...)
+ez.savet(
+  data,
+  path = "RData.csv",
+  row.names = FALSE,
+  col.names = TRUE,
+  na = "",
+  ...
+)
 
-ez.writet(data, path, row.names = FALSE, col.names = TRUE, na = "", ...)
+ez.writet(
+  data,
+  path = "RData.csv",
+  row.names = FALSE,
+  col.names = TRUE,
+  na = "",
+  ...
+)
 }
 \arguments{
 \item{data}{a data frame, matrix, list or vector}

@@ -25,7 +25,7 @@ test_cases(list(
     dprime = function() list(ez.dprime(10,3,5,12), ez.dprime(c(10,8),c(3,4),c(5,7),c(12,11)), ez.dprime(10,3,5,12,adjusted=FALSE)),
     effect_size = function() list(printed(r1 <- ez.esd(m1=10,s1=2,n1=20,m2=8,s2=2.5,n2=22)), r1, printed(r2 <- ez.esd(t=2.1,n1=20,n2=22)), r2, printed(r3 <- ez.esd(t=2.1,n=20,r=.5)), r3, printed(r4 <- ez.esd(m12=1,s12=2,r=.5)), r4, printed(r5 <- ez.esd(m1=10,s1=2,m2=9,s2=2.2,r=.6)), r5),
     boxcox = function() list(printed(r <- on_device(ez.boxcox(mtcars$mpg))), r, printed(r2 <- ez.boxcox(c(-1,mtcars$mpg),plot=FALSE)), signif(r2,3), ez.boxcox(mtcars$hp,plot=FALSE,print2scr=FALSE,method="modified.tukey",precise="raw")),
-    corrmatrix = function() ez.corrmatrix(mtcars[1:4])
+    corrmatrix = function() ez.corrmatrix(mtcars[1:4], path=NULL)
 ))
 
 test_that("setdiff2 is what only the second has", expect_equal(setdiff2(data.frame(a=1:2), data.frame(a=2:4))$a, 3:4))

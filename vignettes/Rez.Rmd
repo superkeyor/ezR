@@ -1,0 +1,14 @@
+---
+title: "Using Rez for an analysis"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Using Rez for an analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+<!-- never write here: the text is inst/guide.md, the same that ez.guide() prints -->
+
+```{r, echo=FALSE, results="asis"}
+cat(readLines(system.file("guide.md", package="Rez"), encoding="UTF-8")[-1], sep="\n")
+```

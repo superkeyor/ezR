@@ -1,6 +1,6 @@
 Package: Rez
 Type: Package
-Title: Read, Recode, Test and Plot Data
+Title: R Made Easy: Read, Recode, Test and Plot Data
 Version: 2026.12.26
 Authors@R: c(
     person("Jerry", "Zhu", email = "jerryzhujian9@gmail.com", role = c("aut", "cre")),
@@ -77,7 +77,10 @@ Imports:
 Suggests:
     codetools,
     hms,
+    knitr,
     lifecycle,
+    rmarkdown,
     roxygen2,
     testthat
+VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.2

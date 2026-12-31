@@ -4,7 +4,7 @@
 \alias{ez.corrmatrix}
 \title{correlation table for a publication, with stars, means and standard deviations}
 \usage{
-ez.corrmatrix(df, path = NULL)
+ez.corrmatrix(df, path = "CorrMatrix.xlsx")
 }
 \arguments{
 \item{df}{a data frame}
@@ -22,7 +22,7 @@ Pearson correlations, missing values are left out for each pair of columns.
 \cr *** p < .001, ** p < .01, * p < .05
 }
 \examples{
-ez.corrmatrix(mtcars[1:4])
+ez.corrmatrix(mtcars[1:4], path=NULL)
 }
 \seealso{
 \code{\link{ez.r}}, \code{\link{ez.corrmap}}

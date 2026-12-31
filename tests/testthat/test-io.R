@@ -128,11 +128,11 @@ test_that("labels of an SPSS file are right for every way to read it", {
     d = ez.reads(f); expect_equal(as.character(ez.2label(d)$v), c("one","two","ten")); ez.saves(d,f); expect_equal(as.character(ez.2label(ez.reads(f))$v), c("one","two","ten"))
 })
 
-test_that("nothing is saved in the current folder unless the file is named", {
+test_that("without a name, files are saved in the current folder under a fixed name", {
     folder = tempfile(); dir.create(folder); old = setwd(folder); on.exit({setwd(old); unlink(folder,recursive=TRUE)})
-    for (save in list(ez.savet, ez.savex)) expect_error(save(iris), "path")
-    expect_error(ez.savexlist(list(iris)), "path"); expect_error(ez.export(), "path"); expect_error(ez.logon(), "path")
-    expect_visible(ez.corrmatrix(mtcars[1:3])); expect_invisible(ez.corrmatrix(mtcars[1:3], tempfile(fileext=".xlsx")))
-    printed(ez.gallery(pattern="pie", width=300, height=200, open=FALSE))
-    expect_equal(list.files(), character())
+    ez.savet(iris); ez.savex(iris); expect_invisible(ez.corrmatrix(mtcars[1:3])); expect_visible(ez.corrmatrix(mtcars[1:3],path=NULL))
+    printed(ez.gallery(pattern="pie", width=300, height=200, open=FALSE)); printed({ez.logon(); ez.logoff()})
+    expect_setequal(list.files(), c("RData.csv","RData.xlsx","CorrMatrix.xlsx","Rez_gallery.png","log.txt"))
+    # as in the version for CRAN
+    printed(ez.gallery(NULL, "pie", width=300, height=200, open=FALSE)); expect_length(list.files(), 5)
 })

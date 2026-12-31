@@ -62,12 +62,11 @@
 #' @note In the code of the examples, d is \code{MASS::survey} and r is \code{cor(mtcars[1:6])}
 #' @examples
 #' \dontrun{
-#' ez.gallery()                                    # all, only to look at
-#' ez.gallery('gallery.png')                       # all, in the current folder
+#' ez.gallery()                                    # all
 #' }
 #' ez.gallery(file.path(tempdir(),'scatter.png'), 'scatter', cols=3)
 #' @export
-ez.gallery = function(path=NULL, pattern=NULL, cols=6, width=640, height=480, open=interactive()) {
+ez.gallery = function(path="Rez_gallery.png", pattern=NULL, cols=6, width=640, height=480, open=interactive()) {
     if (is.null(path)) path = tempfile('gallery', fileext='.png')
     if (tolower(tools::file_ext(path))!='png') stop('path must be a png image')
     codes = if (is.null(pattern)) .gallery else grep(pattern, .gallery, value=TRUE)

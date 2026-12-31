@@ -581,10 +581,10 @@ ez.citen = function(path,out.file=NULL,index=NULL){
 #' @param path Excel file to save the table in. NULL=do not save
 #' @return a data frame, invisibly if it is saved: the correlations below the diagonal, and mean (SD) in the last column
 #' @examples
-#' ez.corrmatrix(mtcars[1:4])
+#' ez.corrmatrix(mtcars[1:4], path=NULL)
 #' @seealso \code{\link{ez.r}}, \code{\link{ez.corrmap}}
 #' @export
-ez.corrmatrix = function(df,path=NULL){
+ez.corrmatrix = function(df,path="CorrMatrix.xlsx"){
     # https://stackoverflow.com/a/56902023/2292993
     corstarsl = function(d){
         x = .cor.matrix(d)

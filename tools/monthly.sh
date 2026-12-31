@@ -86,7 +86,7 @@ run() {
     fi
     rscript=$HOME/.uvr/r-versions/$r/bin/Rscript
     mkdir "$tmp/Rez" "$tmp/lib"
-    tar -cf - DESCRIPTION NAMESPACE LICENSE R man inst tests tools/*.R tools/cran.sh | tar -xf - -C "$tmp/Rez"
+    tar -cf - DESCRIPTION NAMESPACE LICENSE R man inst vignettes tests tools/*.R tools/cran.sh | tar -xf - -C "$tmp/Rez"
     sed -e "s|^Config/Rez/r-version:.*|Config/Rez/r-version: $r|" -e "s|^Config/Rez/cran-snapshot:.*|Config/Rez/cran-snapshot: $date|" DESCRIPTION > "$tmp/Rez/DESCRIPTION"
     # R on Windows does not know the paths of bash
     if [[ ${OS:-} == Windows_NT ]]; then folder=$(cygpath -m "$tmp"); fi

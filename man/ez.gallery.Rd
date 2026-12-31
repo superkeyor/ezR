@@ -5,7 +5,7 @@
 \title{all kinds of plots of Rez in one image}
 \usage{
 ez.gallery(
-  path = NULL,
+  path = "Rez_gallery.png",
   pattern = NULL,
   cols = 6,
   width = 640,
@@ -35,8 +35,7 @@ In the code of the examples, d is \code{MASS::survey} and r is \code{cor(mtcars[
 }
 \examples{
 \dontrun{
-ez.gallery()                                    # all, only to look at
-ez.gallery('gallery.png')                       # all, in the current folder
+ez.gallery()                                    # all
 }
 ez.gallery(file.path(tempdir(),'scatter.png'), 'scatter', cols=3)
 }

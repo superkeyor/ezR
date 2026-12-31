@@ -85,6 +85,7 @@ ez.saves(s, file.path(folder, "clean.sav"))
 - **Missing values** are left out for each test separately, so n differs between tests. It is in the result.
 - **Several tests**: the columns `bonferroni` and `fdr` are corrected for the tests of one call only.
 - **Plots**: `pp$gghistory` is the ggplot2 or lattice code of the plot, to copy and adapt. `ez.gallery()` draws one of every kind.
+- **Font**: plots use Times New Roman. Pdf files have Times instead, which looks almost the same, until the fonts of the computer are imported: run `extrafont::font_import(prompt=FALSE)` once, about a minute, and restart R.
 
 ## Know the limits
 

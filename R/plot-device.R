@@ -72,8 +72,8 @@ multiplot = function(..., plotlist=NULL, cols=NULL, layout=NULL, title='', title
 #' }
 #' @seealso \code{\link{ez.pdfon}} to save without showing the plot, \code{\link[extrafont]{embed_fonts}}
 #' @export
-ez.export = function(path, width = 11, height = 8.5, ...) {
-    # without a name, dev.copy2pdf would save as Rplot.pdf
+ez.export = function(path="RPlot.pdf", width = 11, height = 8.5, ...) {
+    # in the version for CRAN, path has no default, and dev.copy2pdf would then save as Rplot.pdf
     force(path)
     dev.copy2pdf(file=path, width = width, height = height, ...)
     # embedding needs Ghostscript. The file is fine without, on computers that have the fonts

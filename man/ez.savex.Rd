@@ -7,7 +7,7 @@
 \usage{
 ez.savex(
   data,
-  path,
+  path = "RData.xlsx",
   sheet = "Sheet1",
   filter = TRUE,
   row.names = FALSE,
@@ -17,7 +17,7 @@ ez.savex(
 
 ez.writex(
   data,
-  path,
+  path = "RData.xlsx",
   sheet = "Sheet1",
   filter = TRUE,
   row.names = FALSE,

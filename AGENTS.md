@@ -10,9 +10,9 @@ R package: convenience functions to read, recode, test and plot data.
 ## Map
 - `R/`: the first line of each file says what it is for (`head -qn1 R/*.R`). The name starts with its area: basic, frame, io, label, os, plot, stats. `helpers.R` has what all areas share, `imports.R` the imports.
 - `tests/testthat/test-<area>.R`: cases of each area, accepted results in `golden/`. The other test files: see README.md.
-- `inst/guide.md`: how to use Rez. Its code runs as a test.
+- `inst/guide.md`: how to use Rez. Its code runs as a test. `ez.guide()` prints it and the vignette (`vignettes/Rez.Rmd`) shows it: change only the guide.
 - `inst/install.sh`, `inst/install.ps1`: install or upgrade R and Rez with uvr in `~/uvr/rho`, also run from the web. They do the same: change both. What can be done in R is in `ez.setup()` (`R/os-setup.R`).
-- `tools/cran.sh`: makes the version of Rez for CRAN, without `R/os.R` and `R/os-setup.R`. The other files must not use what is in these two (`test-package.R`).
+- `tools/cran.sh`: makes the version of Rez for CRAN, without `R/os.R` and `R/os-setup.R`, and without default file names (`tools/cran.R` takes them out: `path=NULL` if the function checks `is.null(path)`, else no default). The other files must not use what is in these two (`test-package.R`).
 - Generated, never edit: `man/`, `NAMESPACE`. `tools/results/` is the output of the last test (not in git).
 
 ## Work loop
@@ -46,5 +46,5 @@ Code:
 - Labels (`R/label.R`) are plain attributes, without the class of haven, which ggplot2 cannot use for colors. Read value labels with `.value.labels` and match them by code (`.code2label`), never by position. SPSS files (`R/io.R`) use haven. Test with `is.null(dim(x))`, not `is.vector(x)`, which is FALSE with labels. A function that takes data goes into one of the lists of `test-label-all.R`.
 
 Publishing:
-- `publish.sh` and `Publish.app/Contents/Resources/script` are copies of each other. publish.sh tests here, commits and pushes: do not run it unasked. `ez.updateself()` can run it too. GitHub then runs all tests on three systems (`.github/workflows/push.yml`).
+- `publish.sh` and `Publish.app/Contents/Resources/script` are copies of each other. publish.sh tests here, commits and pushes, and with `--cran` submits to CRAN (`tools/cran.sh --submit`): do not run it unasked. `ez.updateself()` can run it too. GitHub then runs all tests on three systems (`.github/workflows/push.yml`).
 - What updates an installed Rez, with uvr or in a normal library: README.md, Publish.
