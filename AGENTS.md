@@ -13,6 +13,7 @@ R package: convenience functions to read, recode, test and plot data.
 - `inst/guide.md`: how to use Rez. Its code runs as a test. `ez.guide()` prints it and the vignette (`vignettes/Rez.Rmd`) shows it: change only the guide.
 - `inst/install.sh`, `inst/install.ps1`: install or upgrade R and Rez with uvr in `~/uvr/rho`, also run from the web. They do the same: change both. What can be done in R is in `ez.setup()` (`R/os-setup.R`).
 - `tools/cran.sh`: makes the version of Rez for CRAN, without `R/os.R` and `R/os-setup.R`, and without default file names (`tools/cran.R` takes them out: `path=NULL` if the function checks `is.null(path)`, else no default). The other files must not use what is in these two (`test-package.R`).
+- `tools/site.R`: makes the website after every push. It groups the functions by their file, with the first line of the file as title: keep these lines readable.
 - Generated, never edit: `man/`, `NAMESPACE`. `tools/results/` is the output of the last test (not in git).
 
 ## Work loop

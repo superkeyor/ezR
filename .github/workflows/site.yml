@@ -1,0 +1,50 @@
+# Makes the website https://superkeyor.github.io/Rez after every push (tools/site.R). GitHub mails a failed run by itself.
+name: Website
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+# only the last push counts
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # macOS has Times New Roman, the font of the plots
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      GITHUB_PAT: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pin
+        run: |
+          echo "r=$(sed -n 's|^Config/Rez/r-version: *||p' DESCRIPTION)" >> "$GITHUB_OUTPUT"
+          echo "date=$(sed -n 's|^Config/Rez/cran-snapshot: *||p' DESCRIPTION)" >> "$GITHUB_OUTPUT"
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ steps.pin.outputs.r }}
+      - uses: r-lib/actions/setup-pandoc@v2
+      - run: |
+          Rscript tools/deps.R
+          Rscript -e 'install.packages("pkgdown", repos="https://packagemanager.posit.co/cran/${{ steps.pin.outputs.date }}")'
+          R CMD INSTALL .
+          Rscript tools/site.R "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

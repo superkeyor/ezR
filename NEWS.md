@@ -2,6 +2,7 @@
 
 - The package ezR is now called Rez: `library(Rez)`, `Rez::ez.barplot`. The functions keep their names. The version on GitHub has everything, the one for CRAN (`tools/cran.sh`) leaves out the tools that change the computer, eg, `ez.setup` and `ez.install`.
 - `ez.gallery(NULL)` makes a temporary image. In the version for CRAN, nothing is saved in the current folder unless you name the file: `ez.savet`, `ez.savex`, `ez.savexlist`, `ez.export` and `ez.logon` need `path`, `ez.corrmatrix(df)` only returns the table, and `ez.gallery()` makes a temporary image.
+- All functions with their help and plots are at <https://superkeyor.github.io/Rez/reference/>.
 - The guide is also a vignette in the version for CRAN: `vignette("Rez")`.
 - The authors of code that Rez has adapted are named in `DESCRIPTION`.
 - Every cmd has one form, `y ~ x + covariates | groups, groups / person`, eg, `"mpg~cyl|am,gear"` or `"extra~group/ID"`. Spaces are ignored. `?ez.cmd` explains it. The old forms `y|x`, `y|x z`, `y|x,g` and `x1/x2` stop with an error.

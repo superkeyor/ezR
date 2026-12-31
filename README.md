@@ -1,5 +1,5 @@
 # Rez
-R made easy: convenience functions to read, recode, test and plot data
+R made easy: convenience functions to read, recode, test and plot data. All functions with their help and plots: <https://superkeyor.github.io/Rez/reference/>
 
 ```r
 library(Rez)
@@ -59,7 +59,7 @@ The [guide](inst/guide.md) shows a typical analysis, how to work with labels of 
 | the guide | `ez.guide()`, or `vignette("Rez")` with the version of CRAN |
 | the functions about a topic | `ez.guide("outlier")` |
 | the help of a function | `?ez.lms`, or `ez.guide("ez.lms")` as plain text |
-| a list of all functions | `help(package = "Rez")` |
+| a list of all functions | `help(package = "Rez")`, or the [website](https://superkeyor.github.io/Rez/reference/) |
 | every kind of plot, with its code | `ez.gallery()` |
 
 To change the package, by hand or with an AI agent, see [AGENTS.md](AGENTS.md).
@@ -118,6 +118,8 @@ GitHub mails you when a run fails, never when it passes. To run a test at any ti
 
 ### After every push
 "Test" runs all tests on macOS, Windows and Linux with the pinned versions, so it also covers what `publish.sh` does not test here. Rez is already published then: if it fails, fix the code and publish again. A summary of what failed is on the page of the run and in its log. A new push stops the test of the one before.
+
+"Website" makes <https://superkeyor.github.io/Rez> from the README, the guide, `NEWS.md` and the help (`tools/site.R`).
 
 ### Monthly
 On the 1st of each month, "Monthly test" runs all tests on macOS, Windows and Linux with the pinned versions, with the pinned R and the newest packages, and with every newer R and the newest packages. It also makes the version for CRAN, and runs CRAN's own check on it on Linux (`tools/monthly.sh check`).
